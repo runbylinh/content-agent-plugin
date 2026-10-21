@@ -1,0 +1,18 @@
+{
+  "name": "rbl-content-dev",
+  "owner": {
+    "name": "Run By Linh",
+    "email": "linhtran@runbylinh.com"
+  },
+  "metadata": {
+    "description": "Bản phát triển Agent Content của Run By Linh (sẽ gộp vào rbl-tools khi phát hành)"
+  },
+  "plugins": [
+    {
+      "name": "content-agent",
+      "source": "./",
+      "description": "Agent Content A–Z: research 2 nhánh → 3 kho → strategy → calendar → viết & tái định dạng → điều phối sản xuất → đo lường.",
+      "version": "0.3.0"
+    }
+  ]
+}

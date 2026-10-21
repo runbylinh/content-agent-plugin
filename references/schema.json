@@ -1,0 +1,1013 @@
+{
+ "schema_version": 3,
+ "tabs": {
+  "Config": {
+   "title": "00 Config",
+   "id_prefix": null,
+   "status_column": null,
+   "columns": [
+    "ID",
+    "Giá trị",
+    "Ghi chú"
+   ]
+  },
+  "Brief": {
+   "title": "01 Research · Brief",
+   "id_prefix": "BR-",
+   "id_width": 2,
+   "status_column": "Trạng thái",
+   "initial_status": "Nháp",
+   "columns": [
+    "ID",
+    "Trạng thái",
+    "Đợt research",
+    "Ngành / sản phẩm",
+    "Nhóm khách hàng",
+    "Mục đích research",
+    "Câu hỏi cần trả lời",
+    "Thị trường / khu vực",
+    "Nền tảng",
+    "Khoảng thời gian",
+    "Đối thủ / creator",
+    "Từ khoá hạt giống",
+    "Nhóm chủ đề",
+    "N1 – Google / Trends keyword",
+    "N1 – TikTok / YouTube keyword",
+    "N1 – Bình luận & cộng đồng",
+    "N1 – Shopee / TikTok Shop",
+    "N1 – Google Maps",
+    "N1 – Dữ liệu nội bộ",
+    "N2 – Kênh đối thủ & creator",
+    "N2 – Meta Ads Library",
+    "N2 – Quảng cáo TikTok",
+    "N2 – Google Ads Transparency",
+    "N2 – Landing page / Website / Blog",
+    "N2 – Shopee / TikTok Shop đối thủ",
+    "Số mẫu",
+    "Ngoài phạm vi",
+    "Nhánh chạy",
+    "Có Business Context",
+    "Có Brand Guidelines",
+    "Người duyệt",
+    "Ngày duyệt",
+    "Ngày tạo",
+    "Ghi chú"
+   ],
+   "enums": {
+    "Trạng thái": [
+     "Nháp",
+     "Đã chốt",
+     "Cần cập nhật"
+    ],
+    "Mục đích research": [
+     "Tìm Insight",
+     "Tìm chủ đề mới",
+     "Xem đối thủ",
+     "Tìm cách triển khai Content",
+     "Nghiên cứu tổng thể"
+    ],
+    "Nhánh chạy": [
+     "Cả hai nhánh",
+     "Nhánh 1 – Insight khách hàng",
+     "Nhánh 2 – Cách thị trường triển khai Content"
+    ],
+    "Có Business Context": [
+     "Có",
+     "Không"
+    ],
+    "Có Brand Guidelines": [
+     "Có",
+     "Không"
+    ]
+   },
+   "transitions": {
+    "Đã chốt": [
+     "Cần cập nhật"
+    ],
+    "Cần cập nhật": [
+     "Nháp"
+    ]
+   }
+  },
+  "Du_lieu_goc": {
+   "title": "01 Research · Dữ liệu gốc",
+   "id_prefix": "RAW-",
+   "id_width": 4,
+   "status_column": null,
+   "columns": [
+    "ID",
+    "Brief ID",
+    "Nhánh",
+    "Nhóm nguồn",
+    "Nền tảng",
+    "Đối tượng",
+    "Truy vấn / phạm vi",
+    "Link",
+    "ID nguồn",
+    "Ngày đăng",
+    "Ngày thu thập",
+    "Nội dung gốc",
+    "Chỉ số quan sát",
+    "Số mẫu đã xem",
+    "Trạng thái truy cập",
+    "Dữ liệu còn thiếu",
+    "Ngày tạo"
+   ],
+   "enums": {
+    "Nhánh": [
+     "Nhánh 1 – Insight khách hàng",
+     "Nhánh 2 – Cách thị trường triển khai Content",
+     "Content đã đăng"
+    ],
+    "Nhóm nguồn": [
+     "Nhu cầu tìm kiếm",
+     "Customer Voice",
+     "Dữ liệu nội bộ",
+     "Content đối thủ & creator",
+     "Quảng cáo & Offer",
+     "Content đã đăng"
+    ],
+    "Trạng thái truy cập": [
+     "Đầy đủ",
+     "Thiếu chỉ số",
+     "Không truy cập được"
+    ]
+   }
+  },
+  "Insight": {
+   "title": "01 Research · Kho Insight",
+   "id_prefix": "INS-",
+   "id_width": 3,
+   "status_column": "Trạng thái",
+   "initial_status": "Mới",
+   "columns": [
+    "ID",
+    "Trạng thái",
+    "Brief ID",
+    "Nguồn insight",
+    "Nhóm khách hàng",
+    "Vấn đề / nhu cầu",
+    "Ý định",
+    "Hoàn cảnh",
+    "Mong muốn",
+    "Rào cản",
+    "Động lực",
+    "Insight / giả thuyết",
+    "Câu nói nguyên văn",
+    "Tín hiệu quan tâm",
+    "Thời điểm",
+    "Dữ liệu quan sát",
+    "Nhận định của AI",
+    "Bằng chứng",
+    "Mức độ lặp lại",
+    "Mức xử lý",
+    "Độ tin cậy",
+    "Giai đoạn hành trình",
+    "Đối chiếu Nhánh 2",
+    "Ngày thu thập",
+    "Ngày cần quét lại",
+    "Cần kiểm chứng thêm"
+   ],
+   "enums": {
+    "Trạng thái": [
+     "Mới",
+     "Cần kiểm chứng",
+     "Đã tổng hợp",
+     "Lưu trữ"
+    ],
+    "Nguồn insight": [
+     "Nhu cầu tìm kiếm",
+     "Customer Voice",
+     "Cả hai",
+     "Content đã đăng"
+    ],
+    "Ý định": [
+     "Tìm hiểu",
+     "So sánh",
+     "Chuẩn bị hành động"
+    ],
+    "Mức xử lý": [
+     "Dữ liệu gốc",
+     "Mẫu lặp",
+     "Giả thuyết",
+     "Kết luận có căn cứ"
+    ],
+    "Độ tin cậy": [
+     "Cao",
+     "Trung bình",
+     "Thấp"
+    ],
+    "Giai đoạn hành trình": [
+     "Biết",
+     "Cân nhắc",
+     "Chuyển đổi",
+     "Sau mua"
+    ]
+   },
+   "transitions": {
+    "Mới": [
+     "Cần kiểm chứng",
+     "Đã tổng hợp",
+     "Lưu trữ"
+    ],
+    "Cần kiểm chứng": [
+     "Đã tổng hợp",
+     "Lưu trữ"
+    ],
+    "Đã tổng hợp": [
+     "Cần kiểm chứng",
+     "Lưu trữ"
+    ],
+    "Lưu trữ": [
+     "Đã tổng hợp"
+    ]
+   }
+  },
+  "Content_tham_khao": {
+   "title": "01 Research · Thư viện Content",
+   "id_prefix": "REF-",
+   "id_width": 3,
+   "status_column": "Trạng thái",
+   "initial_status": "Mới",
+   "columns": [
+    "ID",
+    "Trạng thái",
+    "Brief ID",
+    "Nhóm tham khảo",
+    "Loại bản ghi",
+    "Thương hiệu / Creator",
+    "Nền tảng",
+    "URL",
+    "Ngày đăng",
+    "Ngày quét",
+    "Chủ đề",
+    "Hook",
+    "Angle",
+    "Format",
+    "Key Message",
+    "CTA",
+    "Cách triển khai",
+    "Lời hứa chính",
+    "Offer / giá / ưu đãi",
+    "Bằng chứng sử dụng",
+    "Điểm chuyển đổi",
+    "Chỉ số công khai",
+    "Số mẫu / tần suất",
+    "Vùng Content",
+    "Nhận xét cách làm",
+    "Insight liên quan",
+    "Bằng chứng",
+    "Nhận định của AI",
+    "Độ tin cậy",
+    "Ngày cần quét lại"
+   ],
+   "enums": {
+    "Trạng thái": [
+     "Mới",
+     "Cần kiểm chứng",
+     "Đã tổng hợp",
+     "Lưu trữ"
+    ],
+    "Nhóm tham khảo": [
+     "Organic",
+     "Ads",
+     "Offer"
+    ],
+    "Loại bản ghi": [
+     "Mẫu content",
+     "Mẫu lặp",
+     "Khoảng trống",
+     "Bản đồ Offer"
+    ],
+    "Vùng Content": [
+     "Đã bão hòa",
+     "Chưa được làm tốt",
+     "Đang bị bỏ trống"
+    ],
+    "Độ tin cậy": [
+     "Cao",
+     "Trung bình",
+     "Thấp"
+    ]
+   },
+   "transitions": {
+    "Mới": [
+     "Cần kiểm chứng",
+     "Đã tổng hợp",
+     "Lưu trữ"
+    ],
+    "Cần kiểm chứng": [
+     "Đã tổng hợp",
+     "Lưu trữ"
+    ],
+    "Đã tổng hợp": [
+     "Cần kiểm chứng",
+     "Lưu trữ"
+    ],
+    "Lưu trữ": [
+     "Đã tổng hợp"
+    ]
+   }
+  },
+  "Idea": {
+   "title": "01 Research · Cơ hội & Idea",
+   "id_prefix": "IDEA-",
+   "id_width": 3,
+   "status_column": "Trạng thái",
+   "initial_status": "Mới",
+   "columns": [
+    "ID",
+    "Trạng thái",
+    "Nhóm khách",
+    "Insight liên quan",
+    "Content tham khảo",
+    "Cơ hội Content",
+    "Idea",
+    "Angle",
+    "Hook",
+    "Format",
+    "Kênh đề xuất",
+    "Vai trò",
+    "Bằng chứng",
+    "Điểm nhu cầu khách hàng",
+    "Điểm phù hợp thương hiệu / sản phẩm",
+    "Điểm khoảng trống Content",
+    "Điểm khả năng triển khai",
+    "Tổng điểm",
+    "Độ tin cậy",
+    "Mức ưu tiên",
+    "Lý do",
+    "Chưa xác nhận",
+    "Người duyệt",
+    "Ngày duyệt",
+    "Content ID",
+    "Ngày tạo"
+   ],
+   "enums": {
+    "Trạng thái": [
+     "Mới",
+     "Cần kiểm chứng",
+     "Ưu tiên",
+     "Chưa chọn",
+     "Đã chọn"
+    ],
+    "Vai trò": [
+     "Biết",
+     "Cân nhắc",
+     "Chuyển đổi",
+     "Sau mua"
+    ],
+    "Độ tin cậy": [
+     "Cao",
+     "Trung bình",
+     "Thấp"
+    ],
+    "Mức ưu tiên": [
+     "Cao",
+     "Trung bình",
+     "Thấp"
+    ]
+   },
+   "transitions": {
+    "Mới": [
+     "Cần kiểm chứng"
+    ],
+    "Cần kiểm chứng": [
+     "Mới"
+    ],
+    "Ưu tiên": [
+     "Cần kiểm chứng"
+    ],
+    "Chưa chọn": [
+     "Mới",
+     "Cần kiểm chứng"
+    ],
+    "Đã chọn": [
+     "Ưu tiên"
+    ]
+   }
+  },
+  "Strategy": {
+   "title": "02 Strategy · Tổng quan",
+   "id_prefix": "ST-v",
+   "id_width": 1,
+   "status_column": "Trạng thái",
+   "initial_status": "Bản nháp",
+   "columns": [
+    "ID",
+    "Trạng thái",
+    "Phiên bản trước",
+    "Chế độ",
+    "Brief ID",
+    "Phạm vi áp dụng",
+    "Mục tiêu Content",
+    "Hành động mong muốn",
+    "KPI theo dõi",
+    "Nhóm khách trọng tâm",
+    "Nhu cầu & vấn đề ưu tiên",
+    "Thông điệp chính",
+    "Nguyên tắc nội dung",
+    "Phân bổ Biết – Cân nhắc – Chuyển đổi",
+    "Định hướng cách thể hiện",
+    "Nên làm",
+    "Chưa nên làm",
+    "Cần kiểm chứng",
+    "Giả định chưa xác nhận",
+    "Lý do thay đổi",
+    "Người duyệt",
+    "Ngày duyệt",
+    "Ngày tạo"
+   ],
+   "enums": {
+    "Trạng thái": [
+     "Bản nháp",
+     "Chờ duyệt",
+     "Cần chỉnh sửa",
+     "Đã duyệt",
+     "Cần xem xét lại",
+     "Đã thay thế"
+    ],
+    "Chế độ": [
+     "Tiếp nối Research",
+     "Chỉ xây Strategy",
+     "Điều chỉnh kế hoạch"
+    ]
+   },
+   "transitions": {
+    "Bản nháp": [
+     "Chờ duyệt"
+    ],
+    "Cần chỉnh sửa": [
+     "Bản nháp",
+     "Chờ duyệt"
+    ],
+    "Đã duyệt": [
+     "Cần xem xét lại"
+    ]
+   }
+  },
+  "Strategy_kenh": {
+   "title": "02 Strategy · Hệ thống kênh",
+   "id_prefix": "KENH-",
+   "id_width": 3,
+   "status_column": null,
+   "parent": "Strategy",
+   "columns": [
+    "ID",
+    "Strategy ID",
+    "Kênh",
+    "Nhóm kênh",
+    "Vai trò",
+    "Lý do lựa chọn",
+    "Hướng triển khai",
+    "Ngày tạo"
+   ],
+   "enums": {
+    "Kênh": [
+     "TikTok",
+     "Facebook",
+     "Instagram",
+     "Threads",
+     "YouTube",
+     "Zalo",
+     "Email",
+     "Website",
+     "Cộng đồng"
+    ],
+    "Nhóm kênh": [
+     "Kênh chủ lực",
+     "Kênh hỗ trợ",
+     "Kênh chưa ưu tiên"
+    ],
+    "Vai trò": [
+     "Tiếp cận",
+     "Giải thích",
+     "Nuôi dưỡng",
+     "Hỗ trợ chuyển đổi"
+    ]
+   }
+  },
+  "Strategy_pillar": {
+   "title": "02 Strategy · Content Pillar",
+   "id_prefix": "PIL-",
+   "id_width": 3,
+   "status_column": null,
+   "parent": "Strategy",
+   "columns": [
+    "ID",
+    "Strategy ID",
+    "Content Pillar",
+    "Nhóm khách",
+    "Mục tiêu / Vai trò",
+    "Giai đoạn phễu",
+    "Nhu cầu giải quyết",
+    "Thông điệp",
+    "Căn cứ Research",
+    "Kênh",
+    "Ngày tạo"
+   ]
+  },
+  "Lich_phien_ban": {
+   "title": "03 Calendar · Phiên bản",
+   "id_prefix": "LICH-v",
+   "id_width": 1,
+   "status_column": "Trạng thái",
+   "initial_status": "Đang lập",
+   "columns": [
+    "ID",
+    "Trạng thái",
+    "Strategy ID",
+    "Khoảng thời gian",
+    "Số Content gốc",
+    "Số phiên bản",
+    "Phân bổ",
+    "Lý do phân bổ",
+    "Tự kiểm tra",
+    "Việc cần chuẩn bị trước sản xuất",
+    "Ghi chú",
+    "Người duyệt",
+    "Ngày duyệt",
+    "Ngày tạo"
+   ],
+   "enums": {
+    "Trạng thái": [
+     "Đang lập",
+     "Chờ duyệt",
+     "Cần chỉnh sửa",
+     "Đã duyệt",
+     "Cần xem xét lại"
+    ]
+   },
+   "transitions": {
+    "Đang lập": [
+     "Chờ duyệt"
+    ],
+    "Cần chỉnh sửa": [
+     "Đang lập",
+     "Chờ duyệt"
+    ],
+    "Đã duyệt": [
+     "Cần xem xét lại"
+    ]
+   }
+  },
+  "Calendar": {
+   "title": "03 Content Calendar",
+   "id_prefix": "CT-",
+   "id_width": 3,
+   "id_pattern": "^CT-\\d{3}(-[A-Z]{2,4})?$",
+   "status_column": "Trạng thái Content",
+   "initial_status": "00. Đề xuất",
+   "columns": [
+    "ID",
+    "Trạng thái Content",
+    "Parent Content ID",
+    "Lịch phiên bản",
+    "Nguồn yêu cầu",
+    "Người phụ trách",
+    "Tuần",
+    "Ngày đăng dự kiến",
+    "Kênh chính",
+    "Kênh hỗ trợ",
+    "Mục tiêu Content",
+    "Nhóm khách",
+    "Pillar",
+    "Giai đoạn",
+    "Chuỗi",
+    "Idea nguồn",
+    "Insight nguồn",
+    "Topic",
+    "Angle",
+    "Thông điệp",
+    "Hook đề xuất",
+    "Format gốc",
+    "Loại chuyển đổi",
+    "Định dạng cần chuyển",
+    "Yêu cầu phiên bản",
+    "Loại sản xuất",
+    "CTA",
+    "Tư liệu cần có",
+    "KPI liên quan",
+    "Cách ghi nhận kết quả",
+    "Giả định chưa xác nhận",
+    "Trạng thái duyệt cuối",
+    "Link bản viết",
+    "Trạng thái đo lường",
+    "Ngày đăng",
+    "Link bài đăng",
+    "Ghi chú",
+    "Ngày tạo"
+   ],
+   "enums": {
+    "Trạng thái Content": [
+     "00. Đề xuất",
+     "01. Đã lên lịch",
+     "02. Đang viết",
+     "03. Chờ duyệt chữ",
+     "04. Cần sửa chữ",
+     "05. Đã duyệt chữ",
+     "06. Chờ sản xuất",
+     "07. Đang sản xuất",
+     "08. QA",
+     "09. Chờ duyệt cuối",
+     "10. Chờ đăng",
+     "11. Đã đăng",
+     "12. Đã đo",
+     "Đã huỷ"
+    ],
+    "Nguồn yêu cầu": [
+     "Calendar",
+     "Yêu cầu riêng"
+    ],
+    "Kênh chính": [
+     "TikTok",
+     "Facebook",
+     "Instagram",
+     "Threads",
+     "YouTube",
+     "Zalo",
+     "Email",
+     "Website",
+     "Cộng đồng"
+    ],
+    "Giai đoạn": [
+     "Biết",
+     "Cân nhắc",
+     "Chuyển đổi",
+     "Sau mua"
+    ],
+    "Loại chuyển đổi": [
+     "Gốc",
+     "Reformat",
+     "Repurpose",
+     "Resize"
+    ],
+    "Loại sản xuất": [
+     "Chỉ chữ",
+     "Cần ảnh",
+     "Cần video",
+     "Ảnh + video"
+    ],
+    "Trạng thái đo lường": [
+     "Chưa đến hạn",
+     "Chờ số liệu",
+     "Đã đo"
+    ],
+    "Trạng thái duyệt cuối": [
+     "Chưa duyệt",
+     "Cần sửa",
+     "Đã duyệt"
+    ]
+   },
+   "transitions": {
+    "00. Đề xuất": [
+     "Đã huỷ"
+    ],
+    "01. Đã lên lịch": [
+     "02. Đang viết",
+     "Đã huỷ"
+    ],
+    "02. Đang viết": [
+     "03. Chờ duyệt chữ"
+    ],
+    "04. Cần sửa chữ": [
+     "02. Đang viết",
+     "03. Chờ duyệt chữ"
+    ],
+    "05. Đã duyệt chữ": [
+     "06. Chờ sản xuất"
+    ],
+    "06. Chờ sản xuất": [
+     "07. Đang sản xuất"
+    ],
+    "07. Đang sản xuất": [
+     "08. QA"
+    ],
+    "08. QA": [
+     "07. Đang sản xuất",
+     "09. Chờ duyệt cuối"
+    ],
+    "10. Chờ đăng": [
+     "11. Đã đăng"
+    ],
+    "11. Đã đăng": [
+     "12. Đã đo"
+    ]
+   },
+   "back_to_rewrite": {
+    "from": [
+     "05. Đã duyệt chữ",
+     "06. Chờ sản xuất",
+     "07. Đang sản xuất",
+     "08. QA",
+     "09. Chờ duyệt cuối",
+     "10. Chờ đăng"
+    ],
+    "to": "04. Cần sửa chữ"
+   }
+  },
+  "Ban_viet": {
+   "title": "04 Production · Bản viết",
+   "id_prefix": null,
+   "status_column": null,
+   "keyed_by": "Calendar",
+   "columns": [
+    "ID",
+    "Parent Content ID",
+    "Kênh",
+    "Format",
+    "Bố cục",
+    "Hook",
+    "Nội dung / bài viết",
+    "Kịch bản video",
+    "Nội dung từng trang",
+    "Caption",
+    "CTA",
+    "Thông tin cần chính xác & nguồn",
+    "Brief ảnh",
+    "Brief video",
+    "Tư liệu",
+    "Tư liệu còn thiếu",
+    "Tự kiểm tra",
+    "Trạng thái duyệt chữ",
+    "Phản hồi",
+    "Số lượt sửa chữ",
+    "Người duyệt",
+    "Ngày duyệt",
+    "Link nội dung dài",
+    "Ngày cập nhật"
+   ],
+   "enums": {
+    "Trạng thái duyệt chữ": [
+     "Chưa duyệt",
+     "Cần sửa",
+     "Đã duyệt"
+    ]
+   }
+  },
+  "Production": {
+   "id_prefix": "PT-",
+   "id_width": 0,
+   "status_column": "Trạng thái sản xuất",
+   "initial_status": "Chờ nhận việc",
+   "columns": [
+    "ID",
+    "Trạng thái sản xuất",
+    "Content ID",
+    "Agent",
+    "Loại việc",
+    "Thông số đầu ra",
+    "Brief",
+    "Nội dung chữ trên sản phẩm",
+    "Tư liệu",
+    "Tư liệu còn thiếu",
+    "Hạn hoàn thành",
+    "Số lượt sửa",
+    "Kết quả QA",
+    "Link file",
+    "Link file nguồn",
+    "Ghi chú",
+    "Ngày tạo"
+   ],
+   "enums": {
+    "Trạng thái sản xuất": [
+     "Chờ nhận việc",
+     "Thiếu tư liệu",
+     "Đang thực hiện",
+     "Đã xuất bản thử",
+     "Cần chỉnh sửa",
+     "Đạt QA",
+     "Hoàn thành",
+     "Cần cập nhật",
+     "Dừng - chờ quyết định"
+    ],
+    "Agent": [
+     "Image",
+     "Video"
+    ],
+    "Loại việc": [
+     "Sản xuất mới",
+     "Chỉnh sửa",
+     "Resize",
+     "Reformat"
+    ]
+   },
+   "transitions": {
+    "Chờ nhận việc": [
+     "Thiếu tư liệu",
+     "Đang thực hiện"
+    ],
+    "Thiếu tư liệu": [
+     "Chờ nhận việc",
+     "Đang thực hiện"
+    ],
+    "Đang thực hiện": [
+     "Đã xuất bản thử",
+     "Thiếu tư liệu"
+    ],
+    "Đã xuất bản thử": [
+     "Đạt QA",
+     "Cần chỉnh sửa"
+    ],
+    "Cần chỉnh sửa": [
+     "Đang thực hiện"
+    ],
+    "Đạt QA": [
+     "Hoàn thành",
+     "Cần chỉnh sửa"
+    ],
+    "Cần cập nhật": [
+     "Chờ nhận việc"
+    ]
+   },
+   "max_auto_revisions": 2,
+   "title": "04 Production · Phiếu sản xuất"
+  },
+  "Distribution": {
+   "id_prefix": "DIS-",
+   "id_width": 3,
+   "status_column": null,
+   "columns": [
+    "ID",
+    "Content ID",
+    "Kênh",
+    "Ngày đăng",
+    "Link bài đăng",
+    "Loại phân phối",
+    "Người đăng",
+    "Ghi chú"
+   ],
+   "enums": {
+    "Loại phân phối": [
+     "Owned",
+     "Paid",
+     "Earned",
+     "Owned + Paid"
+    ]
+   },
+   "title": "05 Distribution"
+  },
+  "Performance": {
+   "id_prefix": "PF-",
+   "id_width": 3,
+   "status_column": "Trạng thái đo",
+   "initial_status": "Chưa đến hạn",
+   "columns": [
+    "ID",
+    "Trạng thái đo",
+    "Content ID",
+    "Mốc đo",
+    "Ngày đến hạn",
+    "Ngày đo",
+    "Reach / View",
+    "Tỷ lệ xem",
+    "Tương tác",
+    "Lưu / Chia sẻ",
+    "Click / Profile / Inbox",
+    "Lead",
+    "Lead phù hợp",
+    "Đơn hàng",
+    "Chi phí ads",
+    "Nguồn số liệu",
+    "Nhận định",
+    "Hành động đề xuất",
+    "Ghi chú"
+   ],
+   "enums": {
+    "Trạng thái đo": [
+     "Chưa đến hạn",
+     "Chờ số liệu",
+     "Đã đo"
+    ],
+    "Mốc đo": [
+     "48 giờ",
+     "7 ngày",
+     "30 ngày",
+     "Khác"
+    ],
+    "Hành động đề xuất": [
+     "Nhân rộng",
+     "Điều chỉnh",
+     "Research bổ sung",
+     "Giữ nguyên",
+     "Chưa đủ dữ liệu"
+    ]
+   },
+   "transitions": {
+    "Chưa đến hạn": [
+     "Chờ số liệu",
+     "Đã đo"
+    ],
+    "Chờ số liệu": [
+     "Đã đo"
+    ]
+   },
+   "title": "06 Performance"
+  },
+  "Log_duyet": {
+   "id_prefix": "LOG-",
+   "id_width": 4,
+   "status_column": null,
+   "columns": [
+    "ID",
+    "Thời điểm",
+    "Điểm duyệt",
+    "Đối tượng ID",
+    "Quyết định",
+    "Trạng thái trước",
+    "Trạng thái sau",
+    "Lời xác nhận của người dùng",
+    "Ghi chú",
+    "Người duyệt"
+   ],
+   "title": "07 Log duyệt"
+  }
+ },
+ "gates": {
+  "BRIEF": {
+   "tab": "Brief",
+   "label": "Chốt phạm vi Research",
+   "from": [
+    "Nháp",
+    "Cần cập nhật"
+   ],
+   "duyet": "Đã chốt",
+   "sua": "Nháp"
+  },
+  "KHO": {
+   "tab": "Idea",
+   "label": "Người dùng chọn Idea ưu tiên",
+   "from": [
+    "Mới",
+    "Cần kiểm chứng",
+    "Chưa chọn"
+   ],
+   "duyet": "Ưu tiên",
+   "sua": "Chưa chọn"
+  },
+  "01": {
+   "tab": "Strategy",
+   "label": "Duyệt 01 – Content Strategy",
+   "from": [
+    "Chờ duyệt",
+    "Cần xem xét lại"
+   ],
+   "duyet": "Đã duyệt",
+   "sua": "Cần chỉnh sửa"
+  },
+  "02": {
+   "tab": "Lich_phien_ban",
+   "label": "Duyệt 02 – Content Calendar",
+   "from": [
+    "Chờ duyệt",
+    "Cần xem xét lại"
+   ],
+   "from_partial": [
+    "Đã duyệt"
+   ],
+   "duyet": "Đã duyệt",
+   "sua": "Cần chỉnh sửa"
+  },
+  "03": {
+   "tab": "Calendar",
+   "label": "Duyệt 03 – Nội dung chữ & Brief",
+   "from": [
+    "03. Chờ duyệt chữ"
+   ],
+   "duyet": "05. Đã duyệt chữ",
+   "sua": "04. Cần sửa chữ"
+  },
+  "04": {
+   "tab": "Calendar",
+   "label": "Duyệt 04 – Sản phẩm cuối",
+   "from": [
+    "09. Chờ duyệt cuối"
+   ],
+   "from_text_only": [
+    "05. Đã duyệt chữ"
+   ],
+   "duyet": "10. Chờ đăng",
+   "sua": "07. Đang sản xuất"
+  },
+  "SX": {
+   "tab": "Production",
+   "label": "Quyết định phiếu sản xuất quá lượt sửa",
+   "from": [
+    "Dừng - chờ quyết định"
+   ],
+   "duyet": "Hoàn thành",
+   "sua": "Đang thực hiện"
+  }
+ },
+ "channel_codes": {
+  "TT": "TikTok",
+  "FB": "Facebook",
+  "IG": "Instagram",
+  "TH": "Threads",
+  "YT": "YouTube",
+  "ZL": "Zalo",
+  "EM": "Email",
+  "WEB": "Website",
+  "CD": "Cộng đồng"
+ }
+}

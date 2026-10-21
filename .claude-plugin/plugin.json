@@ -1,0 +1,17 @@
+{
+  "name": "content-agent",
+  "version": "0.3.0",
+  "description": "Agent Content A–Z: Research 2 nhánh (Insight khách hàng; cách thị trường triển khai Content) → 3 kho Insight, Thư viện Content, Cơ hội & Idea → Content Strategy → Content Calendar → viết & tái định dạng đa kênh → giao Agent Image / Video → đo lường. Kho dữ liệu Google Sheets, có điểm duyệt của người dùng.",
+  "author": {
+    "name": "Run By Linh",
+    "email": "linhtran@runbylinh.com"
+  },
+  "keywords": [
+    "content",
+    "research",
+    "insight",
+    "content strategy",
+    "content calendar",
+    "tiếng Việt"
+  ]
+}
