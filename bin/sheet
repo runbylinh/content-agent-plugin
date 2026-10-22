@@ -51,10 +51,15 @@ Workspace & kết nối
   sheet trace <ID>                                     truy ngược Content → Idea → Insight → Brief
   sheet seed-demo [khung-mau]                          nạp khung mẫu (dòng ví dụ có chỗ trống [ ]) — chỉ workspace thử
   sheet tim-nguon [<link>] [--file <video>] [--tat-ca-ky]   nguồn đã có trong 01 Research chưa (chống trùng)
+  sheet tim-lien-quan <từ khoá…> [--tat-ca-ky] [--json]   Insight/Idea/tham khảo/cấu trúc/bài/phiếu/kết quả đã có liên quan — đọc TRƯỚC khi research/viết mới
+  sheet hieu-qua [CT-…|PER-…] [--moc "7 ngày"] [--chi-so Lead] [--json]
+                                                       so kết quả với mặt bằng cùng kênh + format + mốc đo (trung vị), liệt kê chỉ số thiếu
+  sheet che-do-duyet [chat|tren-sheet]                 tren-sheet: agent không được ghi duyệt 01–04, người dùng tự chọn "Đã duyệt" trên Sheets
 
 Ghi
   sheet add <Tab> --json '<obj|list>' | --file rows.json | Cột=giá trị …
         Calendar không qua Strategy đã duyệt: thêm --xac-nhan-dinh-huong "<lời người dùng>"
+        Research cùng nguồn nhưng là lần nghiên cứu mới: thêm --lan-moi (ghi phiên bản, nối dòng cũ)
   sheet update <ID> Cột=giá trị … | --json '{…}'
   sheet move <ID> "<trạng thái mới>" [--note "lý do"] [--cot "<cột trạng thái>"]
   sheet strategy set --json '{"Strategy ID":"ST-2611", …}'
@@ -347,7 +352,8 @@ def main(argv):
     elif cmd == "add":
         tab = args.pop(0) if args else ""
         conf = opt(args, "--xac-nhan-dinh-huong", "")
-        ids = e.add(tab, read_items(args), conf)
+        lan_moi = flag(args, "--lan-moi")
+        ids = e.add(tab, read_items(args), conf, lan_moi)
         print("Đã thêm: " + ", ".join(ids))
         for w in e.warnings:
             print(f"Lưu ý: {w}")
@@ -397,6 +403,45 @@ def main(argv):
         if fp:
             print(f"Mã tệp: {fp}")
         print("Đã có: " + ", ".join(found) if found else "Chưa có trong 01 Research.")
+    elif cmd == "tim-lien-quan":
+        all_ky, as_json = flag(args, "--tat-ca-ky"), flag(args, "--json")
+        if not args:
+            raise SheetError("sheet tim-lien-quan <từ khoá> [từ khoá 2…]")
+        found = e.related(args, all_ky)
+        if as_json:
+            print(json.dumps(found, ensure_ascii=False, indent=1))
+        else:
+            for r in found:
+                rid = r.get("Research ID") or r.get("Task ID") or r.get("Performance ID") or r.get("Content ID")
+                desc = " · ".join(short(v, 50) for k, v in r.items() if not k.startswith("_") and k not in ("Research ID", "Task ID", "Performance ID"))
+                print(f"[{r['_ky']}] {rid} ({e.title(r['_tab'])}): {desc}")
+            print(f"({len(found)} dòng liên quan)" if found else "Chưa có dữ liệu liên quan — có thể research/viết mới.")
+    elif cmd == "hieu-qua":
+        moc, metric, as_json = opt(args, "--moc"), opt(args, "--chi-so"), flag(args, "--json")
+        res = e.performance(args or None, moc, metric)
+        if as_json:
+            print(json.dumps(res, ensure_ascii=False, indent=1))
+        else:
+            if not res:
+                print("Chưa có dòng 06 Performance khớp yêu cầu — cần ghi số liệu trước (skill track).")
+            for r in res:
+                print(f"{r['Content ID']} · {r['Kênh']} · {r['Format']} · mốc {r['Mốc đo']} · mục tiêu: {r['Mục tiêu Content'] or '(chưa có)'}")
+                for m, c in r["so_sanh"].items():
+                    base = "—" if c["trung_vi_nhom"] is None else f"{c['trung_vi_nhom']:g}"
+                    diff = "" if c["chenh_lech_%"] is None else f" ({c['chenh_lech_%']:+g}%)"
+                    print(f"   {m}: {c['gia_tri']:g} · trung vị {c['so_bai_so_sanh']} bài cùng nhóm: {base}{diff}")
+                if r["chi_so_thieu"]:
+                    print(f"   Thiếu: {', '.join(r['chi_so_thieu'])}")
+                for n in r["luu_y"]:
+                    print(f"   Lưu ý: {n}")
+            print("So sánh chỉ cho thấy CHÊNH LỆCH, không chứng minh nguyên nhân.")
+    elif cmd == "che-do-duyet":
+        if args:
+            if args[0] not in ("chat", "tren-sheet"):
+                raise SheetError("sheet che-do-duyet chat | tren-sheet")
+            cfg["che_do_duyet"] = args[0]
+            save_config(ws, cfg)
+        print(f"Chế độ duyệt: {cfg.get('che_do_duyet', 'chat')}")
     elif cmd == "upload":
         if not args:
             raise SheetError("sheet upload <file>")

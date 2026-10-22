@@ -157,7 +157,8 @@ class Engine:
         return lid
 
     # ------------------------------------------------------------ thêm dòng
-    def add(self, tab, items, confirm_no_strategy=""):
+    def add(self, tab, items, confirm_no_strategy="", new_round=False):
+        self._new_round = new_round
         if tab not in ("Brief", "Research", "Calendar", "Production", "Distribution", "Performance"):
             raise SheetError(f"Không thêm dòng trực tiếp vào {tab}. Strategy dùng `sheet strategy …`.")
         spec = TABS[tab]
@@ -206,9 +207,16 @@ class Engine:
             raise SheetError("Cần 'Nhóm kho' = Insight khách hàng | Content tham khảo | Cơ hội & Idea")
         it.setdefault("Ngày thu thập", today())
         dup = self.find_source(it.get("Link nguồn", ""), self._fingerprint(it), it.get("Nhóm kho"), batch)
+        if dup and getattr(self, "_new_round", False):
+            # Lần nghiên cứu mới của cùng nguồn: cho ghi, đánh dấu phiên bản và nối với dòng cũ
+            n = len(dup) + 1
+            old = [d for d in dup if d.startswith("RS-")]
+            it["Reference ID liên quan"] = ", ".join(x for x in [it.get("Reference ID liên quan", "")] + old if x)
+            it["Ghi chú / giới hạn"] = (f"Lần phân tích {n} ({today()}), lần trước: {', '.join(old)}. " + it.get("Ghi chú / giới hạn", "")).strip()
+            dup = []
         if dup:
-            raise Blocked(f"Nguồn này đã có trong 01 Research: {', '.join(dup)} (cùng nhóm kho). Cập nhật dòng cũ bằng `sheet update {dup[0]} …` "
-                          f"thay vì thêm dòng trùng.")
+            raise Blocked(f"Nguồn này đã có trong 01 Research: {', '.join(dup)} (cùng nhóm kho). Bổ sung dòng cũ bằng `sheet update {dup[0]} …`; "
+                          f"nếu là lần nghiên cứu mới (thời điểm khác, số liệu mới) thì thêm --lan-moi để ghi phiên bản mới nối với dòng cũ.")
 
     @staticmethod
     def _fingerprint(it):

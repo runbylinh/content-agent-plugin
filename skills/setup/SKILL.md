@@ -61,6 +61,7 @@ research được Google và Meta Ads Library (nếu có connector `ads_library_
 ## F. Bối cảnh (không bắt buộc)
 Hỏi có muốn nhập Business Context / Brand Guidelines không. Có file → đọc rồi điền `business.md` / `brand.md`. Trả lời nhanh → hỏi một lượt các mục
 của business.md. Thêm người duyệt mặc định: Edit `content-studio.json` → `"nguoi_duyet": "<tên>"`.
+Hỏi: "Bạn muốn duyệt qua chat (mặc định), hay chỉ chấp nhận duyệt bạn tự chọn trên Google Sheets (chặt hơn — agent không thể tự duyệt)?" → `sheet che-do-duyet chat|tren-sheet`.
 Hỏi thêm: "Bản viết dài lưu thế nào — trong ô của Sheets, Google Doc, hay mỗi lần hỏi?" → `"luu_ban_viet": "o" | "doc" | "hoi"` (mặc định hỏi).
 
 ## G. Kết thúc

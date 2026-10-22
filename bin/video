@@ -5,9 +5,11 @@ Không bịa: phần nào không đọc được (không có tiếng, không có
 Dùng FFmpeg/ffprobe và bộ chép lời của runtime plugin video-edit (~/.video-agent) nếu có; không thì tìm trong PATH.
 
   video kiem-tra                                   công cụ nào dùng được trên máy này
-  video phan-tich <file> [<file2> …] [--out <thư mục>] [--toi-da-phut 10] [--ca-video]
+  video phan-tich <file> [<file2> …] [--out <thư mục>] [--toi-da-phut 10] [--ca-video] [--dai]
                   [--so-khung 36] [--khong-phien-am] [--model auto] [--ngon-ngu vi] [--cho-tai-model]
-Kết quả mỗi file: <out>/<tên>/ket-qua.json, ban-ghi.md, khung/k_###.jpg (+ luoi_##.jpg: 9 khung/ảnh để xem nhanh).
+Kết quả mỗi file: <out>/<tên>/ket-qua.json, ban-ghi.md, loi-thoai.txt (mốc thời gian), khung/k_###.jpg (+ luoi_##.jpg: 9 khung/ảnh).
+  --dai   video dài (workshop, podcast, webinar, YouTube đã tải): đọc hết, khung hình thưa (≈1 khung/phút), bỏ dò chuyển cảnh — để chọn đoạn cắt.
+File chỉ có âm thanh (ghi âm ý tưởng, podcast .m4a/.mp3/.wav) → chỉ chép lời.
 Mã thoát: 0 ok (có thể kèm cảnh báo) · 1 không xử lý được file nào.
 """
 import hashlib
@@ -29,7 +31,7 @@ IS_WIN = platform.system() == "Windows"
 RUNTIME = Path(os.environ.get("VIDEO_AGENT_HOME", Path.home() / ".video-agent"))
 ENV = RUNTIME / "env"
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi", ".3gp"}
-AUDIO_EXT = {".mp3", ".m4a", ".wav", ".aac", ".ogg"}
+AUDIO_EXT = {".mp3", ".m4a", ".wav", ".aac", ".ogg", ".aiff", ".aif", ".flac", ".opus", ".amr"}
 
 
 def env_bins():
@@ -138,7 +140,7 @@ def analyze(path, out_root, opts, tools):
     if dur <= 0:
         res["canh_bao"].append("Không đọc được thời lượng — kết quả có thể thiếu.")
     span = dur
-    if dur > opts["max_min"] * 60 and not opts["all"]:
+    if dur > opts["max_min"] * 60 and not opts["all"] and not opts["dai"]:
         span = opts["max_min"] * 60
         res["canh_bao"].append(f"Video dài {fmt(dur)} — chỉ phân tích {opts['max_min']} phút đầu (thêm --ca-video để đọc hết).")
         res["chua_doc_duoc"].append(f"Đoạn từ {fmt(span)} đến {fmt(dur)}")
@@ -174,7 +176,7 @@ def analyze(path, out_root, opts, tools):
                 env = dict(os.environ)
                 env["PATH"] = os.pathsep.join(str(d) for d in env_bins()) + os.pathsep + env.get("PATH", "")
                 try:
-                    subprocess.run(cmd, capture_output=True, text=True, timeout=max(600, int(span * 4)), env=env)
+                    subprocess.run(cmd, capture_output=True, text=True, timeout=max(900, int(span * 3)), env=env)
                     tr = json.loads(jo.read_text(encoding="utf-8")) if jo.exists() else {"status": "loi", "loi": "Bộ chép lời không trả kết quả.", "segments": []}
                 except subprocess.TimeoutExpired:
                     tr = {"status": "loi", "loi": "Chép lời quá lâu, đã dừng.", "segments": []}
@@ -195,7 +197,11 @@ def analyze(path, out_root, opts, tools):
 
     # ---- khung hình
     frames = []
-    if v and span > 0:
+    if v and span > 0 and opts["dai"]:
+        step = max(span / 40, 60.0)
+        chosen = [(round(i * step, 2), "đều (video dài)") for i in range(int(span / step) + 1) if i * step < span]
+        res["nhip_cat"] = None
+    if v and span > 0 and not opts["dai"]:
         cuts = scene_times(tools["ffmpeg"], path, span)
         res["nhip_cat"] = {"so_lan_chuyen_canh": len(cuts), "trung_binh_giay_moi_canh": round(span / (len(cuts) + 1), 2),
                            "chuyen_canh_trong_5s_dau": sum(1 for t in cuts if t <= 5), "moc_chuyen_canh": [round(t, 2) for t in cuts]}
@@ -217,6 +223,7 @@ def analyze(path, out_root, opts, tools):
             k = opts["max_frames"] - len(keep)
             rest = [rest[int(i * len(rest) / k)] for i in range(k)] if k > 0 else []
             chosen = sorted(keep + rest)
+    if v and span > 0:
         for i, (t, why) in enumerate(chosen, 1):
             fpath = out / "khung" / f"k_{i:03d}.jpg"
             r = run([tools["ffmpeg"], "-y", "-hide_banner", "-ss", f"{t:.2f}", "-i", str(path), "-frames:v", "1",
@@ -232,7 +239,8 @@ def analyze(path, out_root, opts, tools):
         if not frames:
             res["chua_doc_duoc"].append("Không trích được khung hình nào.")
     elif not v:
-        res["chua_doc_duoc"].append("File không có hình (chỉ có âm thanh) — không phân tích được hình ảnh, chữ trên màn hình.")
+        (res["canh_bao"] if path.suffix.lower() in AUDIO_EXT else res["chua_doc_duoc"]).append(
+            "File chỉ có âm thanh — không có hình ảnh, chữ trên màn hình để phân tích.")
     res["khung_hinh"] = frames
 
     # ---- bản ghi để Claude đọc
@@ -262,6 +270,8 @@ def analyze(path, out_root, opts, tools):
     if res["chua_doc_duoc"]:
         L += ["", "## CHƯA đọc được — không được kết luận về phần này"] + [f"- {x}" for x in res["chua_doc_duoc"]]
     (out / "ban-ghi.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    if tr.get("segments"):
+        (out / "loi-thoai.txt").write_text("".join(f"[{fmt(x['start'])}–{fmt(x['end'])}] {x['text']}\n" for x in tr["segments"]), encoding="utf-8")
     res["ban_ghi"] = str(out / "ban-ghi.md")
     (out / "ket-qua.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     return res
@@ -303,7 +313,7 @@ def main(argv):
         return False
 
     opts = {"max_min": opt("--toi-da-phut", 10, float), "max_frames": opt("--so-khung", 36, int), "model": opt("--model", "auto"),
-            "lang": opt("--ngon-ngu", "vi"), "all": flag("--ca-video"), "no_tr": flag("--khong-phien-am"), "allow_dl": flag("--cho-tai-model")}
+            "lang": opt("--ngon-ngu", "vi"), "all": flag("--ca-video"), "dai": flag("--dai"), "no_tr": flag("--khong-phien-am"), "allow_dl": flag("--cho-tai-model")}
     out = Path(opt("--out", "nhap/tham-khao")).expanduser()
     if not a:
         print("Cần đường dẫn file video.")

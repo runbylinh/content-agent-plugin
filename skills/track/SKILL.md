@@ -37,5 +37,18 @@ Theo `do-luong.md`:
 6. Nhiều bài cùng Pillar lệch kỳ vọng ở mốc 7 ngày → đề xuất `sheet move ST-… "Cần xem xét lại" --note "…"` và **hỏi trước**. Không tự đổi Strategy.
 Có kết quả → `sheet move CT-… "Đã đo"`.
 
+## E. Phát triển từ bài hiệu quả (UC04) · Chẩn đoán bài kém (UC05)
+1. `sheet hieu-qua CT-… [--moc "7 ngày"] [--chi-so Lead]` — so với trung vị bài **cùng kênh + format + mốc đo + Organic/Paid**, liệt kê chỉ số thiếu.
+   Kỳ trước: `sheet --ky <YYMM> hieu-qua …`. Bài chưa có trong 06 Performance → hỏi người dùng số liệu / file xuất (không tự điền).
+2. Xác định **mục tiêu** của bài (`Mục tiêu Content`, KPI). Chưa có → hỏi; chưa biết mục tiêu thì không gọi "hiệu quả" hay "flop". Mục tiêu Lead/doanh thu → xét
+   Lead, Lead phù hợp, Đơn hàng trước view.
+3. Đọc nội dung bài (`sheet show`, phiếu viết, link bài) + phản hồi người xem (bình luận qua Chrome → `bin/y-kien`).
+4. **UC04:** yếu tố *có thể* góp phần (chủ đề, Angle, Hook, Format, thời điểm, CTA) — ghi là tương quan, không phải nguyên nhân → hướng mở rộng: phần tiếp theo,
+   Angle khác, Format khác, câu hỏi liên quan từ bình luận → Idea (`Reference ID liên quan`/Ghi chú dẫn CT gốc) → viết khi người dùng chọn (Parent Content ID khi là phiên bản).
+5. **UC05:** bài không đạt mục tiêu nào, so với nhóm nào · giả thuyết theo Hook / chủ đề / cách triển khai / CTA / nhóm khách / phân phối · **dữ liệu còn thiếu**
+   để phân biệt giả thuyết (vd tỷ lệ xem 3s, nguồn traffic) · thay đổi **kiểm chứng được** (mỗi bản thử đổi 1–2 yếu tố) → viết phiên bản thử nghiệm.
+6. Ghi kết luận vào 06 Performance (`Nhận định kết quả`, `Hành động đề xuất`) và phát hiện lặp lại vào 01 Research (Insight, Nhánh Content nội bộ đã đăng).
+Không gọi bài "flop" chỉ vì view thấp; view cao ≠ hiệu quả kinh doanh; ít hơn 3 bài để so → nói rõ là tín hiệu yếu.
+
 ## D. Báo cáo
 Bảng ngắn theo bài: kênh · lần đăng · mục tiêu · chỉ số chính · tín hiệu · hành động đề xuất. Cuối: 1–3 việc nên làm tiếp.

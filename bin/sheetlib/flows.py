@@ -19,6 +19,12 @@ class Flows(Engine):
         if not confirm or len(confirm.strip()) < 2:
             raise Blocked("Thiếu --xac-nhan: chép lại lời xác nhận của người dùng trong chat. Không có xác nhận thì KHÔNG duyệt.")
         g = GATES[gate]
+        if self.cfg.get("che_do_duyet") == "tren-sheet" and gate in ("01", "02", "03", "04"):
+            col = {"01": "Trạng thái duyệt Strategy (02 Strategy)", "02": "Trạng thái duyệt Calendar (03 Calendar)",
+                   "03": "Trạng thái duyệt chữ (phiếu viết, 04 Production)", "04": "Trạng thái duyệt cuối (04 Production)"}[gate]
+            if decision == "duyet":
+                raise Blocked(f"Workspace đang ở chế độ DUYỆT TRÊN SHEETS: agent không được ghi duyệt. Nhờ người dùng tự chọn 'Đã duyệt' ở cột {col} "
+                              f"trong Google Sheets, rồi chạy `sheet sync`.")
         by = by or self.cfg.get("nguoi_duyet", "")
         if gate == "02":
             return self._approve_calendar(rid, decision, confirm, note, by, items or [])
@@ -435,6 +441,87 @@ class Flows(Engine):
                 if not done and due.isoformat() <= today():
                     wait.append(f"Đo {d['Content ID']} trên {d.get('Kênh đăng')} ({d['Distribution ID']}) mốc {moc} — đến hạn {due.isoformat()}")
         return out, wait
+
+    # ============================================================ bộ nhớ nguồn & nội dung (tái sử dụng trước khi làm mới)
+    def related(self, words, all_ky=False):
+        """Tìm dòng liên quan theo từ khoá / link / ID ở Research, Calendar, Production, Performance — mặc định kỳ đang làm."""
+        import unicodedata
+
+        def fold(x):
+            x = unicodedata.normalize("NFD", str(x).lower())
+            return "".join(c for c in x if unicodedata.category(c) != "Mn").replace("đ", "d")
+        keys = [fold(w) for w in words if w.strip()]
+        kys = list(self.cfg.get("ky", {})) if all_ky else [self.ky]
+        cols = {"Research": ["Research ID", "Nhóm kho", "Mức kết luận", "Trạng thái Research", "Vấn đề / nhu cầu", "Insight / giả thuyết", "Cơ hội / Idea",
+                             "Topic / Hook / Angle / Format", "Quan sát / trích dẫn gốc", "Link nguồn", "Ngày thu thập"],
+                "Calendar": ["Content ID", "Parent Content ID", "Trạng thái Content", "Trạng thái duyệt Calendar", "Chủ đề (Topic)", "Angle", "Kênh chính", "Format gốc"],
+                "Production": ["Task ID", "Content ID", "Loại nhiệm vụ", "Trạng thái duyệt chữ", "Trạng thái sản xuất", "Số lượt sửa", "Link bản viết / kịch bản"],
+                "Performance": ["Performance ID", "Content ID", "Kênh", "Mốc đo", "Lượt xem", "Lead", "Đơn hàng", "Nhận định kết quả", "Hành động đề xuất"]}
+        out = []
+        for k in kys:
+            ek = self if k == self.ky else Flows(self.ws, k)
+            cal = {r["Content ID"]: r for r in ek._safe("Calendar")}
+            for tab, cl in cols.items():
+                for r in ek._safe(tab):
+                    blob = fold(" ".join(str(v) for v in r.values()))
+                    if tab in ("Production", "Performance") and r.get("Content ID") in cal:
+                        blob += " " + fold(" ".join(str(v) for v in cal[r["Content ID"]].values()))
+                    if all(w in blob for w in keys):
+                        out.append(dict({c: r.get(c, "") for c in cl if r.get(c, "") != ""}, _tab=tab, _ky=k))
+        return out
+
+    # ============================================================ đọc hiệu quả (UC04 / UC05)
+    METRICS = ["Lượt hiển thị", "Lượt tiếp cận", "Lượt xem", "Lượt thích", "Bình luận", "Chia sẻ", "Lượt lưu", "Click", "Inbox", "Lead",
+               "Lead phù hợp", "Lead cọc", "Đơn hàng", "Doanh thu (VND)", "Chi phí Ads (VND)"]
+
+    def performance(self, ids=None, moc=None, metric=None):
+        """So mỗi kết quả với mặt bằng CÙNG kênh + CÙNG Format + CÙNG mốc đo trong kỳ (trung vị). Chỉ mô tả chênh lệch, không kết luận nguyên nhân."""
+        def num(v):
+            try:
+                return float(str(v).replace(".", "").replace(",", ".").replace("%", "").strip()) if str(v).strip() != "" else None
+            except ValueError:
+                return None
+        cal = {r["Content ID"]: r for r in self._safe("Calendar")}
+        perf = self._safe("Performance")
+        rows = []
+        for p in perf:
+            c = cal.get(p.get("Content ID"), {})
+            rows.append({"Performance ID": p.get("Performance ID"), "Content ID": p.get("Content ID"), "Kênh": p.get("Kênh"), "Mốc đo": p.get("Mốc đo"),
+                         "Format": c.get("Format gốc", ""), "Mục tiêu Content": c.get("Mục tiêu Content", ""), "KPI tham chiếu": c.get("KPI tham chiếu", ""),
+                         "Chủ đề": c.get("Chủ đề (Topic)", ""), "Angle / Hook": p.get("Angle / Hook", "") or c.get("Angle", ""),
+                         "Organic / Paid": p.get("Organic / Paid", ""), "Nguồn số liệu": p.get("Nguồn số liệu", ""),
+                         "Độ tin cậy dữ liệu": p.get("Độ tin cậy dữ liệu", ""), "so": {m: num(p.get(m, "")) for m in self.METRICS}})
+        def median(xs):
+            xs = sorted(xs)
+            n = len(xs)
+            return None if not n else (xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2)
+        out = []
+        for r in rows:
+            if ids and r["Content ID"] not in ids and r["Performance ID"] not in ids:
+                continue
+            if moc and r["Mốc đo"] != moc:
+                continue
+            peers = [x for x in rows if x is not r and x["Kênh"] == r["Kênh"] and x["Format"] == r["Format"] and x["Mốc đo"] == r["Mốc đo"]
+                     and x["Organic / Paid"] == r["Organic / Paid"]]
+            cmp_, missing = {}, []
+            for m in ([metric] if metric else self.METRICS):
+                v = r["so"].get(m)
+                if v is None:
+                    missing.append(m)
+                    continue
+                base = median([x["so"][m] for x in peers if x["so"].get(m) is not None])
+                n = sum(1 for x in peers if x["so"].get(m) is not None)
+                cmp_[m] = {"gia_tri": v, "trung_vi_nhom": base, "so_bai_so_sanh": n,
+                           "chenh_lech_%": round((v - base) / base * 100, 1) if base else None}
+            notes = []
+            if not r["Mục tiêu Content"] and not r["KPI tham chiếu"]:
+                notes.append("Chưa có mục tiêu/KPI của bài — chưa thể nói bài đạt hay không đạt.")
+            if len(peers) < 3:
+                notes.append(f"Chỉ có {len(peers)} bài cùng kênh + format + mốc đo để so — tín hiệu yếu, chưa kết luận.")
+            if r["Độ tin cậy dữ liệu"] in ("", "Cần kiểm chứng"):
+                notes.append("Độ tin cậy dữ liệu: Cần kiểm chứng.")
+            out.append({k: v for k, v in r.items() if k != "so"} | {"so_sanh": cmp_, "chi_so_thieu": missing, "luu_y": notes})
+        return out
 
     def _safe(self, tab):
         try:

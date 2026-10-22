@@ -46,6 +46,17 @@ chk "video ngang 16:9" "[ \"\$(J out/dai/ket-qua.json 'd[\"thong_tin\"][\"ty_le\
 VIDEO_AGENT_HOME=/khong-co PATH=/usr/bin:/bin python3 "$V" phan-tich khong-am.mp4 --out out2 > thieu.json 2>/dev/null; RC=$?
 chk "máy không có FFmpeg → báo thiếu công cụ, thoát 1" "[ $RC = 1 ] && grep -q khong_co_ffmpeg thieu.json"
 
+"$FF" -y -hide_banner -loglevel error -f lavfi -i "testsrc2=s=1280x720:d=200" -f lavfi -i "sine=f=300:d=200" -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac workshop.mp4
+python3 "$V" phan-tich workshop.mp4 --out out --dai --khong-phien-am > /dev/null 2>&1
+chk "video dài (--dai): đọc hết, không cắt 10 phút" "[ \"\$(J out/workshop/ket-qua.json 'len(d[\"chua_doc_duoc\"])')\" = 0 ]"
+chk "video dài: khung thưa ≈1/phút" "[ \"\$(J out/workshop/ket-qua.json 'len(d[\"khung_hinh\"])')\" -le 5 ]"
+
+if [ "$FAST" = 0 ] && [ -f giong.aiff ]; then
+  python3 "$V" phan-tich giong.aiff --out out > /dev/null 2>&1
+  chk "ghi âm ý tưởng (chỉ âm thanh) → chép lời, không báo thiếu hình là lỗi" "[ \"\$(J out/giong/ket-qua.json 'd[\"loi_thoai\"][\"status\"]')\" = ok ] && [ \"\$(J out/giong/ket-qua.json 'len(d[\"chua_doc_duoc\"])')\" = 0 ]"
+  chk "có file lời thoại có mốc thời gian" "grep -q '^\[00:0' out/giong/loi-thoai.txt"
+fi
+
 if [ "$FAST" = 0 ] && [ -f co-tieng.mp4 ]; then
   python3 "$V" phan-tich co-tieng.mp4 --out out > /dev/null 2>&1
   ST=$(J out/co-tieng/ket-qua.json 'd["loi_thoai"]["status"]')

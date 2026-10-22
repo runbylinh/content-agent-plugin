@@ -27,12 +27,24 @@ tab 01 Research có gì (Insight, Content tham khảo, Idea), Strategy kỳ này
 duyệt chữ / chờ sản xuất / chờ duyệt cuối / chờ đăng / đến hạn đo.
 
 ## 3. Chọn bước tiếp theo
-**Nhận diện yêu cầu bằng lời thường** (không bắt người dùng nhớ lệnh):
-| Người dùng nói / gửi | Skill |
-|---|---|
-| Gửi file video / link / transcript + "phân tích video này", "video này hay, làm cho thương hiệu tôi", "học cách mở đầu này nhưng viết cho brand tôi", "chuyển video này thành carousel", "tạo 5 Idea từ video tôi gửi", "research thêm về chủ đề trong video" | **content-reference** |
-| "Nghiên cứu kênh TikTok này / @x", "kênh này làm nội dung theo hướng nào", "so sánh kênh @x và @y", "phân tích kênh của mình", "bóc cấu trúc kịch bản kênh này" (kể cả "… rồi viết kịch bản cho tôi") | **research** (chế độ kênh TikTok) |
-| Chỉ nghiên cứu → dừng sau báo cáo. Nghiên cứu + viết → các skill tự nối tiếp, không bắt gọi lại từng skill. Đổi chiến lược chính thức → strategy (Duyệt 01). Đưa Idea vào kế hoạch → calendar (Duyệt 02). Kịch bản lẻ → write qua `sheet request` (không ép lập lịch). | |
+**Người dùng giao việc bằng lời thường, bắt đầu từ đâu cũng được** — đọc `${CLAUDE_PLUGIN_ROOT}/references/dieu-phoi.md`, trả lời 6 câu (đầu vào · kết quả muốn ·
+dữ liệu đã có · có cần research · có đổi Strategy/Calendar · điểm duyệt nào) rồi đi theo bảng 12 tình huống:
+| Người dùng nói / gửi | Nhóm · UC | Skill |
+|---|---|---|
+| File video / link / transcript: "phân tích video này", "video này hay, làm cho brand tôi", "chuyển thành carousel", "tạo 5 Idea từ video" | A · UC01 | **content-reference** |
+| "Nghiên cứu kênh TikTok này", "kênh @x làm theo hướng nào", "bóc cấu trúc kịch bản kênh này", "phân tích kênh của mình" | A · UC02 | **research** (kênh TikTok) |
+| "Phân tích quảng cáo / Offer / landing page đối thủ", "đối thủ đang chạy ads gì" | A · UC10 | **research** (Ads & Offer) |
+| "So sánh kênh @a, @b, @c", "đối thủ khác nhau ở đâu, mình nên làm gì" | A · UC11 | **research** (kênh TikTok, nhiều kênh) |
+| Bình luận / review (link hoặc file): "phân tích 100 comment này", "khách đang hỏi gì dưới video" | B · UC03 | **research** (Customer Voice) |
+| File Inbox / CSKH / Sales / CRM: "khách hay hỏi gì trước khi mua", "lý do chưa chốt đơn" | B · UC08 | **research** (Customer Voice nội bộ) → **write** |
+| "Khách đang tìm gì về …", "làm series từ nhu cầu tìm kiếm" | B · UC09 | **research** (Nhu cầu tìm kiếm) |
+| "Bài này đang ra nhiều lead, phát triển thêm", "làm series từ bài hiệu quả" | C · UC04 | **track** (đọc hiệu quả) → **write** |
+| "Mấy bài này kém, vì sao?", "cải thiện video flop" | C · UC05 | **track** (chẩn đoán) → **write** |
+| Video dài / workshop / podcast / transcript: "cắt thành 10 kịch bản TikTok", "làm bộ content đa kênh" | D · UC06 | **write** (Video dài) |
+| Ý tưởng thô / ghi chú / ghi âm: "viết giúp tôi ý này thành bài" | D · UC07 | **write** (Ý tưởng thô) |
+| "Sắp mở bán sản phẩm / chạy chiến dịch, lên plan & lịch content" | D · UC12 | **strategy** (nếu cần) → **calendar** → **write** |
+Chỉ nghiên cứu / phân tích / Idea → làm xong rồi dừng, không ép duyệt Strategy/Calendar. Nghiên cứu + viết → tự nối các skill, không bắt người dùng gọi lại.
+Đổi chiến lược chính thức → strategy (Duyệt 01). Đưa vào kế hoạch → calendar (Duyệt 02). Bài lẻ → write qua `sheet request` (vẫn Duyệt 03).
 
 Nếu người dùng nói rõ việc ("viết CT-2611-004", "viết caption bài sale", "dựng video CT-2611-002-TT", "chỉ research đối thủ", "chỉ lập lịch tháng 12",
 "tái định dạng video này") → đi thẳng skill đó. **Không bắt chạy lại Research hay Strategy** khi việc người dùng giao không cần

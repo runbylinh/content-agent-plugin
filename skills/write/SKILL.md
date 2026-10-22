@@ -24,6 +24,21 @@ Cột: `Hook / Caption / Kịch bản` (toàn bộ chữ), `Link bản viết / 
   Ghi `Ghi chú` phiếu viết: "Học từ RS-… (kỹ thuật …). Khác mẫu: …".
 - **Sửa bài đã duyệt chữ:** `sheet move CT-… "Cần sửa chữ" --note "lý do"` (phiếu ảnh/video đang làm sẽ Tạm dừng) rồi viết lại.
 
+## Chế độ theo nguồn (đọc `${CLAUDE_PLUGIN_ROOT}/references/dieu-phoi.md`)
+Trước khi viết mới: `sheet tim-lien-quan <chủ đề> --tat-ca-ky` — có bài cùng chủ đề đã viết/duyệt, kịch bản cũ, kết quả đăng → dùng lại, tránh trùng.
+- **Video dài → bộ Content đa kênh (UC06):** `${CLAUDE_PLUGIN_ROOT}/bin/video phan-tich <file> --dai --out <workspace>/nhap/nguon` (hoặc đọc transcript người dùng gửi;
+  link YouTube → nhờ người dùng mở "Hiện bản chép lời" trong Chrome hoặc gửi file/transcript). Lưu nguồn: `sheet brief-nhanh` + 1 dòng Research (Nhóm kho Content tham khảo,
+  Nhánh Content nội bộ đã đăng nếu là của thương hiệu). Chọn **đoạn đứng độc lập được** (có vấn đề, ý chính, ví dụ, kết) — không cắt ngẫu nhiên; mỗi đoạn:
+  mốc bắt đầu–kết thúc, ý chính, vì sao đáng làm, hợp kênh/format nào. Trình danh sách đoạn → người dùng chọn → mỗi bài `sheet request` → viết với Hook, thông điệp, kết riêng.
+  Brief Agent Video ghi rõ: file nguồn + **timestamp** từng đoạn footage dùng.
+- **Ý tưởng thô → Content hoàn chỉnh (UC07):** ghi âm → `bin/video phan-tich <file.m4a>` lấy lời; ghi chú/vài dòng → đọc thẳng. Xác định ý chính & điều người dùng muốn
+  truyền tải; đọc brand.md; hỏi gộp thông tin **thật sự thiếu**; khẳng định cần kiểm chứng → research có chọn lọc. **Giữ giọng và trải nghiệm của chính người dùng** —
+  không biến thành bài lý thuyết, văn máy. 1–2 Angle/Hook → viết → QA → Duyệt 03.
+- **Content chuyển đổi từ Inbox/CSKH (UC08):** từ rào cản đã nhóm (research Customer Voice) → bài FAQ, so sánh, giải thích sản phẩm, bằng chứng, xử lý phản đối;
+  chỉ dùng giá, ưu đãi, testimonial, cam kết **người dùng đã cung cấp**.
+- **Phát triển / cải thiện từ kết quả (UC04, UC05):** nhận hướng từ skill track; bài mới đặt `Parent Content ID` = bài gốc nếu là phiên bản cùng nội dung, hoặc ghi
+  "Phát triển từ CT-…" ở Ghi chú nếu là bài mới; bản thử nghiệm ghi rõ **giả thuyết đang kiểm** (vd "đổi Hook dạng câu hỏi → kỳ vọng tăng giữ chân 3s").
+
 ## Hỏi nơi lưu bản viết (trước mỗi đợt viết)
 Nếu `sheet info` có `"luu_ban_viet": "o"` hoặc `"doc"` thì làm theo, không hỏi. Còn lại hỏi một câu cho cả đợt:
 "Bản viết lưu thẳng trong ô của Sheets, hay tạo Google Doc riêng cho từng bài (hợp bài dài, dễ góp ý)?" **Chờ trả lời.**

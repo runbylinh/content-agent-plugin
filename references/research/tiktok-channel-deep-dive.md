@@ -65,5 +65,11 @@ phần còn thiếu căn cứ. Ghi `Cơ hội & Idea` (Idea đề xuất). Ngư�
 + Duyệt 02). Kịch bản đủ: Hook · lời thoại · các đoạn chính · cảnh quay/minh hoạ · text trên màn hình · ghi chú dựng · payoff · CTA · caption · Brief Agent Video.
 `content-qa` → **Duyệt 03**. Chưa duyệt thì không giao sản xuất, không đăng.
 
+## So sánh nhiều kênh (UC11)
+Thống nhất trước khi thu thập: cùng số video mỗi kênh, cùng khoảng thời gian, cùng cách chọn mẫu, cùng bộ tiêu chí (Pillar, Topic, Angle, Hook, Format, CTA, tần suất,
+cấu trúc kịch bản). Bảng so sánh (một dòng `Content tham khảo` "So sánh kênh: @a · @b · @c", Reference ID liên quan = dòng định hướng từng kênh):
+tiêu chí × kênh · cách làm chung · điểm khác biệt · **khoảng trống** (chủ đề có nhu cầu — dẫn Insight — nhưng ít kênh làm tốt) · cơ hội cho thương hiệu.
+Chỉ số giữa các kênh: chỉ so khi cùng định nghĩa và cùng thời điểm xem; khác nền tảng / khác ngày → ghi rõ giới hạn, không xếp hạng bằng một con số.
+
 ## Báo cáo
 Phạm vi đã xem (kênh, N video, loại mẫu, phần không truy cập được) · Đầu ra 1–3 tóm tắt · Idea / kịch bản · ID đã ghi · việc chờ người dùng.

@@ -115,3 +115,4 @@ def load_config(ws):
 
 def save_config(ws, cfg):
     (ws / CONFIG_NAME).write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+

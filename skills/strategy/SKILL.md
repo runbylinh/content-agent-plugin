@@ -24,6 +24,12 @@ Kỳ trước: `sheet ky`, `sheet --ky <YYMM> strategy show`, `sheet --ky <YYMM>
   bản cũ lưu nhật ký) rồi sửa phần cần sửa. Thay đổi lớn → `--major`.
 - Chỉ cần lịch và Strategy đã duyệt → không làm Strategy, chuyển skill **calendar**.
 
+## Từ Product / Campaign Brief (UC12)
+Người dùng đưa thông tin sản phẩm, Campaign Brief, Marketing Plan hoặc Offer **đã xác nhận** → đọc mục tiêu kinh doanh/Marketing, sản phẩm, khách, Offer, thông điệp
+(`sheet tim-lien-quan <sản phẩm>` để lấy Research có sẵn; thiếu → research có chọn lọc, không chạy lại toàn bộ). Kỳ đã có Strategy đã duyệt → **không** viết lại:
+thêm chiến dịch vào ô `Campaign / hoạt động trọng điểm` qua `sheet strategy revise` (Duyệt 01) chỉ khi chiến dịch đổi định hướng; nếu chỉ là hoạt động trong định hướng
+sẵn có → sang thẳng skill calendar (cột `Campaign / Hoạt động`). Chưa có Strategy → lập Strategy kỳ có chiến dịch làm trọng tâm → Duyệt 01 → calendar.
+
 ## Tham khảo bên ngoài ≠ đổi Strategy
 Kết quả phân tích video / kênh tham khảo (skill content-reference, research chế độ kênh TikTok) là **quan sát và đề xuất**, không tự thành Strategy.
 - Chỉ mượn một cách viết, một Format, một cấu trúc kịch bản để làm bài lẻ → **không** cần sửa Strategy.

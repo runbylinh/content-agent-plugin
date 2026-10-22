@@ -27,22 +27,46 @@ Rồi: `/content-agent:setup` — tạo workspace cho brand, nối file Google S
 | `/content-agent:track` | Ghi từng lần đăng, đo 48h/7 ngày, đề xuất cải tiến | — |
 | `/content-agent:setup` | Cài cho brand mới, nối & kiểm tra file Sheets, sang tháng mới | Đồng ý tạo 2 tab ẩn |
 
-## Nói với Agent bằng lời thường (ví dụ)
-- *(gửi kèm file MP4)* "Phân tích video này giúp tôi. Tôi thích cách họ mở đầu." → chỉ phân tích, lưu vào Content tham khảo.
-- *(gửi kèm file MP4)* "Video này hay, nghiên cứu thêm những gì cần và đề xuất 3 góc cho thương hiệu tôi rồi viết kịch bản." → phân tích → research có chọn lọc → 3 hướng → bạn chọn → kịch bản → Duyệt 03.
-- "Chuyển video này thành carousel 7 trang cho Instagram." · "Tạo 5 Idea từ video tôi gửi."
-- *(đang mở TikTok trong Chrome)* "Nghiên cứu kênh TikTok này. Họ làm nội dung theo hướng nào, video nào nổi bật, thường dùng cấu trúc kịch bản gì? Đối chiếu với thương hiệu tôi, gợi ý 5 kịch bản và viết chi tiết những cái tôi chọn."
-- "So sánh kênh @a và @b." · "Phân tích kênh TikTok của mình xem nên cải thiện gì." · "Chỉ bóc cấu trúc kịch bản của kênh này."
-- "Lên lịch content tháng 11." · "Viết bài CT-2611-004." · "Sang tháng mới rồi, chuyển các Idea chưa làm sang file mới."
+## Nói với Agent bằng lời thường — bắt đầu từ đâu cũng được
+Không cần nhớ lệnh. Gõ `/content-agent:start` (hoặc nói thẳng) rồi giao việc; agent tự chọn quy trình theo `references/dieu-phoi.md`.
+
+| UC | Bạn có thể nói |
+|---|---|
+| 01 Video tham khảo | *(gửi MP4)* "Video này hay, nghiên cứu thêm những gì cần rồi đề xuất 3 góc cho thương hiệu tôi và viết kịch bản." · "Chỉ phân tích video này giúp tôi." |
+| 02 Kênh TikTok | *(mở kênh trong Chrome)* "Nghiên cứu kênh này: họ làm nội dung theo hướng nào, video nào nổi bật, cấu trúc kịch bản gì? Gợi ý 5 kịch bản cho brand tôi." |
+| 03 Comment/review | *(gửi file hoặc link)* "Phân tích 100 comment này rồi gợi ý 10 video." |
+| 04 Bài hiệu quả | "Video CT-2611-012 đang ra nhiều lead, phát triển thêm 5 bài." |
+| 05 Bài kém | "Mấy video tuần này view thấp, xem giúp vì sao và viết bản thử nghiệm." |
+| 06 Video dài | *(gửi file workshop / transcript)* "Đọc workshop này và viết 10 kịch bản TikTok, ghi rõ đoạn nào cắt từ phút nào." |
+| 07 Ý tưởng thô | "Ý tưởng: khách đầu tiên quay lại mua lần 3 — viết giúp mình bài cảm ơn, giọng mộc." *(hoặc gửi ghi âm)* |
+| 08 Inbox/CSKH | *(gửi file export Inbox)* "Khách hay hỏi gì trước khi mua? Viết content xử lý các lý do chưa chốt." |
+| 09 Nhu cầu tìm kiếm | "Khách đang tìm gì về chọn size đồ cũ? Làm series video trả lời." |
+| 10 Ads/Offer đối thủ | "Đối thủ X đang chạy quảng cáo gì, Offer ra sao? Mình nên làm content chuyển đổi thế nào?" |
+| 11 Nhiều kênh | "So sánh 3 kênh @a, @b, @c — mình nên làm khác gì?" |
+| 12 Sản phẩm/chiến dịch | "15/11 mở bán sản phẩm A (thông tin đính kèm). Lên plan và lịch content một tháng." |
+Khác: "Lên lịch content tháng 11." · "Viết bài CT-2611-004." · "Sang tháng mới, chuyển các Idea chưa làm sang file mới." · "Tôi duyệt trên Sheets rồi."
+
+## Tương thích & giới hạn
+| Việc | Cần | Khi thiếu |
+|---|---|---|
+| Đọc video MP4/MOV, ghi âm | Plugin `video-edit` đã cài runtime (FFmpeg + bộ chép lời) — hoặc FFmpeg trong máy | Báo phần không đọc được, xin transcript |
+| Chép lời tiếng Việt | Model chép lời đã tải (1,5–3GB, hỏi trước khi tải) | Như trên; lời máy chép có thể sai chữ |
+| Xem TikTok / Facebook / Shopee / Maps | Extension Claude in Chrome, đăng nhập sẵn | Research Google, Meta Ads Library (connector), web; phần còn lại ghi "không truy cập được" |
+| Nghe lời thoại video trên TikTok | Không làm được qua trình duyệt | Phụ đề/transcript hiển thị, hoặc bạn lưu file video gửi |
+| Ghi Google Sheets | Apps Script đã triển khai (`/content-agent:setup`) | Lưu thử trên máy |
+| Tải file lên Drive | ≤30MB/file | Bạn tự kéo vào Drive, gửi link |
+| Số liệu đăng bài | Bạn nhập / file xuất / connector Ads | Agent không tự điền, ghi "thiếu" |
+| Chạy | Claude Code (Desktop tab Code, terminal), Cowork | Claude chat thường không chạy plugin |
 
 ## Cấu trúc
 ```
 skills/       9 lệnh (chạy trong cuộc trò chuyện, dừng được để hỏi duyệt)
 agents/       research-insight (Nhánh 1), research-content (Nhánh 2), writer, content-qa, tracking (subagent)
 references/   nguyên tắc, brief, research (tổng quan, 2 nhánh, xử lý dữ liệu), loc-idea, chien-luoc, ke-hoach, viet-bai, kenh-format, content-package, do-luong, trang-thai, schema.json
+bin/y-kien    làm sạch bình luận / review / Inbox: gộp trùng, che SĐT-email-tên, đếm cụm từ lặp
 bin/video     đọc file video tham khảo: thông tin, lời thoại có mốc thời gian, khung hình, nhịp cắt (dùng FFmpeg + bộ chép lời của runtime video-edit)
 bin/sheet     cổng đọc ghi DUY NHẤT (bin/sheetlib/) — tìm cột theo tên, cấp ID, chặn chuyển trạng thái sai, giữ 4 điểm duyệt, ghi _Log duyệt
-tests/        run.sh (quy trình & Sheets) · video.sh (đọc video) — chạy: bash tests/run.sh && bash tests/video.sh
+tests/        run.sh (quy trình & Sheets) · uc.sh (12 Use Case) · video.sh (đọc video) · kich-ban-nghiem-thu.md (nghiệm thu hội thoại)
 templates/    apps-script.gs (gắn vào Google Sheets mẫu), mẫu workspace (business.md, brand.md, CLAUDE.md)
 ```
 
@@ -54,7 +78,8 @@ cộng 2 tab ẩn `_Config`, `_Log duyệt` (chỉ tạo khi người dùng đ�
 
 - File Sheets là của người dùng: plugin **tìm cột theo tên**, giữ công thức, dropdown, định dạng; không tự tạo tab hay đổi cột.
   Thêm cột / đổi chỗ cột không sao; đổi tên cột → `sheet check` gợi ý, `sheet map` ghi nhớ; cột riêng được giữ nguyên.
-- Duyệt: qua chat (`sheet approve` + lời xác nhận) **hoặc** người dùng tự chọn "Đã duyệt" trong Sheets (`sheet sync`). Apps Script chặn mọi đường ghi
+- Duyệt: qua chat (`sheet approve` + lời xác nhận) **hoặc** người dùng tự chọn "Đã duyệt" trong Sheets (`sheet sync`). Muốn chắc chắn agent không tự duyệt:
+  `sheet che-do-duyet tren-sheet` — khi đó chỉ người dùng chọn "Đã duyệt" trên Sheets mới có hiệu lực. Apps Script chặn mọi đường ghi
   khác vào cột duyệt.
 - Chưa nối Sheets thì dữ liệu nằm ở `data/<kỳ>/` của workspace, mô phỏng đúng file mẫu (để thử).
 - Link Web App và mã kết nối chỉ lưu ở `content-studio.json` trên máy người dùng — không chia sẻ file đó.

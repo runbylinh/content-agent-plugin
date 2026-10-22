@@ -17,8 +17,8 @@ Chọn chế độ A / B / C theo bảng mục 0 của `content-reference.md`. G
 Chỉ hỏi khi thật sự không rõ, một câu. Đã nói rõ hướng / format đích (vd "chuyển thành carousel") → không hỏi lại.
 
 ## 2. Đọc nội dung
-1. Workspace: `sheet info` (lỗi → skill setup). Kiểm trùng: `sheet tim-nguon "<link>"` / `sheet tim-nguon --file <video> --tat-ca-ky`.
-   Đã có → dùng dòng cũ, chỉ bổ sung.
+1. Workspace: `sheet info` (lỗi → skill setup). Đọc cái đã có: `sheet tim-lien-quan <chủ đề/kênh> --tat-ca-ky`. Kiểm trùng: `sheet tim-nguon "<link>"` / `sheet tim-nguon --file <video> --tat-ca-ky`.
+   Đã có → dùng dòng cũ, chỉ bổ sung; phân tích lại ở thời điểm khác (số liệu mới) → `sheet add Research --lan-moi …` (phiên bản mới nối dòng cũ).
 2. File video: `video kiem-tra` (lần đầu trong phiên) → `video phan-tich <file…> --out <workspace>/nhap/tham-khao`.
    Đọc `ban-ghi.md`; **xem** `luoi_*.jpg` và các khung cần soi (Read ảnh). Lỗi file / không tiếng / không có công cụ / model chưa tải → xử lý theo mục 1
    của `content-reference.md` (nói rõ, xin transcript, hỏi trước khi tải model). Link → Claude in Chrome (chỉ đọc). Transcript → đọc thẳng.

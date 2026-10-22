@@ -20,6 +20,10 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 - Lịch cũ / Performance (kể cả kỳ trước: `sheet --ky <YYMM> get Performance --json`) để tránh trùng và học kết quả.
 - Hỏi: khoảng thời gian (mặc định cả kỳ), số bài làm được/tuần, ai phụ trách, hoạt động/mốc bán hàng **đã xác nhận**.
 
+## Lịch cho sản phẩm / chiến dịch (UC12)
+Ghi `Campaign / Hoạt động` cho mọi bài của chiến dịch; chọn nhóm Content theo phễu (Biết → Cân nhắc → Chuyển đổi), chuỗi theo mốc chiến dịch **đã xác nhận**
+(ngày mở bán, ưu đãi có thật), theo kênh và nguồn lực. Không tự tạo ưu đãi, deadline. Duyệt 02 trước khi viết/sản xuất theo kế hoạch.
+
 ## Idea từ video / kênh tham khảo
 Idea do content-reference hoặc nghiên cứu kênh TikTok tạo ra nằm ở 01 Research (`Cơ hội & Idea`, `Reference ID liên quan` = video tham khảo).
 **Chỉ đưa vào lịch khi người dùng yêu cầu** ("đưa mấy Idea này vào lịch tháng"), và chỉ Idea đã chọn ưu tiên (gate KHO). Không tự thêm bài vào lịch sau khi
