@@ -24,6 +24,13 @@ Kỳ trước: `sheet ky`, `sheet --ky <YYMM> strategy show`, `sheet --ky <YYMM>
   bản cũ lưu nhật ký) rồi sửa phần cần sửa. Thay đổi lớn → `--major`.
 - Chỉ cần lịch và Strategy đã duyệt → không làm Strategy, chuyển skill **calendar**.
 
+## Tham khảo bên ngoài ≠ đổi Strategy
+Kết quả phân tích video / kênh tham khảo (skill content-reference, research chế độ kênh TikTok) là **quan sát và đề xuất**, không tự thành Strategy.
+- Chỉ mượn một cách viết, một Format, một cấu trúc kịch bản để làm bài lẻ → **không** cần sửa Strategy.
+- Người dùng muốn đổi định hướng chính thức (Pillar, kênh chủ lực, nhóm khách, thông điệp) → trình rõ "đề xuất thay đổi Strategy: … — căn cứ RS-…",
+  hỏi người dùng. Đồng ý: Strategy đang Bản nháp/Cần chỉnh sửa → `sheet strategy set/plan`; đã duyệt → `sheet strategy revise --note "<lý do, RS-…>"`
+  rồi sửa → **Duyệt 01**. Ghi căn cứ vào ô `Căn cứ Brief ID / Research ID`. Không sửa Strategy chỉ vì một video hay.
+
 ## Bước 1–6 — Theo `chien-luoc.md`
 1. Phần 1: `sheet strategy set --json '{"Strategy ID":"ST-2611","Kỳ triển khai":"Tháng 11/2026","Từ ngày":"2026-11-01","Đến ngày":"2026-11-30",
    "Căn cứ Brief ID / Research ID":"RB-2610-01, RS-2611-005, RS-2611-012","Mục tiêu kinh doanh của kỳ":"…","Mục tiêu Content & KPI":"…","Nhóm khách ưu tiên":"…",

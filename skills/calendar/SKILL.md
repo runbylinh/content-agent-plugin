@@ -20,6 +20,12 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 - Lịch cũ / Performance (kể cả kỳ trước: `sheet --ky <YYMM> get Performance --json`) để tránh trùng và học kết quả.
 - Hỏi: khoảng thời gian (mặc định cả kỳ), số bài làm được/tuần, ai phụ trách, hoạt động/mốc bán hàng **đã xác nhận**.
 
+## Idea từ video / kênh tham khảo
+Idea do content-reference hoặc nghiên cứu kênh TikTok tạo ra nằm ở 01 Research (`Cơ hội & Idea`, `Reference ID liên quan` = video tham khảo).
+**Chỉ đưa vào lịch khi người dùng yêu cầu** ("đưa mấy Idea này vào lịch tháng"), và chỉ Idea đã chọn ưu tiên (gate KHO). Không tự thêm bài vào lịch sau khi
+phân tích. Kịch bản lẻ người dùng chỉ cần viết ngay → không qua skill này (skill write dùng `sheet request`). Khi lập bài từ Idea tham khảo: ghi `Ghi chú`
+"Từ Content tham khảo RS-…" để người viết đọc lại bản phân tích; vẫn qua **Duyệt 02**.
+
 ## Bước 1–5 — Theo `ke-hoach.md`
 1. Chọn Idea → 4 nhóm (trong kỳ / kỳ sau / cần dữ liệu / không phù hợp).
 2. Chủ đề, Angle, giai đoạn phễu, thông điệp, Format gốc, kênh chính, CTA, chuỗi.

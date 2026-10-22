@@ -19,6 +19,10 @@ Mỗi bài cần hình/video, mỗi sản phẩm một phiếu:
 Ảnh + video → 2 phiếu. Thiếu tư liệu thật → `sheet move TASK-… "Thiếu tư liệu"`, hỏi người dùng bổ sung (link Drive hoặc file vào `nhap/`) hoặc phương án thay thế.
 Rồi `sheet move CT-… "Chờ sản xuất"`.
 
+Kịch bản đến từ Content tham khảo / nghiên cứu kênh: giống mọi bài — chỉ giao khi đã qua Duyệt 03; phiếu tự nhận chữ & Brief đã duyệt.
+Thêm vào Brief cho Agent Ảnh/Video: tham khảo **kỹ thuật** (nhịp cắt, kiểu chữ trên màn hình, bố cục) từ RS-… nếu Brief đã ghi — **không** dựng lại cảnh,
+nhân vật, hình ảnh đặc trưng của video mẫu. Có file mẫu → đưa đường dẫn `nhap/tham-khao/<tên>/` (khung hình) cho agent sản xuất xem cách làm.
+
 ## Bước 2 — Giao việc
 **Ảnh (Agent Ảnh):** có plugin/skill tên chứa `image-agent` → giao kèm Task ID và đường dẫn workspace. **Chưa có** → báo: phiếu đã sẵn trong Sheets
 (Brief đủ để designer làm tay hoặc dùng công cụ khác); có file thì gửi link. Plugin `video-edit` có skill `carousel` chuyển video thành carousel — chỉ gợi ý khi hợp.
