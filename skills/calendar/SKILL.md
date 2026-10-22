@@ -10,6 +10,7 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 
 **Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/nguyen-tac.md`, `trang-thai.md`, `ke-hoach.md`
 (làm đúng 5 bước), `ke-hoach-tinh-huong.md` (PL01–PL07 — chọn đúng tình huống), `kenh-format.md`. Luôn nói tiếng Việt.
+**Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — **pull** trước khi đọc (đầu phiên, khi người dùng vừa sửa/duyệt trên Sheets), **push** sau mỗi nhóm thay đổi, trước khi trình duyệt và trước khi kết thúc. Subagent không pull/push — bộ điều phối pull trước khi giao, push sau khi nhận.
 
 ## Điều kiện và đầu vào
 - `sheet strategy show`: phải có Strategy ID và **Đã duyệt** — lệnh `sheet add Calendar` tự chặn nếu chưa, và tự điền Strategy ID.

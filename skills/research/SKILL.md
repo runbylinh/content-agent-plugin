@@ -11,6 +11,7 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 **Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Tài liệu: `${CLAUDE_PLUGIN_ROOT}/references/`.
 Đọc trước: `nguyen-tac.md`, `trang-thai.md`, `research/tong-quan.md`, `brief-mau.md`, `research/chuan-hoa-ghi-kho.md`, `loc-idea.md`. Luôn nói tiếng Việt.
 Không tìm càng nhiều càng tốt — tìm **đủ bằng chứng** để biết khách quan tâm gì, thị trường làm thế nào, hướng nào đáng làm, vì sao, còn gì phải kiểm chứng.
+**Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — **pull** trước khi đọc (đầu phiên, khi người dùng vừa sửa/duyệt trên Sheets), **push** sau mỗi nhóm thay đổi, trước khi trình duyệt và trước khi kết thúc. Subagent không pull/push — bộ điều phối pull trước khi giao, push sau khi nhận.
 
 ## Chọn chế độ
 - Người dùng chỉ định **một/vài kênh TikTok cụ thể** (URL, @kênh, hoặc tab TikTok đang mở; hoặc gõ `kenh-tiktok`) → **chế độ Kênh TikTok**: làm theo

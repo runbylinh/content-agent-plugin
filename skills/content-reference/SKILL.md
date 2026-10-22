@@ -10,6 +10,7 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Bash(${CLAUDE_PLUGIN_ROO
 
 **Lệnh** `sheet` = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`, `video` = `${CLAUDE_PLUGIN_ROOT}/bin/video` (Windows: `.cmd`).
 Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/content-reference.md` (làm đúng các mục), `nguyen-tac.md`, `trang-thai.md`. Luôn nói tiếng Việt.
+**Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — pull trước khi đọc, push sau mỗi nhóm thay đổi và trước khi trình duyệt.
 Đây là chức năng của Agent Content — dùng lại research / write / calendar / produce, không viết đường riêng. **Không** bắt người dùng chạy Research → Strategy → Calendar trước.
 
 ## 1. Hiểu yêu cầu

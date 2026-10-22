@@ -1,5 +1,8 @@
 # Dựng file Google Sheets mẫu (làm 1 lần, bởi RBL)
 
+> Từ 0.8.0, học viên dùng **kết nối Google Sheets của Claude** — file mẫu **không cần** gắn Apps Script. Phần 1 dưới đây chỉ cần
+> nếu muốn giữ cách dự phòng Apps Script cho tài khoản không có kết nối Google Sheets.
+
 File mẫu chính là file **"RBL | Hệ thống vận hành 3 Agent Content A–Z"** (8 tab, tiêu đề cột ở dòng 3). Plugin tìm cột theo tên,
 nên RBL có thể chỉnh giao diện, thêm cột, đổi màu thoải mái. Chỉ cần giữ: tên các cột ID / trạng thái / duyệt (xem `references/schema.json`)
 và giá trị dropdown của các cột trạng thái.

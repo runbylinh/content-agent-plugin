@@ -10,6 +10,7 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read
 
 **Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Tài liệu ở `${CLAUDE_PLUGIN_ROOT}/references/`.
 Đọc `nguyen-tac.md` và `trang-thai.md` **một lần** đầu phiên. Luôn nói tiếng Việt.
+**Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — **pull** trước khi đọc (đầu phiên, khi người dùng vừa sửa/duyệt trên Sheets), **push** sau mỗi nhóm thay đổi, trước khi trình duyệt và trước khi kết thúc. Subagent không pull/push — bộ điều phối pull trước khi giao, push sau khi nhận.
 
 Bạn là đầu mối điều phối: quyết định bước nào chạy, giữ điểm duyệt, giao việc. Bạn **không** thiết kế ảnh hay dựng video
 (đó là Agent Image / Agent Video), và **không** vượt điểm duyệt khi người dùng chưa đồng ý.

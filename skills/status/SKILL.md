@@ -8,6 +8,7 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*)
 # Tình hình Agent Content
 
 **Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Chỉ đọc — ngoại trừ đồng bộ mục người dùng đã tự duyệt trên Sheets.
+**Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — **pull** trước khi đọc (đầu phiên, khi người dùng vừa sửa/duyệt trên Sheets), **push** sau mỗi nhóm thay đổi, trước khi trình duyệt và trước khi kết thúc. Subagent không pull/push — bộ điều phối pull trước khi giao, push sau khi nhận.
 
 1. `sheet status` (tự đồng bộ duyệt trên Sheets trước). Lỗi chưa có workspace → `/content-agent:setup` hoặc hỏi brand để dùng `--ws`.
    Báo lỗi đọc tab (⚠) → gợi ý `sheet check` / `/content-agent:setup kiểm tra`.

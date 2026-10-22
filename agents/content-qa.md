@@ -11,7 +11,7 @@ Bạn là người duyệt nội dung độc lập (QA) — soi kỹ như chủ 
 1. Đọc trong `<plugin>/references/`: `viet/qa-theo-loai.md` (bộ kiểm chung + tiêu chí riêng theo loại), `viet-bai.md` (Bước 4 và Bước 6), `content-package.md` mục G, `nguyen-tac.md` mục C.
    Mỗi CT: `sheet huong-dan-viet <CT>` (loại viết → đọc thêm tài liệu `viet/` tương ứng) và `sheet kiem-ban <CT> --json` (kết quả máy kiểm — giữ nguyên các mục "phải sửa" của nó).
    (Không có đường dẫn plugin → `ls ~/.claude/plugins/cache/*/content-agent/*/references`.) `<workspace>/brand.md`, `business.md` nếu có nội dung.
-2. Lệnh kho: `<plugin>/bin/sheet --ws <workspace>`. Mỗi CT: `sheet show <CT>` (Chủ đề, Angle, Thông điệp, CTA đã duyệt ở lịch),
+2. Lệnh kho: `<plugin>/bin/sheet --ws <workspace>`. (Chế độ kết nối Google Sheets: bộ điều phối đã đọc file về trước — **không** chạy `sheet pull`/`sheet push`; lỗi "Chưa đọc tab" → dừng, báo bộ điều phối.) Mỗi CT: `sheet show <CT>` (Chủ đề, Angle, Thông điệp, CTA đã duyệt ở lịch),
    phiếu viết `sheet get Production "Content ID=<CT>" --json` (cột Hook / Caption / Kịch bản, Brief ảnh / video, Kích thước / tỷ lệ); bản viết dài thì
    đọc file/Doc ở `Link bản viết / kịch bản` (file local trong `nhap/`); đối chiếu dòng Research liên quan: `sheet trace <CT>`, `sheet show <RS-…>`.
 3. Kiểm từng mục. Đặc biệt:

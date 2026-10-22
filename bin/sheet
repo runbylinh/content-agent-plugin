@@ -27,7 +27,11 @@ HELP = """sheet — kho Google Sheets của Agent Content (v4)
 
 Workspace & kết nối
   sheet ws-init <thư-mục> --brand "<tên>" [--ky 2611]   tạo workspace (lưu thử trên máy, đúng cấu trúc file mẫu)
-  sheet connect --url <web-app-url> --token <mã> --sheet-url <link file kỳ> [--ky 2611]
+  sheet connect --google --sheet-url <link file kỳ> [--ky 2611]
+                                                       nối file Google Sheets qua kết nối Google Sheets của Claude (không cần Apps Script)
+  sheet pull-plan [Tab…] · sheet pull --file f.json · sheet push [--xong]
+                                                       chế độ kết nối: đọc file về máy → làm việc → in lệnh ghi cho Claude chạy → đánh dấu đã ghi
+  sheet connect --url <web-app-url> --token <mã> --sheet-url <link file kỳ> [--ky 2611]   (cách cũ: Apps Script)
                                                        nối Google Sheets — CHỈ ĐỌC & kiểm tra, không sửa file
   sheet ky                                             danh sách kỳ (mỗi kỳ một file Sheets)
   sheet ky add <mã kỳ> [--sheet-url <link>]           thêm file kỳ mới và chuyển sang kỳ đó
@@ -200,6 +204,29 @@ def main(argv):
     ws = find_workspace(ws_opt)
     cfg = load_config(ws)
 
+    if cmd == "connect" and "--google" in args:
+        flag(args, "--google")
+        surl = opt(args, "--sheet-url")
+        if not surl:
+            raise SheetError("Cần --sheet-url (link file Google Sheets của kỳ).")
+        ky = ky_opt or cfg.get("ky_hien_tai") or yymm()
+        sid = sheet_id_from_url(surl)
+        cfg.update({"backend": "google", "ky_hien_tai": ky})
+        cfg.pop("apps_script_url", None)
+        cfg.pop("token", None)
+        cfg.setdefault("che_do_duyet", "tren-sheet")
+        cfg["ky"] = {k: v for k, v in cfg.get("ky", {}).items() if v.get("spreadsheet_id")}
+        cfg["ky"][ky] = {"spreadsheet_id": sid, "sheet_url": surl}
+        save_config(ws, cfg)
+        old = ws / "data" / ky
+        if old.exists():  # bản lưu thử trên máy (kho local) — cất đi, bản đệm mới sẽ đọc từ Google Sheets
+            old.rename(ws / "data" / f"{ky}.ban-thu-truoc-{today()}")
+        print(f"Đã ghi nhận file Google Sheets cho kỳ {ky} (spreadsheet_id {sid}), đọc ghi qua kết nối Google Sheets của Claude.")
+        print("Chế độ duyệt: " + cfg["che_do_duyet"] + ("  (chỉ người dùng chọn 'Đã duyệt' trên Sheets mới có hiệu lực)" if cfg["che_do_duyet"] == "tren-sheet" else ""))
+        print("Bước tiếp: `sheet pull-plan` → đọc các vùng bằng kết nối Google Sheets (get_spreadsheet lấy danh sách tab, get_values từng vùng) → "
+              "lưu vào nhap/_doc-sheets.json → `sheet pull --file nhap/_doc-sheets.json` → `sheet check`.")
+        return 0
+
     if cmd == "connect":
         url, token, surl = opt(args, "--url"), opt(args, "--token"), opt(args, "--sheet-url")
         if not url or not token or not surl:
@@ -235,6 +262,15 @@ def main(argv):
         if sub == "add":
             if ky in cfg.get("ky", {}):
                 raise SheetError(f"Kỳ {ky} đã có.")
+            if cfg.get("backend") == "google":
+                surl = opt(args, "--sheet-url")
+                if not surl:
+                    raise SheetError("Cần --sheet-url của file Sheets kỳ mới (tạo bản sao từ file mẫu).")
+                cfg["ky"][ky] = {"spreadsheet_id": sheet_id_from_url(surl), "sheet_url": surl}
+                cfg["ky_hien_tai"] = ky
+                save_config(ws, cfg)
+                print(f"Đã thêm kỳ {ky}. Bước tiếp: `sheet pull-plan` → đọc bằng kết nối Google Sheets → `sheet pull --file …` → `sheet check`.")
+                return 0
             if cfg.get("backend") == "apps-script":
                 surl = opt(args, "--sheet-url")
                 if not surl:
@@ -438,6 +474,38 @@ def main(argv):
                 desc = " · ".join(short(v, 50) for k, v in r.items() if not k.startswith("_") and k not in ("Research ID", "Task ID", "Performance ID"))
                 print(f"[{r['_ky']}] {rid} ({e.title(r['_tab'])}): {desc}")
             print(f"({len(found)} dòng liên quan)" if found else "Chưa có dữ liệu liên quan — có thể research/viết mới.")
+    # ---------------------------------------------------------------- Kết nối Google Sheets của Claude
+    elif cmd == "pull-plan":
+        from sheetlib.connector import pull_plan
+        plan = pull_plan(e, args or None)
+        print(json.dumps({"spreadsheet_id": e.cfg["ky"][e.ky].get("spreadsheet_id"), "doc_cac_vung": plan,
+                          "buoc_1": "get_spreadsheet với fields [\"sheets.properties.sheetId\", \"sheets.properties.title\", \"sheets.properties.hidden\"]",
+                          "buoc_2": "get_values từng vùng trong doc_cac_vung (tab chưa có trong file thì bỏ qua)",
+                          "luu_vao": "nhap/_doc-sheets.json theo dạng {\"sheets\": [tên mọi tab], \"hidden\": [tab ẩn], \"sheet_ids\": {\"<tên tab>\": sheetId}, \"values\": {\"<tên tab>\": <mảng values của get_values>}}",
+                          "ghi_chu": "Tab chưa có trong file thì bỏ qua. Xong chạy `sheet pull --file nhap/_doc-sheets.json`."}, ensure_ascii=False, indent=1))
+    elif cmd == "pull":
+        from sheetlib.connector import pull
+        f = opt(args, "--file")
+        if not f:
+            raise SheetError("sheet pull --file <file JSON kết quả đọc>")
+        done, warn = pull(e, json.loads(Path(f).expanduser().read_text(encoding="utf-8")), flag(args, "--bo-qua-cho-ghi"))
+        print(f"Đã đọc {len(done)} tab: {', '.join(done)}")
+        for w in warn:
+            print("⚠ " + w)
+    elif cmd == "push":
+        from sheetlib.connector import ConnectorBackend
+        if not isinstance(e.b, ConnectorBackend):
+            raise SheetError("`sheet push` chỉ dùng ở chế độ kết nối Google Sheets.")
+        if flag(args, "--xong"):
+            n = len(e.b.pending())
+            e.b._set_pending([])
+            print(f"Đã đánh dấu ghi xong ({n} nhóm thay đổi)." if n else "Không có gì chờ ghi.")
+        else:
+            plan = e.b.push_plan()
+            print(json.dumps({"spreadsheet_id": e.cfg["ky"][e.ky].get("spreadsheet_id"), "so_lenh": len(plan), "lenh": plan,
+                              "ghi_chu": "Chạy đúng các lệnh này bằng kết nối Google Sheets (update_spreadsheet gửi nguyên mảng requests; update_values đúng vùng). "
+                                         "Không ghi thêm ô nào khác. Xong hết chạy `sheet push --xong`."}, ensure_ascii=False, indent=1)
+                  if plan else "Không có gì chờ ghi.")
     # ---------------------------------------------------------------- Planning (Sprint 02)
     elif cmd == "loc-idea":
         all_ky, as_json = flag(args, "--tat-ca-ky"), flag(args, "--json")
@@ -619,7 +687,12 @@ def main(argv):
         for x in e.sync():
             print(f"Đồng bộ: {x}")
         counts, waiting = e.status()
-        print(f"Brand: {cfg.get('brand')} · kỳ {e.ky} · lưu: {'Google Sheets' if cfg.get('backend') == 'apps-script' else 'trên máy (thử)'}")
+        where = {"apps-script": "Google Sheets (Apps Script)", "google": "Google Sheets (kết nối của Claude)"}.get(cfg.get("backend"), "trên máy (thử)")
+        print(f"Brand: {cfg.get('brand')} · kỳ {e.ky} · lưu: {where}")
+        if cfg.get("backend") == "google":
+            n = len(e.b.pending())
+            print("⚠ Có thay đổi CHƯA ghi lên Google Sheets — chạy `sheet push`." if n else
+                  "Lưu ý: số liệu trên là bản đọc gần nhất. Người dùng vừa sửa trên Sheets → `sheet pull-plan` → đọc → `sheet pull` rồi xem lại.")
         for k, c in counts.items():
             if sum(1 for _ in c) and any(c.values()):
                 print(f"- {k}: " + ", ".join(f"{a}: {b}" for a, b in c.items()))

@@ -11,7 +11,8 @@ Chrome + extension **Claude in Chrome** đã đăng nhập Facebook/TikTok (đ�
 /plugin marketplace add <repo-hoặc-thư-mục-plugin>
 /plugin install content-agent@rbl-content-dev
 ```
-Rồi: `/content-agent:setup` — tạo workspace cho brand, nối file Google Sheets riêng (bản sao từ template RBL).
+Rồi: bật **Connectors → Google Sheets** trong Claude, tạo bản sao file mẫu RBL, gõ `/content-agent:setup` và dán link file. Không cần Apps Script
+(chế độ kết nối: `references/ket-noi-google.md`; Apps Script vẫn dùng được làm dự phòng).
 
 ## Các lệnh
 | Lệnh | Việc | Điểm dừng |
@@ -75,7 +76,7 @@ Khác: "Lên lịch content tháng 11." · "Viết bài CT-2611-004." · "Sang t
 | Chép lời tiếng Việt | Model chép lời đã tải (1,5–3GB, hỏi trước khi tải) | Như trên; lời máy chép có thể sai chữ |
 | Xem TikTok / Facebook / Shopee / Maps | Extension Claude in Chrome, đăng nhập sẵn | Research Google, Meta Ads Library (connector), web; phần còn lại ghi "không truy cập được" |
 | Nghe lời thoại video trên TikTok | Không làm được qua trình duyệt | Phụ đề/transcript hiển thị, hoặc bạn lưu file video gửi |
-| Ghi Google Sheets | Apps Script đã triển khai (`/content-agent:setup`) | Lưu thử trên máy |
+| Ghi Google Sheets | **Kết nối Google Sheets của Claude** (Connectors → Google Sheets → Connect) — mặc định từ 0.8.0, không cần Apps Script. Dự phòng: Apps Script | Lưu thử trên máy |
 | Tải file lên Drive | ≤30MB/file | Bạn tự kéo vào Drive, gửi link |
 | Số liệu đăng bài | Bạn nhập / file xuất / connector Ads | Agent không tự điền, ghi "thiếu" |
 | Chạy | Claude Code (Desktop tab Code, terminal), Cowork | Claude chat thường không chạy plugin |
@@ -91,7 +92,7 @@ references/   viet/ (thư viện viết: chọn hướng viết, TikTok, YouTube
 bin/y-kien    làm sạch bình luận / review / Inbox: gộp trùng, che SĐT-email-tên, đếm cụm từ lặp
 bin/video     đọc file video tham khảo: thông tin, lời thoại có mốc thời gian, khung hình, nhịp cắt (dùng FFmpeg + bộ chép lời của runtime video-edit)
 bin/sheet     cổng đọc ghi DUY NHẤT (bin/sheetlib/) — tìm cột theo tên, cấp ID, chặn chuyển trạng thái sai, giữ 4 điểm duyệt, ghi _Log duyệt
-tests/        run.sh (quy trình & Sheets) · uc.sh (12 Use Case) · sprint2.sh (Planning & Writing) · video.sh (đọc video) · kich-ban-nghiem-thu.md (nghiệm thu hội thoại)
+tests/        run.sh (quy trình & Sheets) · uc.sh (12 Use Case) · sprint2.sh (Planning & Writing) · google.sh (kết nối Google Sheets) · video.sh (đọc video) · kich-ban-nghiem-thu.md (nghiệm thu hội thoại)
 templates/    apps-script.gs (gắn vào Google Sheets mẫu), mẫu workspace (business.md, brand.md, CLAUDE.md)
 ```
 

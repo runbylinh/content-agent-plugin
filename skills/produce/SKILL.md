@@ -10,6 +10,7 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 
 **Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/nguyen-tac.md`, `trang-thai.md`, `content-package.md`.
 Luôn nói tiếng Việt. Agent Content **không** tự thiết kế ảnh hay dựng video.
+**Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — **pull** trước khi đọc (đầu phiên, khi người dùng vừa sửa/duyệt trên Sheets), **push** sau mỗi nhóm thay đổi, trước khi trình duyệt và trước khi kết thúc. Subagent không pull/push — bộ điều phối pull trước khi giao, push sau khi nhận.
 
 ## Bước 1 — Tạo phiếu
 `sheet get Calendar "Trạng thái Content=Đã duyệt chữ" --json`. Bài chữ (Bài chữ / Email / Bài blog, không cần hình) → bỏ qua, trình Duyệt 04 luôn (Bước 4).

@@ -1,5 +1,15 @@
 # Nhật ký thay đổi — Agent Content
 
+## 0.8.0 — 2026-10-22 · Kết nối Google Sheets không cần Apps Script
+- Chế độ mặc định mới: đọc ghi file Google Sheets qua **kết nối Google Sheets của Claude**. Học viên chỉ bật Connectors → Google Sheets
+  và dán link file — bỏ hẳn bước Apps Script / Triển khai / mã kết nối; file mẫu không cần gắn mã.
+- `sheet connect --google`, `sheet pull-plan` / `sheet pull` (đọc file về máy), `sheet push` (in **một** lệnh `update_spreadsheet` gồm đúng các ô
+  thay đổi) / `push --xong`. Mọi luật cũ giữ nguyên ở lệnh `sheet`: tìm cột theo tên, không ghi ô công thức, không ghi đè dòng người dùng tự gõ,
+  chuyển trạng thái, điểm duyệt, nhật ký _Log duyệt. Mặc định duyệt **trên Sheets** (bù cho việc không còn khoá ở Apps Script).
+- Tự nhận nhãn Strategy của file mẫu ("Tháng triển khai", "Căn cứ: Brief ID, Research ID, kết quả tháng trước").
+- Đã chạy thật trên bản sao file mẫu RBL qua kết nối Google Sheets (Strategy, duyệt, nhật ký, lịch). `tests/google.sh` (39) trên Google Sheets giả lập.
+- Apps Script giữ làm cách dự phòng.
+
 ## 0.7.0 — 2026-10-22 · Sprint 02: Planning & Writing
 - **Planning (PL01–PL07)** trong skill calendar, không thêm skill: `references/ke-hoach-tinh-huong.md`;
   `sheet loc-idea` (Idea gần trùng, căn cứ yếu, đã lên lịch) · `sheet ra-soat-lich` (trùng, bám Strategy, phễu so với Strategy, nhóm khách, kênh/format, chuỗi,

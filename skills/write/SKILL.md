@@ -10,6 +10,7 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 
 **Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/nguyen-tac.md`, `trang-thai.md`, `viet-bai.md`
 (làm đúng 7 bước), `kenh-format.md`, `content-package.md`, và thư viện `viet/` theo loại viết. Có `brand.md` thật thì đọc. Luôn nói tiếng Việt.
+**Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — **pull** trước khi đọc (đầu phiên, khi người dùng vừa sửa/duyệt trên Sheets), **push** sau mỗi nhóm thay đổi, trước khi trình duyệt và trước khi kết thúc. Subagent không pull/push — bộ điều phối pull trước khi giao, push sau khi nhận.
 
 Bản viết nằm ở **phiếu viết** trong `04 Production` (Loại nhiệm vụ `Writing` cho bài gốc, `Reformat` cho phiên bản CT-…-FB), mỗi Content một phiếu.
 Cột: `Hook / Caption / Kịch bản` (toàn bộ chữ), `Link bản viết / kịch bản` (Google Doc nếu dài), `Brief ảnh / video`, `Link tư liệu / Brand Kit`, `Kích thước / tỷ lệ`.

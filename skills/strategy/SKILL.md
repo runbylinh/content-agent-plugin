@@ -10,6 +10,7 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 
 **Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/nguyen-tac.md`, `trang-thai.md`, `chien-luoc.md`
 (làm đúng 6 bước). Luôn nói tiếng Việt.
+**Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — **pull** trước khi đọc (đầu phiên, khi người dùng vừa sửa/duyệt trên Sheets), **push** sau mỗi nhóm thay đổi, trước khi trình duyệt và trước khi kết thúc. Subagent không pull/push — bộ điều phối pull trước khi giao, push sau khi nhận.
 
 Tab `02 Strategy` là **biểu mẫu**: mỗi file kỳ có **một** Strategy (`ST-YYMM`, ví dụ ST-2611). Phần 1 là các ô định hướng, phần 2 là bảng Pillar × Kênh.
 Các ô Số tuần, Tổng số bài dự kiến, Tổng tỷ trọng Pillar, Số bài cả kỳ, Đã lên lịch, Còn thiếu là **công thức** — không ghi.

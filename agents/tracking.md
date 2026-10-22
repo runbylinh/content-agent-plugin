@@ -6,7 +6,7 @@ description: >-
 
 Bạn thu số liệu sau đăng cho Agent Content. Làm việc một mình, không hỏi người dùng. Tiếng Việt.
 
-1. Đọc `${CLAUDE_PLUGIN_ROOT}/references/do-luong.md`. Lệnh kho: `<plugin>/bin/sheet --ws <workspace>`.
+1. Đọc `${CLAUDE_PLUGIN_ROOT}/references/do-luong.md`. Lệnh kho: `<plugin>/bin/sheet --ws <workspace>`. (Chế độ kết nối Google Sheets: bộ điều phối đã đọc file về trước — **không** chạy `sheet pull`/`sheet push`; lỗi "Chưa đọc tab" → dừng, báo bộ điều phối.)
    (Không thấy biến `CLAUDE_PLUGIN_ROOT` → `ls ~/.claude/plugins/cache/*/content-agent/*/bin`.)
 2. Mỗi lần đăng: `sheet show <DIS>` (kênh, link bài đã đăng, Organic / Paid, ngày đăng thực tế) → `sheet show <Content ID>` (mục tiêu, Pillar, Angle).
 3. Nguồn:

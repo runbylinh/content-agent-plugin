@@ -578,9 +578,14 @@ class Flows(PlanningMixin, WritingMixin, Engine):
                 try:
                     st = self.strategy()
                 except SheetError as e:
-                    rep["loi"].append(f"{title}: {e}")
+                    (rep["goi_y"] if "Chưa đọc tab" in str(e) else rep["loi"]).append(f"{title}: {e}")
                     continue
                 miss = [f for f in spec["required"] if f not in st["fields"]]
+                labels = [k for k in self.b.form_read(title, 1, 3, "")["fields"]] if hasattr(self.b, "pending") else []
+                opt_miss = [f for f in spec["fields"] if f not in miss and self.col(tab, f) not in labels] if labels else []
+                for f in opt_miss:
+                    near = difflib.get_close_matches(f, labels, n=1, cutoff=0.4)
+                    rep["goi_y"].append(f"{title}: không thấy nhãn '{f}'." + (f" Có phải '{near[0]}'? → `sheet map Strategy \"{f}\" \"{near[0]}\"`" if near else ""))
                 if miss:
                     rep["loi"].append(f"{title}: thiếu nhãn {', '.join(miss)} ở cột A.")
                 else:
@@ -589,6 +594,9 @@ class Flows(PlanningMixin, WritingMixin, Engine):
             try:
                 res = self.b.read(title, self.col(tab, spec["id_col"]))
             except SheetError as e:
+                if "Chưa đọc tab" in str(e):
+                    rep["goi_y"].append(f"{title}: chưa đọc từ Google Sheets — `sheet pull-plan {tab}` rồi `sheet pull` khi cần dùng tab này.")
+                    continue
                 top = []
                 try:
                     top = [c for row in self.b.inspect(title) for c in row if c]
@@ -611,7 +619,7 @@ class Flows(PlanningMixin, WritingMixin, Engine):
                     f"{title}: thiếu cột '{c}'" + (" (bắt buộc — chức năng liên quan sẽ bị chặn)" if c in req_missing else " (không bắt buộc)") + "." + hint)
             for c in spec.get("optional_columns", []):
                 if c not in canon_heads:
-                    rep["goi_y"].append(f"{title}: nên thêm cột '{c}' để gắn kết quả đúng từng lần đăng (hiện ghi tạm ở Ghi chú).")
+                    rep["goi_y"].append(f"{title}: cột tuỳ chọn '{c}' chưa có — không bắt buộc (đang ghi thành thẻ trong Ghi chú; thêm cột cùng tên nếu muốn xem riêng).")
             if extra:
                 rep["them"].append(f"{title}: cột riêng của bạn (giữ nguyên, agent đọc được): {', '.join(extra)}")
             dd = {self._canon_by_title(title, k): v for k, v in (res.get("dropdowns") or {}).items()}

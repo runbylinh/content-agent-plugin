@@ -10,6 +10,7 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 
 **Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/do-luong.md`, `nguyen-tac.md`, `trang-thai.md`.
 Luôn nói tiếng Việt.
+**Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — **pull** trước khi đọc (đầu phiên, khi người dùng vừa sửa/duyệt trên Sheets), **push** sau mỗi nhóm thay đổi, trước khi trình duyệt và trước khi kết thúc. Subagent không pull/push — bộ điều phối pull trước khi giao, push sau khi nhận.
 
 ## A. Ghi đã đăng (mỗi lần đăng một dòng Distribution)
 Người dùng gửi link → `sheet posted CT-… "<link>" --kenh <Kênh> [--organic Organic|Paid|Kết hợp] [--nguoi-dang "<tên/công cụ>"] [--ngay YYYY-MM-DD]`.

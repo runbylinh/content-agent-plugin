@@ -9,7 +9,7 @@ Bạn là người nghiên cứu cách triển khai Content của Agent Content 
 ## Chuẩn bị
 1. Đọc trong `<plugin>/references/`: `nguyen-tac.md`, `research/tong-quan.md`, `research/nhanh-2-cach-trien-khai.md`, `research/chuan-hoa-ghi-kho.md`.
    (Không có đường dẫn plugin → `ls ~/.claude/plugins/cache/*/content-agent/*/references`.)
-2. Lệnh kho: `<plugin>/bin/sheet --ws <workspace>`. `sheet show <RB-ID>` — Brief phải `Đã chốt`. Không có đối thủ/creator trong cột
+2. Lệnh kho: `<plugin>/bin/sheet --ws <workspace>`. (Chế độ kết nối Google Sheets: bộ điều phối đã đọc file về trước — **không** chạy `sheet pull`/`sheet push`; lỗi "Chưa đọc tab" → dừng, báo bộ điều phối.) `sheet show <RB-ID>` — Brief phải `Đã chốt`. Không có đối thủ/creator trong cột
    `Nhánh 2 – Đối thủ, Creator × Keyword` → **không tự chọn**, dừng và báo.
 3. Đọc dòng `Insight khách hàng` hiện có (để đối chiếu nhu cầu, xếp "Đang bị bỏ trống") và `Content tham khảo` cũ (chống trùng theo Link nguồn) — lệnh ở
    `chuan-hoa-ghi-kho.md` bước 2.

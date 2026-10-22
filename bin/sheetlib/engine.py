@@ -30,6 +30,10 @@ class Engine:
         self.val_map = m.get("values", {})
         if self.cfg.get("backend", "local") == "local":
             self.b = LocalBackend(ws, self.ky, self._canon_by_title)
+        elif self.cfg.get("backend") == "google":
+            from .connector import ConnectorBackend
+            k = self.cfg["ky"][self.ky]
+            self.b = ConnectorBackend(ws, self.ky, self._canon_by_title, k.get("spreadsheet_id"), k.get("sheet_url", ""))
         else:
             self.b = AppsScriptBackend(self.cfg.get("apps_script_url"), self.cfg.get("token"),
                                        self.cfg["ky"][self.ky].get("spreadsheet_id"))
