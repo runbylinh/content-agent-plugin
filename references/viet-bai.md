@@ -3,6 +3,10 @@
 **Nhiệm vụ:** chuyển ý tưởng đã chọn thành bài viết, caption, kịch bản, nội dung hoàn chỉnh cho từng kênh, rồi chuẩn bị Brief để Agent Ảnh và
 Agent Video sản xuất. Writing là chức năng của Agent Content, không phải agent thứ tư. **Writing không tự đăng bài, không thiết kế ảnh, không dựng video.**
 
+**Thư viện viết theo nền tảng (bắt buộc):** quy trình 7 bước dưới đây là khung chung; **cách viết cụ thể** lấy từ `viet/` — chạy
+`sheet huong-dan-viet <CT>` để biết loại viết và tài liệu phải đọc (TikTok tiếp cận/chuyên môn/chuyển đổi/chuỗi, YouTube Shorts/dài, Ads Meta/TikTok/YouTube,
+Facebook các loại, Threads, Email/Zalo/Blog, Brief ảnh/video, chuyển thể, biên tập, QA theo loại). Không viết mọi nền tảng bằng một công thức.
+
 ## Chế độ
 | Chế độ | Người dùng giao | Agent lấy đầu vào | Cách ghi vào kho |
 |---|---|---|---|

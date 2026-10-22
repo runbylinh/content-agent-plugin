@@ -2,6 +2,8 @@
 
 > Bản mặc định. Brand có quy định riêng (brand.md) thì theo brand. Linh/RBL có thể sửa file này để đổi chuẩn cho học viên.
 
+Bảng tóm tắt. Hướng dẫn viết chi tiết từng nền tảng/loại: `viet/` (bắt đầu từ `viet/chon-huong-viet.md`).
+
 Nguyên tắc chung: **ý chính không đổi, cách đóng gói thay đổi theo hành vi từng kênh.** Không phải kênh nào cũng cần phiên bản.
 
 | Kênh / format | Tỷ lệ | Agent Content phải viết | Lưu ý |

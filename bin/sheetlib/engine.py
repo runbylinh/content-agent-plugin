@@ -1,8 +1,10 @@
 """Bộ máy trạng thái: đọc/ghi theo tên cột chuẩn, áp quy tắc chuyển bước. Điểm duyệt ở gates.py."""
+import json
 import re
 
 from .common import (SCHEMA, TABS, Blocked, SheetError, TEXT_FORMATS, WRITABLE_CT, REOPENABLE_CT, ROOT_CT,
-                     guard_violations, load_config, norm_link, now, tab_of, today, yymm)
+                     guard_violations, load_config, norm_link, now, tab_of, today, yymm,
+                     META_COLS, NOTE_COL, tag_get, tag_set, tags_of, ver_parse, ver_fmt)
 from .backends import AppsScriptBackend, LocalBackend
 
 STATE_COLS = {tab: list(spec.get("transitions", {}).keys()) for tab, spec in TABS.items()}
@@ -134,6 +136,58 @@ class Engine:
     def text_only(self, ct_row):
         return not self.tasks_of(ct_row["Content ID"], writing=False) and ct_row.get("Format gốc") in TEXT_FORMATS
 
+    # ------------------------------------------------------------ trường bổ sung (cột tuỳ chọn hoặc thẻ trong Ghi chú)
+    def meta(self, tab, row, col):
+        v = str(row.get(col, "") or "").strip()
+        if v:
+            return v
+        key = META_COLS.get(tab, {}).get(col)
+        return tag_get(row.get(NOTE_COL.get(tab, "Ghi chú"), ""), key) if key else ""
+
+    def _fold_meta(self, tab, changes, cur_note=None):
+        """Cột tuỳ chọn chưa có trong file Sheets → chuyển thành thẻ trong Ghi chú. Giữ thẻ cũ khi Ghi chú được ghi lại."""
+        mc = META_COLS.get(tab)
+        if not mc:
+            return changes
+        nc = NOTE_COL[tab]
+        heads = set(self.headers(tab))
+        note = changes.get(nc, cur_note or "") if nc in changes else (cur_note or "")
+        touched = nc in changes
+        if nc in changes and cur_note:
+            for k, v in tags_of(cur_note):
+                if k in mc.values() and not tag_get(note, k):
+                    note = tag_set(note, k, v)
+        for col, key in mc.items():
+            if col in changes and col not in heads:
+                note = tag_set(note, key, changes.pop(col))
+                touched = True
+        if touched:
+            changes[nc] = note
+        return changes
+
+    def wver(self, ct):
+        """Phiên bản bản viết của Content: (số, trạng thái, bản đã duyệt gần nhất, phiếu viết)."""
+        w = self.tasks_of(ct, writing=True)
+        if not w:
+            return None
+        v = ver_parse(self.meta("Production", w[0], "Phiên bản"))
+        if not v:
+            row = self.find(ct, "Calendar") or {}
+            ok = row.get("Trạng thái Content") in REOPENABLE_CT + ("Đã đăng", "Đã đo")
+            v = (1, "Đã duyệt" if ok else ("Chờ duyệt" if row.get("Trạng thái Content") == "Chờ duyệt chữ" else "Bản nháp"), 1 if ok else 0)
+        return v + (w[0],)
+
+    def _set_ver(self, task, value, ops=None):
+        ch = self._fold_meta("Production", {"Phiên bản": value}, task.get("Ghi chú", ""))
+        if ops is not None:
+            return self.op("Production", task["Task ID"], ch)
+        self._write("Production", task["Task ID"], ch)
+
+    def _snapshot(self, task, v, st):
+        return json.dumps({"v": v, "trang_thai": st, "task": task.get("Task ID"), "luc": now(),
+                           **{c: task.get(c, "") for c in ("Hook / Caption / Kịch bản", "Brief ảnh / video", "Link bản viết / kịch bản", "Kích thước / tỷ lệ")}},
+                          ensure_ascii=False)[:45000]
+
     # ------------------------------------------------------------ ghi cấp thấp
     def _write(self, tab, rid, changes):
         self.b.update(self.title(tab), self.col(tab, self.idc(tab)), rid, self.to_actual(tab, changes))
@@ -181,6 +235,7 @@ class Engine:
                 if it.get(c):
                     raise Blocked(f"'{c}' là cột công thức — không ghi.")
             getattr(self, f"_prep_{tab.lower()}")(it, prepared, confirm_no_strategy)
+            self._fold_meta(tab, it, None)
             prepared.append(it)
         prefix = self.prefix(tab)
         ids = self.b.append(self.title(tab), self.col(tab, self.idc(tab)), [self.to_actual(tab, x) for x in prepared],
@@ -300,6 +355,7 @@ class Engine:
             if old:
                 raise SheetError(f"{ct} đã có phiếu viết {old[0].get('Task ID', '')} — sửa phiếu đó thay vì tạo mới.")
             it["Agent phụ trách"] = it.get("Agent phụ trách") or "Agent 01 – Content"
+            it["Phiên bản"] = ver_fmt(1, "Bản nháp")
             it["Trạng thái duyệt chữ"] = "Chưa gửi"
             it["Trạng thái duyệt cuối"] = "Không áp dụng"
         else:
@@ -310,6 +366,8 @@ class Engine:
                 for c in ("Hook / Caption / Kịch bản", "Brief ảnh / video", "Link bản viết / kịch bản"):
                     if not it.get(c):
                         it[c] = w[0].get(c, "")
+                wv = self.wver(ct)
+                it["Phiên bản"] = ver_fmt(wv[2] or 1, "Đã bàn giao sản xuất")
             if not it.get("Agent phụ trách"):
                 it["Agent phụ trách"] = "Agent 02 – Ảnh" if kind in IMG_TYPES else ("Agent 03 – Video" if kind in VID_TYPES else "Con người")
             it["Trạng thái duyệt chữ"] = "Không áp dụng"
@@ -395,6 +453,9 @@ class Engine:
         if tab == "Distribution":
             if "Link bài đã đăng" in changes or "Ngày đăng thực tế" in changes:
                 raise Blocked("Link/ngày đăng thực tế ghi bằng `sheet posted`.")
+        if tab == "Production" and ("Phiên bản" in changes or tag_get(changes.get("Ghi chú", ""), "Phiên bản") not in ("", tag_get(row.get("Ghi chú", ""), "Phiên bản"))):
+            raise Blocked("Phiên bản do lệnh tự quản (viết, trình duyệt, Duyệt 03, mở lại, đổi bản) — không sửa tay.")
+        self._fold_meta(tab, changes, row.get(NOTE_COL.get(tab, "Ghi chú"), ""))
         self._write(tab, rid, changes)
 
     # ------------------------------------------------------------ chuyển trạng thái (agent được phép)
@@ -408,7 +469,8 @@ class Engine:
             raise SheetError(f"'{new}' có ở nhiều cột ({', '.join(cands)}) — thêm --cot \"<tên cột>\".")
         return cands[0]
 
-    def move(self, rid, new, note="", col=None):
+    def move(self, rid, new, note="", col=None, keep_version=False):
+        self._keep_version = keep_version
         tab, row = self.get_row(rid)
         col = self._pick_col(tab, new, col)
         cur = row.get(col, "")
@@ -474,6 +536,8 @@ class Engine:
                 raise Blocked(f"{rid} chưa có bản viết. Tạo phiếu viết: `sheet add Production --json '{{\"Content ID\":\"{rid}\",\"Hook / Caption / Kịch bản\":\"…\"}}'`.")
             self._write("Production", w[0]["Task ID"], {"Trạng thái sản xuất": "Đã xuất file thử"})
             self._write("Production", w[0]["Task ID"], {"Trạng thái duyệt chữ": "Chờ duyệt"})
+            n, _, ap, t = self.wver(rid)
+            self._set_ver(self.find(t["Task ID"], "Production"), ver_fmt(n, "Chờ duyệt", ap))
         if new == "Chờ sản xuất":
             if self.text_only(row):
                 raise Blocked(f"{rid} là bài chỉ có chữ — không qua sản xuất. Trình Duyệt 04 trực tiếp.")
@@ -496,6 +560,8 @@ class Engine:
     def _move_production(self, rid, row, col, cur, new, note, extra):
         if row.get("Loại nhiệm vụ") in WRITING_TYPES and new in ("Hoàn thành", "Đạt QA", "Cần sửa"):
             raise Blocked(f"{rid} là phiếu viết — kết quả do Duyệt 03 quyết định.")
+        if row.get("Loại nhiệm vụ") not in WRITING_TYPES and cur == "Tạm dừng" and new in ("Chờ nhận việc", "Đang thực hiện"):
+            self._check_task_version(rid, row, note)
         if cur == "Tạm dừng" and int(row.get("Số lượt sửa") or 0) >= LIMIT:
             raise Blocked(f"{rid} đã quá {LIMIT} lượt sửa — người phụ trách quyết định: `sheet approve {rid} --gate SX --decision duyet|sua --xac-nhan \"…\"`.")
         if new == "Cần sửa":
@@ -517,19 +583,46 @@ class Engine:
             if row.get("Kết quả QA") != "Đạt":
                 raise Blocked(f"{rid}: 'Kết quả QA' phải là Đạt trước khi Hoàn thành (`sheet update {rid} \"Kết quả QA=Đạt\"`).")
 
+    def _check_task_version(self, rid, row, note):
+        """Phiếu ảnh/video tạm dừng vì chữ đang sửa: không tự chạy tiếp với bản cũ, không tự nhận bản mới."""
+        wv = self.wver(row.get("Content ID"))
+        if not wv:
+            return
+        n, st, ap, _ = wv
+        tv = ver_parse(self.meta("Production", row, "Phiên bản"))
+        k = tv[0] if tv else 1
+        ct = self.find(row.get("Content ID"), "Calendar") or {}
+        keep = getattr(self, "_keep_version", False)
+        if ct.get("Trạng thái Content") in ("Đang viết", "Cần sửa chữ", "Chờ duyệt chữ") and not keep:
+            raise Blocked(f"{rid} đang giữ bản V{k}; {row.get('Content ID')} đang sửa bản V{n} (chưa duyệt). Chờ Duyệt 03 bản mới rồi `sheet doi-ban {rid}`, "
+                          f"hoặc nếu người dùng muốn làm tiếp bằng bản V{k}: thêm --giu-ban --note \"<lời người dùng>\".")
+        if ap > k and not keep:
+            raise Blocked(f"{rid} đang giữ bản V{k}, đã có bản duyệt mới V{ap}. Nhận bản mới: `sheet doi-ban {rid}` — "
+                          f"hoặc giữ V{k} (người dùng quyết): thêm --giu-ban --note \"<lời người dùng>\".")
+        if keep:
+            if not note:
+                raise SheetError("--giu-ban cần --note ghi lời người dùng cho phép làm tiếp bằng bản cũ.")
+            self.logged([], "Phiên bản", rid, f"Tiếp tục sản xuất bằng V{k}", "Tạm dừng", "", "(agent)", note)
+
     def _reopen_text(self, rid, row, note):
         if not note:
             raise SheetError("Mở lại nội dung đã duyệt phải có --note lý do.")
-        ops, touched = [], []
+        ops, touched, snap = [], [], ""
+        wv = self.wver(rid)
         for t in self.tasks_of(rid):
             if t.get("Loại nhiệm vụ") in WRITING_TYPES:
-                ops.append(self.op("Production", t["Task ID"], {"Trạng thái duyệt chữ": "Cần sửa", "Trạng thái sản xuất": "Cần sửa",
-                                                                 "Phản hồi sửa": note, "Số lượt sửa": str(int(t.get("Số lượt sửa") or 0) + 1)}))
+                n, _, ap, _ = wv
+                ch = {"Trạng thái duyệt chữ": "Cần sửa", "Trạng thái sản xuất": "Cần sửa",
+                      "Phản hồi sửa": note, "Số lượt sửa": str(int(t.get("Số lượt sửa") or 0) + 1)}
+                ch.update(self._fold_meta("Production", {"Phiên bản": ver_fmt(n + 1, "Đang chỉnh sửa", ap or n)}, t.get("Ghi chú", "")))
+                ops.append(self.op("Production", t["Task ID"], ch))
+                snap = self._snapshot(t, ap or n, "Đã duyệt")
             else:
                 ops.append(self.op("Production", t["Task ID"], {"Trạng thái sản xuất": "Tạm dừng", "Trạng thái duyệt cuối": "Chưa gửi",
                                                                  "Ghi chú": f"Chữ đang sửa — chờ bản duyệt mới. {t.get('Ghi chú', '')}".strip()}))
                 touched.append(t["Task ID"])
         ops.append(self.op("Calendar", rid, {"Trạng thái Content": "Cần sửa chữ"}))
-        self.logged(ops, "Mở lại", rid, "Quay lại sửa chữ", row.get("Trạng thái Content"), "Cần sửa chữ", "(agent)", note)
-        extra = f" Phiếu sản xuất tạm dừng: {', '.join(touched)}." if touched else ""
-        return f"{rid}: {row.get('Trạng thái Content')} → Cần sửa chữ.{extra} Sửa xong phải trình Duyệt 03 lại."
+        self.logged(ops, "Mở lại", rid, "Quay lại sửa chữ", row.get("Trạng thái Content"), "Cần sửa chữ", "(agent)", note, snapshot=snap)
+        extra = f" Phiếu sản xuất tạm dừng (vẫn giữ bản V{wv[2] or wv[0]}): {', '.join(touched)}." if touched else ""
+        return (f"{rid}: {row.get('Trạng thái Content')} → Cần sửa chữ. Bản đã duyệt V{wv[2] or wv[0]} đã lưu ở _Log duyệt; đang soạn V{wv[0] + 1}.{extra} "
+                f"Sửa xong phải trình Duyệt 03 lại.")

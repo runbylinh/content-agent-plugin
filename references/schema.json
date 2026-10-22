@@ -111,6 +111,7 @@
      "Bản nháp": ["Chờ duyệt"], "Cần chỉnh sửa": ["Chờ duyệt"], "Chờ duyệt": ["Bản nháp"],
      "Đã duyệt": ["Cần xem xét lại"], "Cần xem xét lại": ["Chờ duyệt"]}
    },
+   "optional_columns": ["Chuỗi / Series", "Thứ tự trong chuỗi", "Ưu tiên", "Loại chuyển đổi", "Loại viết"],
    "locked_after_approval": ["Strategy ID", "Content Pillar", "Idea / Research ID", "Chủ đề (Topic)", "Angle", "Thông điệp", "Format gốc", "Kênh chính", "CTA", "Parent Content ID"],
    "locked_after_text_approval": ["Hook đề xuất"]
   },
@@ -148,6 +149,7 @@
     "Đạt QA": ["Hoàn thành", "Cần sửa"],
     "Hoàn thành": [],
     "Tạm dừng": ["Chờ nhận việc", "Đang thực hiện"]}},
+   "optional_columns": ["Phiên bản"],
    "max_auto_revisions": 2
   },
   "Distribution": {

@@ -4,6 +4,8 @@
 Quy trình viết, các dạng nội dung và cột lưu ở `viet-bai.md`. Bản viết nằm ở phiếu viết (Loại nhiệm vụ Writing/Reformat) tab `04 Production`,
 không ghi nội dung dài vào Calendar.
 
+Mẫu chi tiết theo loại: `viet/brief-anh.md` (ảnh đơn, carousel, thumbnail, ảnh quảng cáo) và `viet/brief-video.md` (video ngắn, YouTube dài, quảng cáo, chuyển thể).
+
 ## C. Brief Image (cột `Brief ảnh / video` trong phiếu viết; phiếu ảnh tự nhận khi tạo)
 ```
 BRIEF IMAGE — <CT-ID>

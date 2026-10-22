@@ -54,6 +54,8 @@ Workspace & kết nối
   sheet tim-lien-quan <từ khoá…> [--tat-ca-ky] [--json]   Insight/Idea/tham khảo/cấu trúc/bài/phiếu/kết quả đã có liên quan — đọc TRƯỚC khi research/viết mới
   sheet hieu-qua [CT-…|PER-…] [--moc "7 ngày"] [--chi-so Lead] [--json]
                                                        so kết quả với mặt bằng cùng kênh + format + mốc đo (trung vị), liệt kê chỉ số thiếu
+  sheet hieu-qua --theo Kênh|Format|"Content Pillar"|"Giai đoạn phễu"|Angle|Thứ|Tuần|"Organic / Paid" [--chi-so Lead] [--ti-le Lead/"Lượt xem"]
+                                                       trung vị theo nhóm (PL07) — tín hiệu, không phải nguyên nhân
   sheet che-do-duyet [chat|tren-sheet]                 tren-sheet: agent không được ghi duyệt 01–04, người dùng tự chọn "Đã duyệt" trên Sheets
 
 Ghi
@@ -73,6 +75,26 @@ Ghi
                                                        chuyển dòng còn dùng sang file tháng mới, giữ ID cũ
   sheet doc <TASK-ID> --file bai.md                    tạo Google Doc cho bản viết dài, ghi link vào phiếu
   sheet posted <CT-ID> <link> [--kenh TikTok] [--dis DIS-…] [--organic Paid] [--nguoi-dang "…"] [--ngay 2026-11-05]
+
+Planning
+  sheet loc-idea [từ khoá…] [--tat-ca-ky] [--json]     kho Idea: trạng thái, căn cứ, đã lên lịch chưa, nhóm gần trùng (PL03)
+  sheet ra-soat-lich [--tu 2026-11-01 --den 2026-11-30] [--nang-luc nang-luc.json] [--file phuong-an.json] [--json]
+                                                       rà soát Calendar (hoặc lịch nháp): trùng, bám Strategy, phễu, nhóm khách, kênh/format,
+                                                       chuỗi, phiên bản, quá hạn, không kịp tiến độ, quá tải nguồn lực (PL04, PL06) — chỉ đọc
+  sheet so-sanh-lich --file phuong-an.json             bảng trước/sau của phương án điều chỉnh — chỉ đọc
+  sheet ap-dung-lich --file phuong-an.json --xac-nhan "<lời người dùng duyệt phương án>" [--note "lý do"]
+                                                       áp dụng; bài đổi phần đã duyệt → Chờ duyệt (Duyệt 02 lại)
+        phuong-an.json: [{"Content ID":"CT-…","Ngày đăng dự kiến":"…"}, {"Content ID":"CT-…","_bo":true,"_ly_do":"…"}, {…bài mới không có ID…}]
+
+Writing
+  sheet huong-dan-viet <CT-ID>                         loại viết (nền tảng × mục tiêu × Format) + tài liệu hướng dẫn phải đọc + thông tin còn thiếu
+  sheet kiem-ban <CT-ID…> [--json]                     kiểm bản viết theo loại: cấu trúc, Brief, căn cứ số liệu, chép bài gốc, sáo rỗng (thoát 1 nếu có lỗi chặn)
+  sheet sua-phan <CT|TASK> --noi-dung "HOOK: …" | --file sua.md [--them] [--note "phản hồi"]
+                                                       chỉ thay các phần có nhãn, phần khác giữ nguyên từng ký tự (WR06)
+  sheet phien-ban <CT-ID>                              các bản đã lưu (V1, V2…), bản đang soạn, phiếu sản xuất đang dùng bản nào
+  sheet so-sanh <CT-ID> [--tu V1] [--den V2|hien-tai]  so từng phần giữa hai bản
+  sheet doi-ban <TASK-ID>                              phiếu ảnh/video nhận bản chữ đã duyệt mới (không bao giờ tự đổi)
+  sheet move <TASK-ID> "Chờ nhận việc" --giu-ban --note "<lời người dùng>"   làm tiếp bằng bản cũ khi người dùng quyết
 
 Điểm duyệt — CHỈ chạy sau khi người dùng đã đồng ý trong chat
   sheet approve <ID[,ID…]> --gate BRIEF|KHO|01|02|03|04|SX --decision duyet|sua|khong-chon --xac-nhan "<lời người dùng>"
@@ -362,10 +384,10 @@ def main(argv):
         e.update(rid, read_items(args)[0])
         print(f"Đã cập nhật {rid}.")
     elif cmd == "move":
-        note, col = opt(args, "--note", ""), opt(args, "--cot")
+        note, col, keep = opt(args, "--note", ""), opt(args, "--cot"), flag(args, "--giu-ban")
         if len(args) < 2:
             raise SheetError("sheet move <ID> \"<trạng thái>\"")
-        print(e.move(args[0], args[1], note, col))
+        print(e.move(args[0], args[1], note, col, keep_version=keep))
     elif cmd == "approve":
         ids = [x.strip() for x in args.pop(0).split(",") if x.strip()]
         gate, dec, conf = opt(args, "--gate"), opt(args, "--decision"), opt(args, "--xac-nhan", "")
@@ -416,6 +438,134 @@ def main(argv):
                 desc = " · ".join(short(v, 50) for k, v in r.items() if not k.startswith("_") and k not in ("Research ID", "Task ID", "Performance ID"))
                 print(f"[{r['_ky']}] {rid} ({e.title(r['_tab'])}): {desc}")
             print(f"({len(found)} dòng liên quan)" if found else "Chưa có dữ liệu liên quan — có thể research/viết mới.")
+    # ---------------------------------------------------------------- Planning (Sprint 02)
+    elif cmd == "loc-idea":
+        all_ky, as_json = flag(args, "--tat-ca-ky"), flag(args, "--json")
+        res = e.idea_pool(args or None, all_ky)
+        if as_json:
+            print(json.dumps(res, ensure_ascii=False, indent=1))
+        else:
+            print_table(res["ideas"], ["Research ID", "Trạng thái", "Idea", "Nhóm khách", "Mức kết luận", "Đã lên lịch", "Nhóm trùng", "Lưu ý"])
+            for g in res["nhom_trung"]:
+                print(f"Gần trùng: {', '.join(g)} — chọn một hoặc gộp trước khi lên lịch.")
+            print(f"({len(res['ideas'])} Idea)")
+    elif cmd == "ra-soat-lich":
+        tu, den, capf, draft, hn, as_json = opt(args, "--tu"), opt(args, "--den"), opt(args, "--nang-luc"), opt(args, "--file"), opt(args, "--hom-nay"), flag(args, "--json")
+        cap = json.loads(Path(capf).expanduser().read_text(encoding="utf-8")) if capf else None
+        rows = None
+        if draft:
+            prop = json.loads(Path(draft).expanduser().read_text(encoding="utf-8"))
+            prop = prop if isinstance(prop, list) else [prop]
+            cur = {r["Content ID"]: dict(r) for r in e._safe("Calendar")}
+            for i, p in enumerate(prop, 1):
+                if p.get("Content ID") in cur:
+                    if p.get("_bo"):
+                        cur.pop(p["Content ID"])
+                    else:
+                        cur[p["Content ID"]].update({k: v for k, v in p.items() if not k.startswith("_")})
+                else:
+                    cur[p.get("Content ID") or f"(mới {i})"] = dict({k: v for k, v in p.items() if not k.startswith("_")}, **{"Content ID": p.get("Content ID") or f"(mới {i})"})
+            rows = list(cur.values())
+        res = e.review_calendar(rows, tu, den, cap, hn)
+        if as_json:
+            print(json.dumps(res, ensure_ascii=False, indent=1))
+        else:
+            print(f"{res['so_bai']} bài ({res['so_bai_goc']} bài gốc) · phễu {res['phan_bo_pheu']} · kênh {res['phan_bo_kenh']} · format {res['phan_bo_format']}")
+            if res["gom_quay_cung_dot"]:
+                print("Có thể gom quay/dựng cùng đợt: " + "; ".join(f"{w}: {', '.join(v)}" for w, v in res["gom_quay_cung_dot"].items()))
+            print(f"Giả định thời gian chuẩn bị: {res['gia_dinh']['nguon']}")
+            for i, v in enumerate(res["van_de"], 1):
+                print(f"{i}. [{v['Mức độ']}] {v['Nhóm']} · {v['ID']}: {v['Vấn đề']}\n   → {v['Đề xuất']}")
+            print(f"({len(res['van_de'])} vấn đề)" if res["van_de"] else "Không thấy vấn đề.")
+    elif cmd in ("so-sanh-lich", "ap-dung-lich"):
+        f = opt(args, "--file")
+        if not f:
+            raise SheetError(f"sheet {cmd} --file <phuong-an.json>")
+        prop = json.loads(Path(f).expanduser().read_text(encoding="utf-8"))
+        prop = prop if isinstance(prop, list) else [prop]
+        if cmd == "so-sanh-lich":
+            print_table(e.compare_plan(prop), ["ID", "Cột", "Trước", "Sau", "Cần Duyệt 02"])
+        else:
+            res = e.apply_plan(prop, opt(args, "--xac-nhan", ""), opt(args, "--note", ""))
+            for x in res["da_ap_dung"]:
+                print("Đã áp dụng: " + x)
+            for x in res["bo_qua"]:
+                print("Bỏ qua: " + x)
+            if res["cho_duyet_02"]:
+                print(f"Chờ Duyệt 02 lại: {', '.join(res['cho_duyet_02'])}")
+    # ---------------------------------------------------------------- Writing (Sprint 02)
+    elif cmd == "huong-dan-viet":
+        if not args:
+            raise SheetError("sheet huong-dan-viet <CT-ID>")
+        for ct in args:
+            g = e.guide(ct)
+            print(json.dumps(g, ensure_ascii=False, indent=1))
+    elif cmd == "kiem-ban":
+        as_json = flag(args, "--json")
+        if not args:
+            raise SheetError("sheet kiem-ban <CT-ID…>")
+        bad = 0
+        for ct in args:
+            r = e.check_text(ct)
+            bad += bool(r["phai_sua"])
+            if as_json:
+                print(json.dumps(r, ensure_ascii=False, indent=1))
+                continue
+            print(f"{ct} · {r['loai_viet']} · bản viết ở {r['nguon_ban_viet']}")
+            for x in r["phai_sua"]:
+                print("  PHẢI SỬA: " + x)
+            for x in r["nen_sua"]:
+                print("  Nên sửa:  " + x)
+            for x in r["dat"]:
+                print("  Đạt:      " + x)
+        if bad:
+            return 1
+    elif cmd == "sua-phan":
+        if not args:
+            raise SheetError("sheet sua-phan <CT|TASK> --noi-dung \"HOOK: …\" | --file sua.md [--them] [--note \"phản hồi\"]")
+        ref = args.pop(0)
+        f, txt, add_new, note = opt(args, "--file"), opt(args, "--noi-dung"), flag(args, "--them"), opt(args, "--note", "")
+        if f:
+            txt = Path(f).expanduser().read_text(encoding="utf-8")
+        if not txt:
+            raise SheetError("Cần --noi-dung hoặc --file chứa phần sửa (có nhãn).")
+        print(json.dumps(e.edit_part(ref, txt, note, add_new), ensure_ascii=False, indent=1))
+    elif cmd == "phien-ban":
+        if not args:
+            raise SheetError("sheet phien-ban <CT-ID>")
+        res = e.versions(args[0])
+        if flag(args, "--json"):
+            print(json.dumps({**res, "lich_su": [{k: v for k, v in s.items() if k != "_text"} for s in res["lich_su"]]}, ensure_ascii=False, indent=1))
+        else:
+            c = res["hien_tai"]
+            print(f"{args[0]}: đang ở {c['Phiên bản']} · {c['Trạng thái']} · bản đã duyệt gần nhất {c['Bản đã duyệt gần nhất']} ({c['Task ID']})" if c else f"{args[0]}: chưa có phiếu viết.")
+            print_table(res["lich_su"], ["Phiên bản", "Trạng thái", "Thời điểm", "Sự kiện", "Phản hồi / lý do"])
+            if res["phieu_san_xuat"]:
+                print_table(res["phieu_san_xuat"], ["Task ID", "Loại", "Agent", "Trạng thái", "Phiên bản"])
+    elif cmd == "so-sanh":
+        if not args:
+            raise SheetError("sheet so-sanh <CT-ID> [--tu V1] [--den V2|hien-tai]")
+        ct = args.pop(0)
+        res = e.compare_versions(ct, opt(args, "--tu"), opt(args, "--den"))
+        print(f"{ct}: {res['tu']} → {res['den']}")
+        print_table(res["cac_phan"], ["Phần", "Thay đổi", "Trước", "Sau"])
+    elif cmd == "doi-ban":
+        if not args:
+            raise SheetError("sheet doi-ban <TASK-ID> [--note \"…\"]")
+        tid = args.pop(0)
+        print(e.switch_task_version(tid, opt(args, "--note", "")))
+
+    elif cmd == "hieu-qua" and "--theo" in args:
+        by, metric, ratio, as_json = opt(args, "--theo"), opt(args, "--chi-so"), opt(args, "--ti-le"), flag(args, "--json")
+        res = e.performance_by(by, metric, ratio.split("/") if ratio else None)
+        if as_json:
+            print(json.dumps(res, ensure_ascii=False, indent=1))
+        else:
+            if not res:
+                print("Chưa có dòng 06 Performance — cần ghi số liệu trước (skill track).")
+            cols = list(res[0].keys()) if res else []
+            print_table(res, cols)
+            print("Trung vị theo nhóm — chỉ mô tả chênh lệch, chưa phải nguyên nhân.")
     elif cmd == "hieu-qua":
         moc, metric, as_json = opt(args, "--moc"), opt(args, "--chi-so"), flag(args, "--json")
         res = e.performance(args or None, moc, metric)

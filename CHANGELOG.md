@@ -1,5 +1,22 @@
 # Nhật ký thay đổi — Agent Content
 
+## 0.7.0 — 2026-10-22 · Sprint 02: Planning & Writing
+- **Planning (PL01–PL07)** trong skill calendar, không thêm skill: `references/ke-hoach-tinh-huong.md`;
+  `sheet loc-idea` (Idea gần trùng, căn cứ yếu, đã lên lịch) · `sheet ra-soat-lich` (trùng, bám Strategy, phễu so với Strategy, nhóm khách, kênh/format, chuỗi,
+  phiên bản, quá hạn, không kịp tiến độ, quá tải theo tuần × Format/người, gom quay cùng đợt; kiểm được cả lịch nháp `--file`) ·
+  `sheet so-sanh-lich` (bảng trước/sau) · `sheet ap-dung-lich --xac-nhan` (chỉ sau khi người dùng duyệt phương án; bài đổi phần đã duyệt → Duyệt 02 lại) ·
+  `sheet hieu-qua --theo …` (trung vị theo nhóm, tỉ lệ Lead/1000 view).
+- **Chuỗi, thứ tự, ưu tiên, loại chuyển đổi, loại viết**: cột tuỳ chọn — có cột thì ghi cột, chưa có thì thẻ trong Ghi chú (không đổi cấu trúc file).
+- **Writing (WR01–WR08)**: thư viện `references/viet/` (12 tài liệu theo nền tảng × mục tiêu × Format); `sheet huong-dan-viet` chọn loại viết và tài liệu;
+  `sheet kiem-ban` kiểm theo loại (cấu trúc cảnh/trang/chương, Brief đủ trường, số liệu/Offer không nguồn, chép bài gốc ≥80%, caption carousel chép chữ trang,
+  chép câu nguồn tham khảo, bài Facebook viết như kịch bản video, sáo rỗng).
+- **Phiên bản bản viết**: V1 nháp → chờ duyệt → đã duyệt (lưu nguyên văn ở _Log duyệt) → V2 đang chỉnh sửa…; phiếu ảnh/video ghi bản đang dùng,
+  không bao giờ tự nhận bản mới (`sheet doi-ban`, hoặc `--giu-ban` khi người dùng quyết). `sheet sua-phan` sửa đúng phần có nhãn, chặn nếu phần khác bị đổi;
+  `sheet phien-ban`, `sheet so-sanh`.
+- **Sửa lỗi**: phiếu sản xuất tạm dừng vì chữ đang sửa trước đây có thể chạy tiếp bằng bản chữ cũ sau khi bản mới được duyệt — nay bị chặn.
+  Tài liệu ke-hoach.md nhắc cột "Chuỗi" không có trong file mẫu — nay dùng trường tuỳ chọn.
+- Skill calendar, write, produce, track, start; subagent writer, content-qa cập nhật. Kiểm thử: `tests/sprint2.sh` (99).
+
 ## 0.6.0 — 2026-10-22 · Sprint 01: nhiều điểm bắt đầu (UC01–UC12)
 - Điều phối 12 tình huống theo 4 nhóm (`references/dieu-phoi.md`), nối vào skill có sẵn — không thêm skill mới ngoài content-reference.
 - `bin/y-kien`: làm sạch bình luận/review/Inbox (gộp trùng, che SĐT/email/tên, cụm từ lặp) cho UC03, UC08.

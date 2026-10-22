@@ -1,7 +1,7 @@
 ---
 name: write
 description: >-
-  Content Writing & Reformat — viết bài viết, caption, kịch bản video (lời thoại, cảnh quay, text màn hình, ghi chú dựng), nội dung từng trang carousel cho các Content đã lên lịch hoặc một yêu cầu viết riêng; biên tập, tự kiểm tra, tái định dạng theo kênh, tạo Brief cho Agent Ảnh và Agent Video, ghi vào phiếu viết ở tab 04 Production (trong ô hoặc Google Doc — hỏi người dùng trước) và trình Duyệt 03. Dùng khi người dùng gõ /content-agent:write, nói "viết bài CT-…", "viết content tuần này", "viết kịch bản TikTok về…", "viết caption", "sửa bài này", "đổi hook", "chuyển video này thành carousel", "tái định dạng", "nhân rộng bài này".
+  Content Writing & Reformat — viết bài viết, caption, kịch bản video (lời thoại, cảnh quay, text màn hình, ghi chú dựng), nội dung từng trang carousel cho các Content đã lên lịch hoặc một yêu cầu viết riêng; biên tập, tự kiểm tra, tái định dạng theo kênh, tạo Brief cho Agent Ảnh và Agent Video, ghi vào phiếu viết ở tab 04 Production (trong ô hoặc Google Doc — hỏi người dùng trước) và trình Duyệt 03. Dùng khi người dùng gõ /content-agent:write, nói "viết bài CT-…", "viết content tuần này", "viết kịch bản TikTok về…", "viết caption", "sửa bài này", "đổi hook", "chuyển video này thành carousel", "tái định dạng", "nhân rộng bài này", "viết kịch bản YouTube dài", "viết kịch bản quảng cáo", "viết bài Threads", "bài này ổn chưa", "giữ thân chỉ sửa Hook", "YouTube thành 3 TikTok và carousel". Chọn hướng dẫn riêng theo nền tảng × mục tiêu × Format, quản lý phiên bản.
 argument-hint: "[CT-ID | tuan-NN | yêu cầu viết]"
 allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 ---
@@ -9,10 +9,27 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 # Writing & Reformat → DUYỆT 03
 
 **Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/nguyen-tac.md`, `trang-thai.md`, `viet-bai.md`
-(làm đúng 7 bước), `kenh-format.md`, `content-package.md`. Có `brand.md` thật thì đọc. Luôn nói tiếng Việt.
+(làm đúng 7 bước), `kenh-format.md`, `content-package.md`, và thư viện `viet/` theo loại viết. Có `brand.md` thật thì đọc. Luôn nói tiếng Việt.
 
 Bản viết nằm ở **phiếu viết** trong `04 Production` (Loại nhiệm vụ `Writing` cho bài gốc, `Reformat` cho phiên bản CT-…-FB), mỗi Content một phiếu.
 Cột: `Hook / Caption / Kịch bản` (toàn bộ chữ), `Link bản viết / kịch bản` (Google Doc nếu dài), `Brief ảnh / video`, `Link tư liệu / Brand Kit`, `Kích thước / tỷ lệ`.
+
+## Chọn hướng viết trước (`${CLAUDE_PLUGIN_ROOT}/references/viet/chon-huong-viet.md`)
+Mỗi Content: `sheet huong-dan-viet CT-…` → loại viết (nền tảng × mục tiêu × Format) + **tài liệu phải đọc** + thông tin còn thiếu + điều cần xác nhận
+(Offer/giá cho bài chuyển đổi, quảng cáo). Đọc đúng tài liệu đó (`viet/tiktok.md` §A/B/C/D, `youtube-shorts.md`, `youtube-dai.md`, `quang-cao.md`, `facebook.md`,
+`threads.md`, `email-zalo.md`, `brief-anh.md`, `brief-video.md`, `chuyen-the.md`). Nhận diện sai ý người dùng → `sheet update CT-… "Loại viết=<loại>"`.
+Viết theo **nhãn phần** (`HOOK:`, `[Cảnh 1]`, `[Trang 1]`, `[Chương 1]`, `CAPTION:`, `CTA:`…) — để sửa từng phần và so phiên bản.
+
+| Tình huống | Làm |
+|---|---|
+| WR01 Viết theo lịch | Mỗi CT một phiếu, không gộp. `huong-dan-viet` từng bài (TikTok tiếp cận ≠ chuyên môn ≠ chuyển đổi) |
+| WR02 Idea / tài liệu → bài | Ý chính, mục tiêu, người xem → kiểm chứng → đề xuất Angle nếu chưa rõ → `sheet request` → viết |
+| WR03 Cấu trúc tham khảo → kịch bản mới | Đọc cấu trúc + phạm vi quan sát; viết ví dụ, bằng chứng, lời riêng; Ghi chú "Học từ RS-…" |
+| WR04 Sản phẩm / Offer → chuyển đổi | Chỉ thông tin đã xác nhận; rào cản mua → cách thuyết phục → CTA |
+| WR05 Đánh giá & cải thiện | `sheet kiem-ban` + `viet/bien-tap.md` §WR05 — vấn đề lớn trước, không mặc định viết lại cả bài |
+| WR06 Sửa theo phản hồi | `viet/bien-tap.md` §WR06: `sheet sua-phan` (chỉ phần có nhãn) → `sheet so-sanh` → Duyệt 03 lại nếu đã duyệt |
+| WR07 Một bài → nhiều nền tảng | `viet/chuyen-the.md`: phiên bản CT-…-XX (Duyệt 02 nếu chưa có), viết lại Hook/cấu trúc/độ dài/CTA, Brief riêng |
+| WR08 Bản đã duyệt → Brief sản xuất | `sheet phien-ban` (bản đã duyệt) → Brief đúng loại → skill **produce** |
 
 ## Xác định chế độ (`viet-bai.md` — bảng Chế độ)
 - **Theo lịch:** `sheet get Calendar "Trạng thái Content=Đã lên lịch|Cần sửa chữ" --json`. Bài chưa qua Duyệt 02 → không viết.
@@ -56,11 +73,12 @@ Hơn 3 Content gốc → có thể giao subagent `content-agent:writer` (mỗi l
 `${CLAUDE_PLUGIN_ROOT}`, workspace, CT ID, nơi lưu bản viết người dùng đã chọn.
 
 ## QA và DUYỆT 03
-Gọi `content-agent:content-qa` (đường dẫn plugin, workspace, danh sách CT). Lỗi "phải sửa" → sửa (tối đa 2 vòng). Đạt → `sheet move CT-… "Chờ duyệt chữ"`.
+`sheet kiem-ban CT-…` (kiểm theo loại: cấu trúc, Brief, số liệu không nguồn, chép bài gốc / nguồn tham khảo, sáo rỗng) — hết "PHẢI SỬA" rồi mới gọi
+`content-agent:content-qa` (đường dẫn plugin, workspace, danh sách CT). Lỗi "phải sửa" → sửa (tối đa 2 vòng). Bài sửa lại: kèm `sheet so-sanh CT-…` khi trình. Đạt → `sheet move CT-… "Chờ duyệt chữ"`.
 Trình từng Content gốc kèm phiên bản: Hook · thông điệp · bài/kịch bản (rút gọn nếu dài, kèm link Doc) · nội dung từng trang · caption · CTA · Brief tóm tắt ·
 tư liệu còn thiếu · ghi chú QA. Hỏi "Duyệt chữ & Brief của …? Có thể duyệt từng bài." **Dừng, chờ trả lời.**
 - Đồng ý → `sheet approve CT-2611-001,CT-2611-001-FB --gate 03 --decision duyet --xac-nhan "<lời người dùng>"`.
-- Sửa → `--decision sua --note "<phản hồi>"` → `sheet move CT-… "Đang viết"` → sửa đúng phần đó → `"Chờ duyệt chữ"` → trình lại phần đã đổi.
+- Sửa → `--decision sua --note "<phản hồi>"` (lưu bản bị yêu cầu sửa, mở V mới) → `sheet move CT-… "Đang viết"` → `sheet sua-phan` đúng phần đó → `"Chờ duyệt chữ"` → trình lại phần đã đổi (`sheet so-sanh`).
 - Người dùng cũng có thể tự chọn "Đã duyệt" ở cột Trạng thái duyệt chữ trong Sheets → `sheet sync` áp dụng.
 - Bài **chỉ chữ** đã duyệt → hỏi "đăng được luôn chứ?" → đồng ý: `sheet approve CT-… --gate 04 --decision duyet --xac-nhan "…"` (Chờ đăng).
 Bài cần ảnh/video → gợi ý `/content-agent:produce`.

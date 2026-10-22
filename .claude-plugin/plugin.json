@@ -1,6 +1,6 @@
 {
   "name": "content-agent",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Agent Content A–Z: Research 2 nhánh (Insight khách hàng; cách thị trường triển khai Content) → tab Research (Insight khách hàng, Content tham khảo, Cơ hội & Idea) → Content Strategy → Content Calendar → viết & tái định dạng đa kênh → giao Agent Image / Video → đo lường. Phân tích video/kênh TikTok tham khảo thành kịch bản mới. Chạy trên file Google Sheets mẫu RBL (mỗi tháng một file, tự nhận cột theo tên), 4 điểm duyệt có nhật ký.",
   "author": {
     "name": "Run By Linh",

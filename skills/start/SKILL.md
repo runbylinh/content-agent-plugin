@@ -43,6 +43,9 @@ dữ liệu đã có · có cần research · có đổi Strategy/Calendar · đ
 | Video dài / workshop / podcast / transcript: "cắt thành 10 kịch bản TikTok", "làm bộ content đa kênh" | D · UC06 | **write** (Video dài) |
 | Ý tưởng thô / ghi chú / ghi âm: "viết giúp tôi ý này thành bài" | D · UC07 | **write** (Ý tưởng thô) |
 | "Sắp mở bán sản phẩm / chạy chiến dịch, lên plan & lịch content" | D · UC12 | **strategy** (nếu cần) → **calendar** → **write** |
+| "Chọn Idea trong kho lên lịch tháng sau", "lịch vừa sức team", "rà lại lịch", "dời / bỏ bớt bài" | Planning · PL01–PL06 | **calendar** (`ke-hoach-tinh-huong.md`) |
+| "Nhiều view ít Lead, sửa kế hoạch tháng sau" | Planning · PL07 | **track** → **calendar** (phương án → duyệt) → **write** |
+| "Viết hết kịch bản tuần tới", "viết video YouTube dài", "bài bán combo", "bài này ổn chưa", "sửa Hook giữ thân", "YouTube → 3 TikTok + carousel", "giao Brief sản xuất" | Writing · WR01–WR08 | **write** (`viet/chon-huong-viet.md`) → **produce** cho WR08 |
 Chỉ nghiên cứu / phân tích / Idea → làm xong rồi dừng, không ép duyệt Strategy/Calendar. Nghiên cứu + viết → tự nối các skill, không bắt người dùng gọi lại.
 Đổi chiến lược chính thức → strategy (Duyệt 01). Đưa vào kế hoạch → calendar (Duyệt 02). Bài lẻ → write qua `sheet request` (vẫn Duyệt 03).
 

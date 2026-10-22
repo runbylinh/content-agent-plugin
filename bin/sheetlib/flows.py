@@ -4,11 +4,13 @@ import json
 import re
 from datetime import date, timedelta
 
-from .common import SCHEMA, TABS, GATES, Blocked, SheetError, ID_FIND, today, tab_of, now
+from .common import SCHEMA, TABS, GATES, Blocked, SheetError, ID_FIND, today, tab_of, now, ver_fmt
 from .engine import Engine, WRITING_TYPES, LIMIT
+from .planning import PlanningMixin
+from .writing import WritingMixin
 
 
-class Flows(Engine):
+class Flows(PlanningMixin, WritingMixin, Engine):
     # ============================================================ điểm duyệt
     def approve(self, rid, gate, decision, confirm, note="", by="", tasks=None, items=None):
         if gate not in GATES:
@@ -54,15 +56,23 @@ class Flows(Engine):
             ws = self.tasks_of(rid, writing=True)
             if not ws:
                 raise SheetError(f"{rid} không có phiếu viết.")
+            n, _, ap, _ = self.wver(rid)
             for t in ws:
                 if decision == "duyet":
-                    ops.append(self.op("Production", t["Task ID"], {"Trạng thái duyệt chữ": "Đã duyệt", "Người duyệt chữ": by or "(người dùng)",
-                                                                     "Ngày duyệt chữ": today(), "Trạng thái sản xuất": "Hoàn thành"}))
+                    ch = {"Trạng thái duyệt chữ": "Đã duyệt", "Người duyệt chữ": by or "(người dùng)",
+                          "Ngày duyệt chữ": today(), "Trạng thái sản xuất": "Hoàn thành"}
+                    ch.update(self._fold_meta("Production", {"Phiên bản": ver_fmt(n, "Đã duyệt")}, t.get("Ghi chú", "")))
+                    snap = self._snapshot(t, n, "Đã duyệt")
+                    msgs.append(f"Bản viết V{n} đã duyệt và lưu ở _Log duyệt." + (f" Phiếu sản xuất đang giữ bản cũ: chạy `sheet doi-ban <TASK>` để nhận V{n}." if ap and ap < n and self.tasks_of(rid, writing=False) else ""))
                 else:
                     if not note:
                         raise SheetError("Duyệt 03 – sửa: cần --note nêu phần phải sửa.")
-                    ops.append(self.op("Production", t["Task ID"], {"Trạng thái duyệt chữ": "Cần sửa", "Trạng thái sản xuất": "Cần sửa",
-                                                                     "Phản hồi sửa": note, "Số lượt sửa": str(int(t.get("Số lượt sửa") or 0) + 1)}))
+                    ch = {"Trạng thái duyệt chữ": "Cần sửa", "Trạng thái sản xuất": "Cần sửa",
+                          "Phản hồi sửa": note, "Số lượt sửa": str(int(t.get("Số lượt sửa") or 0) + 1)}
+                    ch.update(self._fold_meta("Production", {"Phiên bản": ver_fmt(n + 1, "Đang chỉnh sửa", ap)}, t.get("Ghi chú", "")))
+                    snap = self._snapshot(t, n, "Cần sửa")
+                    msgs.append(f"Bản V{n} (bị yêu cầu sửa) đã lưu; đang soạn V{n + 1}.")
+                ops.append(self.op("Production", t["Task ID"], ch))
         if gate == "04":
             pts = self.tasks_of(rid, writing=False)
             if decision == "duyet":
@@ -96,7 +106,7 @@ class Flows(Engine):
                 main["Số lượt sửa"] = "0"
         ops.insert(0, self.op(tab, rid, main))
         verdict = "Duyệt" if decision == "duyet" else ("Không chọn" if gate == "KHO" else "Yêu cầu sửa")
-        self.logged(ops, gate, rid, verdict, cur, new, confirm.strip(), note, by)
+        self.logged(ops, gate, rid, verdict, cur, new, confirm.strip(), note, by, snapshot=snap if gate == "03" else "")
         return "\n".join(msgs)
 
     def _approve_calendar(self, rid, decision, confirm, note, by, items):

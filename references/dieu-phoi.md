@@ -35,6 +35,11 @@ Người dùng đã nói rõ mục tiêu → tự nối các bước, không b�
 - "Tôi sắp mở bán sản phẩm mới, lên lịch Content một tháng." → đọc Brief/Offer đã xác nhận → research nếu thiếu → strategy (Duyệt 01, nếu chưa có) → calendar (Duyệt 02) → write.
 - "Chuyển video này thành carousel." → content-reference chế độ B, format đích đã rõ → không hỏi lại.
 
+## Planning & Writing (Sprint 02)
+Lập kế hoạch: `ke-hoach-tinh-huong.md` (PL01–PL07 + 6 tình huống mẫu). Viết: `viet/chon-huong-viet.md` (5 câu, bảng loại viết, WR01–WR08).
+Ví dụ: "Lịch tuần tới đã duyệt, viết hết kịch bản TikTok" → skill **write** (WR01). "Rà lại lịch tháng này giúp" → skill **calendar** (PL06, không lập lại lịch).
+"Sửa Hook 3 video, giữ thân" → skill **write** (WR06, `sheet sua-phan`). "Video nhiều view ít Lead, sửa kế hoạch tháng sau" → **track** → **calendar** (PL07 → PL06).
+
 ## Quy tắc chung (mọi UC)
 - **Không bịa:** không search volume khi không có nguồn; không CPA/ROAS/doanh thu đối thủ; Google Trends là quan tâm tương đối; chỉ số công khai không chứng minh retention.
 - **Không kết luận nhân quả** từ tương quan; không gọi bài "flop" khi chưa biết mục tiêu và điều kiện đo; view cao ≠ hiệu quả kinh doanh.

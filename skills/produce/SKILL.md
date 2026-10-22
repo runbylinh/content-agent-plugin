@@ -15,8 +15,8 @@ Luôn nói tiếng Việt. Agent Content **không** tự thiết kế ảnh hay 
 `sheet get Calendar "Trạng thái Content=Đã duyệt chữ" --json`. Bài chữ (Bài chữ / Email / Bài blog, không cần hình) → bỏ qua, trình Duyệt 04 luôn (Bước 4).
 Mỗi bài cần hình/video, mỗi sản phẩm một phiếu:
 `sheet add Production --json '{"Content ID":"CT-2611-001","Loại nhiệm vụ":"Carousel","Kích thước / tỷ lệ":"1080x1350, 7 trang","Hạn hoàn thành":"2026-11-05","Link tư liệu / Brand Kit":"<link>"}'`
-— phiếu tự nhận chữ & Brief **đã duyệt** từ phiếu viết, tự chọn Agent (Ảnh: Ảnh đơn/Carousel/Thumbnail/Resize ảnh · Video: Dựng video/Resize video).
-Ảnh + video → 2 phiếu. Thiếu tư liệu thật → `sheet move TASK-… "Thiếu tư liệu"`, hỏi người dùng bổ sung (link Drive hoặc file vào `nhap/`) hoặc phương án thay thế.
+— phiếu tự nhận chữ & Brief **đã duyệt** từ phiếu viết và ghi bản đang dùng (`V2 · Đã bàn giao sản xuất`), tự chọn Agent (Ảnh: Ảnh đơn/Carousel/Thumbnail/Resize ảnh · Video: Dựng video/Resize video).
+Ảnh + video → 2 phiếu. Trước khi giao: `sheet phien-ban CT-…` (đúng bản đã duyệt mới nhất) và Brief đúng loại theo `viet/brief-anh.md` / `viet/brief-video.md`. Thiếu tư liệu thật → `sheet move TASK-… "Thiếu tư liệu"`, hỏi người dùng bổ sung (link Drive hoặc file vào `nhap/`) hoặc phương án thay thế.
 Rồi `sheet move CT-… "Chờ sản xuất"`.
 
 Kịch bản đến từ Content tham khảo / nghiên cứu kênh: giống mọi bài — chỉ giao khi đã qua Duyệt 03; phiếu tự nhận chữ & Brief đã duyệt.
@@ -31,7 +31,9 @@ nhân vật, hình ảnh đặc trưng của video mẫu. Có file mẫu → đ�
   Chưa cài → hướng dẫn `/plugin install video-edit@rbl-tools`.
 - Để sau: giữ phiếu `Chờ nhận việc`; dặn lần sau gõ `/content-agent:produce TASK-…`.
 Khi bắt đầu làm: `sheet move TASK-… "Đang thực hiện"`, `sheet move CT-… "Đang sản xuất"`.
-**Không đổi chữ/Brief khi phiếu đang làm** (lệnh chặn). Cần đổi chữ → mở lại Content (`sheet move CT-… "Cần sửa chữ" --note`), phiếu tự Tạm dừng.
+**Không đổi chữ/Brief khi phiếu đang làm** (lệnh chặn). Cần đổi chữ → mở lại Content (`sheet move CT-… "Cần sửa chữ" --note`), phiếu tự Tạm dừng **và vẫn giữ bản cũ**.
+Bản mới được duyệt → `sheet doi-ban TASK-…` rồi mới cho chạy tiếp (lệnh chặn chạy tiếp khi phiếu giữ bản cũ). Người dùng muốn làm tiếp bằng bản cũ trong lúc sửa
+bản mới → `sheet move TASK-… "Đang thực hiện" --giu-ban --note "<lời người dùng>"`. Báo agent sản xuất rõ đang làm bản nào.
 
 ## Bước 3 — Nhận kết quả và QA
 File về: `sheet update TASK-… "Link file hoàn chỉnh=<link>"`, `sheet move TASK-… "Đã xuất file thử"`, `sheet move CT-… "QA"`.

@@ -14,7 +14,7 @@ chọn (gate KHO) trước. Chưa có Research/Idea → lập Content từ Strat
 
 ## Bước 2 — Phát triển thành chủ đề và chuỗi
 Từ Idea: Topic · Angle · vai trò phễu (`Giai đoạn`) · thông điệp · Format · kênh chính · CTA.
-Một Idea phát triển được nhiều bài → đề xuất **chuỗi** (cột `Chuỗi`) thay vì lặp cùng thông điệp dưới nhiều tiêu đề.
+Một Idea phát triển được nhiều bài → đề xuất **chuỗi** (`Chuỗi / Series` + `Thứ tự trong chuỗi` — lệnh ghi vào cột nếu file có, không thì thẻ trong Ghi chú) thay vì lặp cùng thông điệp dưới nhiều tiêu đề.
 Ví dụ (giả định): Insight "khách lo khó chọn đồ hợp dáng" → hướng "giúp khách tự tin chọn đồ second hand" → chuỗi: chọn áo theo dáng người ·
 lỗi thường gặp khi mua quần second hand · phối một món theo ba phong cách · điều cần kiểm tra trước khi mua. Chỉ ưu tiên khi Research và bối cảnh
 cửa hàng thực sự hỗ trợ.
@@ -23,7 +23,7 @@ cửa hàng thực sự hỗ trợ.
 Quyết định nội dung nào sản xuất từ đầu, nội dung nào tái định dạng. Ví dụ: một video gốc → TikTok → Reels → carousel Facebook → bài cộng đồng.
 **Không tự động tạo đủ phiên bản cho mọi nội dung** — mỗi phiên bản cần lý do: hợp kênh, hợp hành vi xem, không tạo việc thừa.
 Ghi: Content gốc = dòng Calendar không có Parent. Phiên bản = dòng có `Parent Content ID`, `Kênh chính`, `Format gốc`, `Loại chuyển đổi`
-(Reformat / Repurpose / Resize), `Định dạng cần chuyển`, `Yêu cầu phiên bản` (điều chỉnh bố cục, caption…). ID tự thành CT-xxx-TT/-FB/-IG/-TH/-YT…
+(Reformat / Repurpose / Resize); yêu cầu phiên bản (điều chỉnh bố cục, caption…) ghi ở `Ghi chú`. ID tự thành CT-xxx-TT/-FB/-IG/-TH/-YT…
 Đây mới là **kế hoạch sản xuất** — chưa dựng video, chưa thiết kế, chưa viết caption hoàn chỉnh.
 
 ## Bước 4 — Phân bổ (kiểm theo 4 góc, giải thích lý do)

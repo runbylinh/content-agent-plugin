@@ -63,3 +63,10 @@ Không ghi ô công thức: Số tuần, Tổng số bài dự kiến, Tổng t�
 ## Research
 Mới thu thập → Cần kiểm chứng / Đã tổng hợp / Idea đề xuất / Không phù hợp. Idea ưu tiên & Chưa chọn chỉ qua gate KHO.
 Chỉ ghi Research khi Brief **Đã chốt**. Mức kết luận: Dữ liệu gốc → Quan sát → Tín hiệu lặp lại → Giả thuyết → Insight đã kiểm chứng.
+
+## Phiên bản bản viết (Sprint 02)
+Phiếu viết mang `Phiên bản` (cột nếu file có, không thì thẻ `[Phiên bản: …]` trong Ghi chú) — **lệnh tự quản, không sửa tay**:
+`V1 · Bản nháp` (tạo phiếu) → `V1 · Chờ duyệt` (Chờ duyệt chữ) → `V1 · Đã duyệt` (Duyệt 03, bản lưu nguyên văn ở _Log duyệt) →
+mở lại / Duyệt 03 – sửa → `V2 · Đang chỉnh sửa · đã duyệt V1` → …
+Phiếu ảnh/video ghi bản đang dùng: `V1 · Đã bàn giao sản xuất`. Bản mới không tự thay: phiếu tạm dừng chỉ chạy tiếp khi `sheet doi-ban` (bản mới đã duyệt)
+hoặc người dùng quyết dùng bản cũ (`--giu-ban --note`). Xem: `sheet phien-ban CT-…`, `sheet so-sanh CT-…`.

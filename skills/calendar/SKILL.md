@@ -1,7 +1,7 @@
 ---
 name: calendar
 description: >-
-  Content Planning — từ Strategy đã duyệt của kỳ chọn Idea ưu tiên, phát triển thành chủ đề và chuỗi Content, xác định Content gốc và phiên bản tái định dạng theo kênh, phân bổ theo Pillar/phễu/kênh/nguồn lực, sắp lịch đăng thực tế vào tab 03 Calendar, tự kiểm tra rồi trình Duyệt 02 (cả lịch hoặc từng nhóm bài). Dùng khi người dùng gõ /content-agent:calendar, nói "lên content calendar", "lịch content tháng tới", "chọn bài để làm tuần này", "lập kế hoạch nội dung".
+  Content Planning — từ Strategy đã duyệt của kỳ chọn Idea ưu tiên, phát triển thành chủ đề và chuỗi Content, xác định Content gốc và phiên bản tái định dạng theo kênh, phân bổ theo Pillar/phễu/kênh/nguồn lực, sắp lịch đăng thực tế vào tab 03 Calendar, tự kiểm tra rồi trình Duyệt 02 (cả lịch hoặc từng nhóm bài). Cũng rà soát và điều chỉnh lịch đang có (trùng, lệch phễu, quá tải, không kịp tiến độ) bằng phương án trước/sau chờ duyệt, lập lịch theo nguồn lực, nội dung đa kênh, chiến dịch. Dùng khi người dùng gõ /content-agent:calendar, nói "lên content calendar", "lịch content tháng tới", "chọn bài để làm tuần này", "lập kế hoạch nội dung", "chọn Idea lên lịch", "rà lại lịch", "lịch có kịp không", "team làm không xuể", "dời / bỏ bớt bài", "sửa kế hoạch tháng sau".
 argument-hint: "[khoảng thời gian]"
 allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 ---
@@ -9,7 +9,7 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 # Content Calendar → DUYỆT 02
 
 **Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/nguyen-tac.md`, `trang-thai.md`, `ke-hoach.md`
-(làm đúng 5 bước), `kenh-format.md`. Luôn nói tiếng Việt.
+(làm đúng 5 bước), `ke-hoach-tinh-huong.md` (PL01–PL07 — chọn đúng tình huống), `kenh-format.md`. Luôn nói tiếng Việt.
 
 ## Điều kiện và đầu vào
 - `sheet strategy show`: phải có Strategy ID và **Đã duyệt** — lệnh `sheet add Calendar` tự chặn nếu chưa, và tự điền Strategy ID.
@@ -19,6 +19,18 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 - Idea: `sheet get Research "Nhóm kho=Cơ hội & Idea" --json`. Chỉ đưa vào lịch Idea **Idea ưu tiên** (lệnh chặn Idea chưa chọn). Idea đề xuất đáng làm → hỏi người dùng chọn (gate KHO) trước.
 - Lịch cũ / Performance (kể cả kỳ trước: `sheet --ky <YYMM> get Performance --json`) để tránh trùng và học kết quả.
 - Hỏi: khoảng thời gian (mặc định cả kỳ), số bài làm được/tuần, ai phụ trách, hoạt động/mốc bán hàng **đã xác nhận**.
+
+## Chọn tình huống trước (`ke-hoach-tinh-huong.md`)
+| Người dùng muốn | Tình huống | Lệnh kiểm |
+|---|---|---|
+| Lên lịch từ Strategy đã duyệt | PL01 | `sheet ra-soat-lich --file nhap/calendar.json` trước khi ghi |
+| Kế hoạch cho chiến dịch / sản phẩm | PL02 | như PL01 + `Campaign / Hoạt động` mọi bài |
+| Chọn Idea trong kho thành chuỗi | PL03 | `sheet loc-idea [từ khoá]` (nhóm gần trùng, căn cứ yếu, đã lên lịch) |
+| Lịch vừa sức team | PL04 | `sheet ra-soat-lich --nang-luc nhap/nang-luc.json` |
+| Một nội dung gốc ra nhiều kênh | PL05 | phiên bản có `Parent Content ID` + `Loại chuyển đổi` |
+| **Chỉ rà soát / chỉnh lịch đang có** | PL06 | `ra-soat-lich` → phương án → `so-sanh-lich` → duyệt → `ap-dung-lich` — **không lập lại cả lịch** |
+| Kết quả đăng → chỉnh kỳ sau | PL07 | `sheet hieu-qua --theo …` → giả thuyết → phương án như PL06 |
+Chuỗi, thứ tự, ưu tiên, loại chuyển đổi: ghi cột `Chuỗi / Series`, `Thứ tự trong chuỗi`, `Ưu tiên`, `Loại chuyển đổi` (lệnh tự ghi thẻ vào Ghi chú nếu file chưa có cột).
 
 ## Lịch cho sản phẩm / chiến dịch (UC12)
 Ghi `Campaign / Hoạt động` cho mọi bài của chiến dịch; chọn nhóm Content theo phễu (Biết → Cân nhắc → Chuyển đổi), chuỗi theo mốc chiến dịch **đã xác nhận**
@@ -41,7 +53,7 @@ Ghi `nhap/calendar.json` (gốc trước, phiên bản sau): gốc `{"Content Pi
 (ID tự thành CT-2611-001-FB). → `sheet add Calendar --file nhap/calendar.json`. Đọc "Lưu ý" lệnh in ra.
 
 ## DUYỆT 02
-Tự kiểm 7 điểm (`ke-hoach.md`). Trình duyệt: `sheet move CT-… "Chờ duyệt"` cho từng bài (gốc + phiên bản). Trình theo tuần (ngày · gốc · kênh · format · phiên bản ·
+Tự kiểm 7 điểm (`ke-hoach.md`) **và** `sheet ra-soat-lich` (dán các vấn đề mức Cao/Trung bình còn lại vào phần trình duyệt, kèm lý do giữ). Trình duyệt: `sheet move CT-… "Chờ duyệt"` cho từng bài (gốc + phiên bản). Trình theo tuần (ngày · gốc · kênh · format · phiên bản ·
 CTA · lý do) + phân bổ + việc cần chuẩn bị. Hỏi: "Duyệt toàn bộ lịch, hay duyệt trước một nhóm bài?" **Dừng, chờ trả lời.**
 - Toàn bộ → `sheet approve ST-2611 --gate 02 --decision duyet --xac-nhan "<lời người dùng>"` (duyệt mọi bài đang Chờ duyệt).
 - Một nhóm → thêm `--items CT-2611-001,CT-2611-004` (duyệt gốc là duyệt luôn phiên bản).

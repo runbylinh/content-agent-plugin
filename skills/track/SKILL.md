@@ -50,5 +50,13 @@ Có kết quả → `sheet move CT-… "Đã đo"`.
 6. Ghi kết luận vào 06 Performance (`Nhận định kết quả`, `Hành động đề xuất`) và phát hiện lặp lại vào 01 Research (Insight, Nhánh Content nội bộ đã đăng).
 Không gọi bài "flop" chỉ vì view thấp; view cao ≠ hiệu quả kinh doanh; ít hơn 3 bài để so → nói rõ là tín hiệu yếu.
 
+## F. Kết quả → điều chỉnh kế hoạch (PL07)
+Khi người dùng muốn sửa kế hoạch từ kết quả ("nhiều view ít Lead", "kỳ sau nên đổi gì"):
+1. Chỉ số không đạt **so với mục tiêu** (KPI trong Strategy/Calendar), không so với cảm giác.
+2. `sheet hieu-qua --theo "Content Pillar"|Kênh|Format|"Giai đoạn phễu"|Angle|Thứ|Tuần [--ti-le Lead/"Lượt xem"]` — tìm nhóm lệch; đọc cột "Lưu ý" (ít mẫu, trộn mốc đo).
+3. Giả thuyết **có căn cứ** + cách kiểm chứng + chỉ số theo dõi và mốc đo cho từng thử nghiệm.
+4. Hướng nội dung đáng thử → giao skill **calendar** lập phương án điều chỉnh (PL06: `so-sanh-lich` → người dùng duyệt → `ap-dung-lich` → Duyệt 02). Không tự sửa lịch.
+Không kết luận nguyên nhân từ một bài hoặc một chỉ số.
+
 ## D. Báo cáo
 Bảng ngắn theo bài: kênh · lần đăng · mục tiêu · chỉ số chính · tín hiệu · hành động đề xuất. Cuối: 1–3 việc nên làm tiếp.

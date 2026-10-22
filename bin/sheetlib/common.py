@@ -116,3 +116,70 @@ def load_config(ws):
 def save_config(ws, cfg):
     (ws / CONFIG_NAME).write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
 
+
+
+# ---------------------------------------------------------------- trường bổ sung (Sprint 02)
+# Cột tuỳ chọn: file Sheets có cột này thì ghi vào cột; chưa có thì ghi thành thẻ "[Khoá: giá trị]" trong cột Ghi chú
+# (không tự thêm cột, không đổi cấu trúc file người dùng).
+META_COLS = {
+    "Calendar": {"Chuỗi / Series": "Chuỗi", "Thứ tự trong chuỗi": "Thứ tự", "Ưu tiên": "Ưu tiên",
+                 "Loại chuyển đổi": "Chuyển đổi", "Loại viết": "Loại viết"},
+    "Production": {"Phiên bản": "Phiên bản"},
+}
+NOTE_COL = {"Calendar": "Ghi chú", "Production": "Ghi chú"}
+
+
+def tag_get(note, key):
+    m = re.search(r"\[" + re.escape(key) + r":\s*([^\]]*)\]", note or "")
+    return m.group(1).strip() if m else ""
+
+
+def tag_set(note, key, value):
+    note = re.sub(r"\s*\[" + re.escape(key) + r":\s*[^\]]*\]", "", note or "").strip()
+    return (f"[{key}: {value}] " + note).strip() if value else note
+
+
+def tags_of(note):
+    return re.findall(r"\[([^\]:]+):\s*([^\]]*)\]", note or "")
+
+
+# Phiên bản bản viết: "V2 · Đang chỉnh sửa · đã duyệt V1"
+VER_STATES = ("Bản nháp", "Đang chỉnh sửa", "Chờ duyệt", "Đã duyệt", "Đã bàn giao sản xuất")
+
+
+def ver_parse(s):
+    m = re.match(r"\s*V(\d+)\s*(?:·\s*([^·]+?))?\s*(?:·\s*đã duyệt V(\d+))?\s*$", s or "")
+    if not m:
+        return None
+    n = int(m.group(1))
+    st = (m.group(2) or "").strip()
+    ap = int(m.group(3)) if m.group(3) else (n if st in ("Đã duyệt", "Đã bàn giao sản xuất") else 0)
+    return n, st, ap
+
+
+def ver_fmt(n, st, ap=0):
+    s = f"V{n} · {st}"
+    return s + (f" · đã duyệt V{ap}" if ap and ap != n else "")
+
+
+# Tách bản viết theo nhãn phần: "HOOK:", "CAPTION:", "[Cảnh 2]", "[Trang 3]", "[Chương 1]"…
+SECTION_RX = re.compile(r"^\s*(\[[^\]\n]{1,40}\]|[A-ZĐÀ-Ỹ][A-ZĐÀ-Ỹ0-9 /&()–-]{1,40}:)", re.M)
+
+
+def split_sections(text):
+    text = text or ""
+    marks = [(m.start(), m.group(1).strip()) for m in SECTION_RX.finditer(text)]
+    out = []
+    if not marks or marks[0][0] > 0:
+        head = text[:marks[0][0]] if marks else text
+        if head.strip():
+            out.append(("(mở đầu)", head.strip()))
+    for i, (pos, label) in enumerate(marks):
+        end = marks[i + 1][0] if i + 1 < len(marks) else len(text)
+        body = text[pos:end].strip()
+        out.append((label.rstrip(":").strip(), body))
+    return out
+
+
+def norm_label(s):
+    return re.sub(r"\s+", " ", s.strip().strip("[]").rstrip(":")).lower()

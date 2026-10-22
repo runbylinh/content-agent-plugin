@@ -44,6 +44,28 @@ Không cần nhớ lệnh. Gõ `/content-agent:start` (hoặc nói thẳng) rồ
 | 10 Ads/Offer đối thủ | "Đối thủ X đang chạy quảng cáo gì, Offer ra sao? Mình nên làm content chuyển đổi thế nào?" |
 | 11 Nhiều kênh | "So sánh 3 kênh @a, @b, @c — mình nên làm khác gì?" |
 | 12 Sản phẩm/chiến dịch | "15/11 mở bán sản phẩm A (thông tin đính kèm). Lên plan và lịch content một tháng." |
+
+**Lập kế hoạch & viết (Sprint 02)**
+| Việc | Bạn có thể nói |
+|---|---|
+| PL01 Strategy → lịch | "Strategy tháng 11 duyệt rồi, lên lịch giúp mình. Team làm được 3 video và 2 carousel mỗi tuần." |
+| PL02 Chiến dịch | "15/11 mở bán combo áo (giá, ưu đãi trong business.md). Lên kế hoạch content trước, trong và sau mở bán." |
+| PL03 Chọn Idea | "Trong kho có 20 Idea, chọn những cái hợp nhất để lên lịch tháng sau, gộp cái nào trùng." |
+| PL04 Theo nguồn lực | "Tuần này team chỉ quay được 2 video, lịch đang có 5 — xếp lại giúp." |
+| PL05 Đa kênh | "Video YouTube CT-2611-004 đăng thêm TikTok và Facebook, lên lịch các phiên bản." |
+| PL06 Rà soát | "Rà lại lịch tháng này: có bài trùng, lệch, không kịp không? Đề xuất sửa, mình duyệt rồi hãy đổi." |
+| PL07 Từ kết quả | "Video này nhiều view nhưng ít Lead, sửa kế hoạch tháng sau và đề xuất kịch bản mới." |
+| WR01 Viết theo lịch | "Lịch tuần tới đã duyệt, viết hết kịch bản TikTok." |
+| WR02 Từ ý tưởng | "Mình có ghi chú này, viết thành một video TikTok giọng mộc." |
+| WR03 Từ cấu trúc mẫu | "Dùng cấu trúc của video RS-2611-005 viết kịch bản cho sản phẩm mình, đừng giống họ." |
+| WR04 Chuyển đổi | "Viết bài Facebook bán combo 3 áo, chỉ dùng ưu đãi đang có." |
+| WR05 Đánh giá | "Kịch bản CT-2611-007 ổn chưa? Chỉ ra chỗ yếu nhất." |
+| WR06 Sửa một phần | "Giữ nguyên phần thân, chỉ sửa Hook của CT-2611-001, 002, 003." |
+| WR07 Chuyển thể | "Chuyển kịch bản YouTube đã duyệt thành 3 TikTok và 1 carousel Facebook." |
+| WR08 Brief sản xuất | "Giao Agent Video dựng CT-2611-001 bản mới nhất đã duyệt." |
+Agent tự chọn hướng dẫn viết theo nền tảng × mục tiêu × Format (`references/viet/`), lưu mỗi lần duyệt thành một phiên bản (V1, V2…) và không để
+bản đang sửa thay bản Agent Video/Ảnh đang làm.
+
 Khác: "Lên lịch content tháng 11." · "Viết bài CT-2611-004." · "Sang tháng mới, chuyển các Idea chưa làm sang file mới." · "Tôi duyệt trên Sheets rồi."
 
 ## Tương thích & giới hạn
@@ -57,16 +79,19 @@ Khác: "Lên lịch content tháng 11." · "Viết bài CT-2611-004." · "Sang t
 | Tải file lên Drive | ≤30MB/file | Bạn tự kéo vào Drive, gửi link |
 | Số liệu đăng bài | Bạn nhập / file xuất / connector Ads | Agent không tự điền, ghi "thiếu" |
 | Chạy | Claude Code (Desktop tab Code, terminal), Cowork | Claude chat thường không chạy plugin |
+| Chuỗi, thứ tự, ưu tiên, phiên bản | Không cần thêm cột (lệnh ghi thẻ `[Chuỗi: …]` trong Ghi chú). Muốn cột riêng: thêm cột đúng tên `Chuỗi / Series`, `Thứ tự trong chuỗi`, `Ưu tiên`, `Loại chuyển đổi`, `Loại viết` (03 Calendar), `Phiên bản` (04 Production) | — |
+| Rà soát quá tải | Số bài mỗi tuần theo Format / người (`nhap/nang-luc.json`) | Chỉ kiểm tiến độ bằng số ngày chuẩn bị giả định, ghi rõ là giả định |
 
 ## Cấu trúc
 ```
 skills/       9 lệnh (chạy trong cuộc trò chuyện, dừng được để hỏi duyệt)
 agents/       research-insight (Nhánh 1), research-content (Nhánh 2), writer, content-qa, tracking (subagent)
-references/   nguyên tắc, brief, research (tổng quan, 2 nhánh, xử lý dữ liệu), loc-idea, chien-luoc, ke-hoach, viet-bai, kenh-format, content-package, do-luong, trang-thai, schema.json
+references/   viet/ (thư viện viết: chọn hướng viết, TikTok, YouTube Shorts/dài, quảng cáo, Facebook, Threads, Email/Zalo/Blog, Brief ảnh/video, chuyển thể, biên tập, QA theo loại)
+              ke-hoach-tinh-huong (PL01–PL07), nguyên tắc, brief, research (tổng quan, 2 nhánh, xử lý dữ liệu), loc-idea, chien-luoc, ke-hoach, viet-bai, kenh-format, content-package, do-luong, trang-thai, schema.json
 bin/y-kien    làm sạch bình luận / review / Inbox: gộp trùng, che SĐT-email-tên, đếm cụm từ lặp
 bin/video     đọc file video tham khảo: thông tin, lời thoại có mốc thời gian, khung hình, nhịp cắt (dùng FFmpeg + bộ chép lời của runtime video-edit)
 bin/sheet     cổng đọc ghi DUY NHẤT (bin/sheetlib/) — tìm cột theo tên, cấp ID, chặn chuyển trạng thái sai, giữ 4 điểm duyệt, ghi _Log duyệt
-tests/        run.sh (quy trình & Sheets) · uc.sh (12 Use Case) · video.sh (đọc video) · kich-ban-nghiem-thu.md (nghiệm thu hội thoại)
+tests/        run.sh (quy trình & Sheets) · uc.sh (12 Use Case) · sprint2.sh (Planning & Writing) · video.sh (đọc video) · kich-ban-nghiem-thu.md (nghiệm thu hội thoại)
 templates/    apps-script.gs (gắn vào Google Sheets mẫu), mẫu workspace (business.md, brand.md, CLAUDE.md)
 ```
 
