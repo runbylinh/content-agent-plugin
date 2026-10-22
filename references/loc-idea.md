@@ -15,7 +15,7 @@ Mỗi Idea (một dòng):
 | Content tham khảo | REF ID |
 | Cơ hội Content | Vấn đề / khoảng trống muốn khai thác |
 | Idea | Ý tưởng cụ thể (không chỉ một tiêu đề) |
-| Angle / Hook | Góc và cách mở đầu đề xuất — dùng ngôn ngữ thật của khách; học cách làm từ Thư viện, không chép |
+| Angle / Hook | Góc và cách mở đầu đề xuất — dùng ngôn ngữ thật của khách; học cách làm từ dòng Content tham khảo, không chép |
 | Format | Hình thức gợi ý |
 | Kênh đề xuất | Kênh có thể dùng — chưa phải quyết định cuối |
 | Vai trò | Biết / Cân nhắc / Chuyển đổi / Sau mua |
@@ -38,13 +38,13 @@ Chọn Format theo tính chất nhu cầu và nguồn lực, không vì đối t
 `Tổng điểm` = cộng 4 điểm (tối đa 20). Trọng số mặc định bằng nhau — người dùng muốn đổi thì ghi vào Strategy.
 
 **Mức ưu tiên:** Cao khi Tổng ≥ 15 và Điểm nhu cầu ≥ 4 · Trung bình 11–14 · Thấp ≤ 10.
-**Trạng thái sau đánh giá:** đủ lý do → giữ `Mới`; thiếu dữ liệu, bằng chứng mỏng → `sheet move IDEA-xxx "Cần kiểm chứng"` kèm câu hỏi research bổ sung
+**Trạng thái sau đánh giá:** đủ lý do → giữ `Idea đề xuất`; thiếu dữ liệu, bằng chứng mỏng → `sheet move RS-… "Cần kiểm chứng"` kèm câu hỏi research bổ sung
 trong `Lý do`. Chỉ ưu tiên ý tưởng có lý do rõ ràng.
 
 ## 3. Người dùng chọn (gate KHO)
 Trình theo Mức ưu tiên: ID · nhóm khách · cơ hội · Idea · angle/hook · format · kênh · tổng điểm · độ tin cậy · INS/REF căn cứ · chưa xác nhận.
 Người dùng chọn Idea đáng ưu tiên, cần kiểm chứng thêm, hoặc không phù hợp.
-- Ưu tiên → `sheet approve IDEA-001,IDEA-004 --gate KHO --decision duyet --xac-nhan "<lời người dùng>"` → **Ưu tiên**.
+- Ưu tiên → `sheet approve RS-2611-017,RS-2611-019 --gate KHO --decision duyet --xac-nhan "<lời người dùng>"` → **Idea ưu tiên**.
 - Không phù hợp / để sau → `--decision khong-chon` → **Chưa chọn** (giữ trong kho).
-- Cần kiểm chứng thêm → `sheet move IDEA-xxx "Cần kiểm chứng"`.
+- Cần kiểm chứng thêm → `sheet move RS-… "Cần kiểm chứng"`.
 Chỉ Idea **Ưu tiên** (hoặc đã **Đã chọn**) mới đưa được vào Calendar. Khi Calendar được duyệt (Duyệt 02), Idea trong lịch tự chuyển **Đã chọn**.

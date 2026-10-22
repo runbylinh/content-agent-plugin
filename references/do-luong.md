@@ -7,7 +7,7 @@
 Với SME, điểm bắt đầu đo đáng tin là **Mess/Lead** — View, Reach, Click chỉ để chẩn đoán, không phải thước đo cuối.
 
 ## Mốc đo
-`sheet posted` tự tạo mốc **48 giờ** và **7 ngày**. Có thể thêm 30 ngày cho bài evergreen/SEO.
+Mỗi lần đăng (dòng Distribution) đo ở mốc **48 giờ** và **7 ngày** — `sheet status` nhắc khi đến hạn. Có thể thêm 30 ngày cho bài evergreen/SEO.
 Dữ liệu ít (mới 48 giờ, reach thấp) chỉ là **tín hiệu ban đầu** — ghi `Hành động đề xuất` = Chưa đủ dữ liệu nếu cần.
 
 ## Nguồn số liệu
@@ -48,7 +48,7 @@ Nếu Content đã làm đúng vai trò mà điểm nghẽn nằm ở Offer, đ�
 ngoài Content), không tự sửa.
 
 **Không tự đổi Strategy đã duyệt vì một bài.** Nhiều bài cùng Pillar/Angle lệch kỳ vọng ở mốc 7 ngày → đề xuất
-`sheet move ST-vN "Cần xem xét lại"` và hỏi người dùng.
+`sheet move ST-YYMM "Cần xem xét lại" --note "…"` và hỏi người dùng trước.
 
 Kết quả đo là **dữ liệu Content đã đăng** — nguồn Research giá trị nhất về lâu dài. Phát hiện rõ (ví dụ "angle X kéo inbox gấp đôi")
 ghi thành `Insight` với Nhánh = Content đã đăng.

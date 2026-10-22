@@ -23,11 +23,11 @@ Không bắt buộc quét mọi nền tảng — chọn nguồn theo ngành và 
 ## Ba kho đầu ra (tab trên Google Sheets)
 | Kho | Tab | Trả lời |
 |---|---|---|
-| 01. Kho Insight khách hàng | `01 Research · Kho Insight` | Khách cần gì, tại sao quan tâm, điều gì cản họ hành động? |
-| 02. Thư viện Content tham khảo | `01 Research · Thư viện Content` | Cách triển khai nào đáng học hỏi và chúng hoạt động ra sao? |
-| 03. Kho Cơ hội & Idea | `01 Research · Cơ hội & Idea` | Nên làm gì, vì sao — **đầu ra quan trọng nhất** để chuyển sang Strategy và Calendar |
+| Insight khách hàng | tab `01 Research`, Nhóm kho = Insight khách hàng | Khách cần gì, tại sao quan tâm, điều gì cản họ hành động? |
+| Content tham khảo | tab `01 Research`, Nhóm kho = Content tham khảo | Cách triển khai nào đáng học hỏi và chúng hoạt động ra sao? |
+| Cơ hội & Idea | tab `01 Research`, Nhóm kho = Cơ hội & Idea | Nên làm gì, vì sao — **đầu ra quan trọng nhất** để chuyển sang Strategy và Calendar |
 `01 Research · Dữ liệu gốc` và `01 Research · Brief` là lớp bằng chứng phục vụ ba kho, không phải đầu ra thứ tư.
-**Một Idea phải truy ngược được ít nhất tới một phát hiện Research làm căn cứ** (`sheet trace IDEA-xxx`).
+**Một Idea phải truy ngược được ít nhất tới một phát hiện Research làm căn cứ** (`sheet trace RS-…`).
 
 ## Chạy định kỳ (hằng tuần hoặc theo yêu cầu)
 1. Đọc bản ghi đang có. 2. Quét nguồn trong phạm vi Brief đã chốt. 3. Phát hiện nội dung mới, thay đổi, mẫu lặp.

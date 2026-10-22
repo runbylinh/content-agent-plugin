@@ -5,11 +5,11 @@ Phải trả lời: **làm bài gì? góc nào? đăng ở đâu? khi nào? ai l
 Đầu vào tối thiểu khi chạy độc lập: định hướng nội dung đã xác nhận (Strategy đã duyệt), thời gian, nguồn lực.
 
 ## Bước 1 — Chọn Idea phù hợp từ kho Research
-Đọc: Strategy đã duyệt (Tổng quan + Hệ thống kênh + Pillar) · Idea liên quan (`sheet get Idea --json`) · kết quả bài đăng trước (Performance) ·
+Đọc: Strategy đã duyệt (`sheet strategy show` — phần 1 + bảng Pillar × Kênh) · Idea (`sheet get Research "Nhóm kho=Cơ hội & Idea" --json`) · kết quả bài đăng trước (Performance, cả kỳ trước) ·
 hoạt động/mốc bán hàng cần hỗ trợ (chỉ khi đã xác nhận).
 Mỗi Idea đối chiếu: **Idea → Insight → Pillar → Mục tiêu Content → Kênh → Khả năng triển khai.**
 Chia thành: **Nên triển khai trong kỳ** · **Có tiềm năng nhưng để kỳ sau** · **Cần thêm dữ liệu** · **Không phù hợp định hướng đã duyệt**.
-Không phải Idea tốt nào cũng làm trong kỳ này. Chỉ Idea `Ưu tiên`/`Đã chọn` vào được Calendar; Idea còn `Mới` mà đáng làm → trình người dùng
+Không phải Idea tốt nào cũng làm trong kỳ này. Chỉ Idea `Idea ưu tiên` vào được Calendar (cột `Idea / Research ID`); Idea còn `Idea đề xuất` mà đáng làm → trình người dùng
 chọn (gate KHO) trước. Chưa có Research/Idea → lập Content từ Strategy, để trống `Idea nguồn`, ghi `Giả định chưa xác nhận`.
 
 ## Bước 2 — Phát triển thành chủ đề và chuỗi
@@ -48,23 +48,26 @@ mục tiêu và lịch triển khai đã thống nhất.
 | Đo lường | KPI liên quan, Cách ghi nhận kết quả — chỉ khi có căn cứ |
 | Căn cứ | Giả định chưa xác nhận |
 Không tự gán chỉ tiêu chuyển đổi cho từng bài nếu doanh nghiệp chưa có cơ sở; KPI bài phải hợp mục tiêu Content hoặc chiến dịch nó hỗ trợ.
-Ghi theo lô: tạo `LICH-vN` (`sheet add Lich_phien_ban --json '{"Strategy ID":"ST-vN","Khoảng thời gian":"…"}'`), rồi `nhap/calendar.json`
-→ `sheet add Calendar --file …` (gốc trước, phiên bản sau).
+Ghi vào cột của tab 03 Calendar: `Tuần / Kỳ` · `Ngày đăng dự kiến` · `Campaign / Hoạt động` · `Mục tiêu Content` · `Nhóm khách` · `Giai đoạn phễu` ·
+`Content Pillar` (đúng tên trong Strategy) · `Idea / Research ID` · `Chủ đề (Topic)` · `Angle` · `Hook đề xuất` · `Thông điệp` · `Format gốc` · `Kênh chính` ·
+`Kênh tái định dạng` · `CTA` · `Tư liệu cần chuẩn bị` · `KPI tham chiếu` · `Người phụ trách` · `Ghi chú` (lý do, chuỗi, giả định chưa xác nhận).
+Strategy ID lệnh tự điền. Ghi theo lô: `nhap/calendar.json` → `sheet add Calendar --file …` (gốc trước; phiên bản có `Parent Content ID` → ID CT-2611-001-FB).
 
-## Tự kiểm tra sau khi lập (ghi kết quả vào `Tự kiểm tra` của bản lịch)
+## Tự kiểm tra sau khi lập (báo trong phần trình duyệt)
 1. Bài nào cũng có lý do xuất hiện. 2. Chủ đề bám Strategy, có căn cứ Research/dữ liệu. 3. Không nhiều bài trùng Angle hoặc lặp thông điệp.
 4. Tỷ trọng hợp mục tiêu và khả năng sản xuất. 5. Bài quan trọng không xếp sau thời điểm cần đăng. 6. Tái định dạng không tạo việc thừa.
 7. Thông tin chưa xác nhận được đánh dấu rõ.
 Thêm `Việc cần chuẩn bị trước sản xuất` (footage, ảnh sản phẩm, thông tin cần xác nhận).
 
 ## DUYỆT 02
-`sheet move LICH-vN "Chờ duyệt"` → trình theo tuần: ngày · Content gốc (ID, topic, angle, pillar, giai đoạn) · kênh · format · phiên bản ·
+Mỗi bài `sheet move CT-… "Chờ duyệt"` → trình theo tuần: ngày · Content gốc (ID, topic, angle, pillar, giai đoạn) · kênh · format · phiên bản ·
 loại sản xuất · CTA · lý do ưu tiên; tổng số bài, phân bổ, việc cần chuẩn bị. **Dừng, chờ trả lời.**
-- Duyệt toàn bộ → `sheet approve LICH-vN --gate 02 --decision duyet --xac-nhan "<lời người dùng>"`.
-- **Duyệt một nhóm bài để sản xuất trước** → thêm `--items CT-001,CT-003` (phiên bản của các bài gốc đó đi kèm). Nhóm còn lại duyệt sau bằng lệnh
+- Duyệt toàn bộ → `sheet approve ST-YYMM --gate 02 --decision duyet --xac-nhan "<lời người dùng>"` (mọi bài đang Chờ duyệt).
+- **Duyệt một nhóm bài để sản xuất trước** → thêm `--items CT-2611-001,CT-2611-003` (phiên bản của các bài gốc đó đi kèm). Nhóm còn lại duyệt sau bằng lệnh
   tương tự với `--items`.
-- Bỏ bài → `sheet move CT-xxx "Đã huỷ"`. Sửa → `--decision sua`, chỉnh, `sheet move LICH-vN "Chờ duyệt"`, trình lại.
-Sau duyệt: Content sang **01. Đã lên lịch** (hàng chờ viết); Idea của chúng tự sang **Đã chọn**.
+- Bỏ bài → `sheet move CT-… "Bản nháp"` + ghi chú "Không làm". Sửa → `--decision sua --note`, chỉnh, `sheet move CT-… "Chờ duyệt"`, trình lại.
+- Người dùng có thể tự chọn "Đã duyệt" ở cột Trạng thái duyệt Calendar trong Sheets → `sheet sync` / `sheet status` áp dụng.
+Sau duyệt: Trạng thái Content = **Đã lên lịch** (hàng chờ viết). Cột `Đã lên lịch` / `Còn thiếu` ở Strategy tự đếm.
 
 ## Quay lại bước trước khi
 **Thiếu Insight** → giữ Idea `Cần kiểm chứng`, đề xuất Research bổ sung · **Strategy không phù hợp** → chỉnh Strategy trước khi lập lại Calendar ·

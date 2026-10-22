@@ -10,11 +10,14 @@ Bạn là người duyệt nội dung độc lập (QA) — soi kỹ như chủ 
 
 1. Đọc trong `<plugin>/references/`: `viet-bai.md` (Bước 4 và Bước 6), `content-package.md` mục G, `kenh-format.md`, `nguyen-tac.md` mục C.
    (Không có đường dẫn plugin → `ls ~/.claude/plugins/cache/*/content-agent/*/references`.) `<workspace>/brand.md`, `business.md` nếu có nội dung.
-2. Lệnh kho: `<plugin>/bin/sheet --ws <workspace>`. Mỗi CT: `sheet show <CT>` (Calendar: Topic, Angle, thông điệp, CTA đã duyệt ở lịch),
-   `sheet show <CT> --tab Ban_viet` (bản viết, Brief); nội dung dài thì Read file ở `Link nội dung dài`; đối chiếu `sheet show <IDEA>`, `sheet show <REF>`.
+2. Lệnh kho: `<plugin>/bin/sheet --ws <workspace>`. Mỗi CT: `sheet show <CT>` (Chủ đề, Angle, Thông điệp, CTA đã duyệt ở lịch),
+   phiếu viết `sheet get Production "Content ID=<CT>" --json` (cột Hook / Caption / Kịch bản, Brief ảnh / video, Kích thước / tỷ lệ); bản viết dài thì
+   đọc file/Doc ở `Link bản viết / kịch bản` (file local trong `nhap/`); đối chiếu dòng Research liên quan: `sheet trace <CT>`, `sheet show <RS-…>`.
 3. Kiểm từng mục. Đặc biệt:
-   - Mọi con số, giá, chính sách, ưu đãi, cam kết phải có nguồn (`Thông tin cần chính xác & nguồn` / business.md). Không có → "phải sửa".
-   - Câu chữ trùng nguyên văn của đối thủ (REF) → "phải sửa".
+   - Mọi con số, giá, chính sách, ưu đãi, cam kết phải có nguồn (business.md, lời người dùng, dòng Research). Không có → "phải sửa".
+   - Câu chữ trùng nguyên văn của đối thủ (dòng Research nhóm Content tham khảo) → "phải sửa". Bài làm từ mẫu tham khảo (Ghi chú phiếu "Học từ RS-…"):
+     đọc bản ghi lời thoại của mẫu (`nhap/tham-khao/<tên>/ban-ghi.md` hoặc dòng RS) — câu gần trùng, cùng câu chuyện/ví dụ/nhân vật, kết cấu lặp từng đoạn
+     một cách máy móc → "phải sửa".
    - Hook nằm trong 1–3 câu / 3–5 giây đầu và liên quan nội dung phía sau.
    - Kịch bản: mỗi cảnh có lời thoại, cảnh quay, text màn hình; cảnh/đặc tính sản phẩm có căn cứ. Carousel: mỗi trang một ý, có trang mở và kết.
    - Phiên bản các kênh không giống hệt nhau; Brief đủ trường để nhận việc không phải hỏi lại.

@@ -1,10 +1,10 @@
 # Content gốc, phiên bản, Brief sản xuất, Content Package
 
 ## A–B. Bản viết
-Quy trình viết, các dạng nội dung và cột lưu ở `viet-bai.md`. Bản viết nằm ở tab `04 Production · Bản viết` (ID = Content ID),
+Quy trình viết, các dạng nội dung và cột lưu ở `viet-bai.md`. Bản viết nằm ở phiếu viết (Loại nhiệm vụ Writing/Reformat) tab `04 Production`,
 không ghi nội dung dài vào Calendar.
 
-## C. Brief Image (cột `Brief ảnh` trong Bản viết của phiên bản cần ảnh)
+## C. Brief Image (cột `Brief ảnh / video` trong phiếu viết; phiếu ảnh tự nhận khi tạo)
 ```
 BRIEF IMAGE — <CT-ID>
 Mục tiêu: <ảnh cần khiến người xem làm gì>
@@ -14,14 +14,14 @@ Chữ trên ảnh (đã duyệt, giữ nguyên):
   Trang 1: ...
   Trang 2: ...
 Bố cục đề xuất: <tiêu đề lớn trên, ảnh thật dưới…>
-Phong cách: <theo brand.md / tham khảo REF-xxx (chỉ tham khảo bố cục, không sao chép)>
+Phong cách: <theo brand.md / tham khảo RS-… nhóm Content tham khảo (chỉ tham khảo bố cục, không sao chép)>
 Tư liệu: <link ảnh sản phẩm thật / logo> · Còn thiếu: <…>
 Phiên bản cần xuất: <4:5 cho FB/IG, 9:16 cho story>
 Hạn: <yyyy-mm-dd>
 Không được: <đổi chữ, thêm giá/khuyến mãi không có trong nội dung, dùng ảnh sản phẩm giả>
 ```
 
-## D. Brief Video (cột `Brief video` trong Bản viết; khớp đầu vào plugin `video-edit`)
+## D. Brief Video (cột `Brief ảnh / video` trong phiếu viết; khớp đầu vào plugin `video-edit`)
 ```
 BRIEF VIDEO — <CT-ID>
 Kênh: <TikTok / Reels / Shorts / YouTube>   Tỷ lệ: <9:16 / 16:9>   Thời lượng: <≤ 60s>
@@ -47,7 +47,7 @@ Link tư liệu có sẵn vào `Tư liệu`, phần chưa có vào `Tư liệu c
 Một phiếu `Production` cho mỗi phiên bản cần ảnh/video, gồm tối thiểu:
 Content ID → Kênh → Format → Nội dung đã duyệt (cột `Nội dung chữ trên sản phẩm`) → Brief → Tư liệu → Yêu cầu đầu ra (`Thông số đầu ra`)
 → Hạn hoàn thành → Trạng thái.
-Một Content cần cả ảnh và video → 2 phiếu độc lập (PT-…-IMG, PT-…-VID).
+Một Content cần cả ảnh và video → 2 phiếu độc lập (2 dòng TASK- trong 04 Production).
 
 ## G. Checklist QA chữ (subagent content-qa dùng)
 1. Chính tả, dấu tiếng Việt, tên riêng, thương hiệu, số.

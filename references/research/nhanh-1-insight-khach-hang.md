@@ -4,9 +4,14 @@
 Kết hợp **A. Nhu cầu tìm kiếm** (khách đang quan tâm gì) và **B. Customer Voice** (tại sao quan tâm, điều gì khiến họ muốn mua hoặc chưa mua).
 Chỉ làm những nguồn có trong phạm vi Brief đã chốt.
 
-Mọi quan sát ghi vào `Du_lieu_goc` (Nhánh = "Nhánh 1 – Insight khách hàng", Nhóm nguồn = "Nhu cầu tìm kiếm" / "Customer Voice" /
-"Dữ liệu nội bộ") với: Nền tảng, Truy vấn / phạm vi, Link, ID nguồn, Ngày đăng, Ngày thu thập, Nội dung gốc, Chỉ số quan sát, Số mẫu đã xem,
-Trạng thái truy cập, Dữ liệu còn thiếu.
+Mọi quan sát ghi vào tab `01 Research` (`Nhóm kho = Insight khách hàng`, `Mức kết luận = Dữ liệu gốc`, `Nhánh nghiên cứu` = Nhu cầu tìm kiếm /
+Tiếng nói khách hàng): `Nguồn / nền tảng` (kèm truy vấn) · `Link nguồn` · `Ngày thu thập` · `Quan sát / trích dẫn gốc` · `Chỉ số công khai` · `Số mẫu đã xem` ·
+`Ghi chú / giới hạn` (trạng thái truy cập, dữ liệu còn thiếu). Dữ liệu nội bộ: `Nhánh nghiên cứu = Tiếng nói khách hàng`, ghi rõ nguồn nội bộ, đã bỏ thông tin cá nhân.
+
+**Các trường phân tích trong bảng dưới** ghi gộp vào dòng tổng hợp (Mức kết luận ≥ Quan sát): Vấn đề / nhu cầu, Ý định, Hoàn cảnh, Mong muốn, Rào cản →
+`Vấn đề / nhu cầu` (nhiều ý, có nhãn) · Insight / giả thuyết, Nhận định của AI → `Insight / giả thuyết` · Câu nói nguyên văn → `Quan sát / trích dẫn gốc` ·
+Tín hiệu quan tâm, Mức độ lặp lại → `Số lần lặp trong mẫu` + `Chỉ số công khai` · Thời điểm, Giai đoạn hành trình → `Ghi chú / giới hạn` ·
+Bằng chứng (RAW) → `Reference ID liên quan` (RS dữ liệu gốc) · Mức xử lý → `Mức kết luận` · Nhóm khách hàng → `Nhóm khách`.
 
 ## A. Nhu cầu tìm kiếm
 
@@ -53,7 +58,7 @@ Mỗi nhu cầu một dòng `Insight` với `Nguồn insight` = Nhu cầu tìm k
 | Thời điểm | Thời điểm (mùa vụ, giai đoạn đáng chú ý) |
 | Bằng chứng | Bằng chứng (RAW: từ khoá, câu hỏi, URL, ngày thu thập) |
 | Độ tin cậy | Độ tin cậy |
-Đây là dữ liệu trung gian để xây Kho Insight — khi Customer Voice xác nhận cùng nhu cầu, gộp vào cùng dòng (`Nguồn insight` = Cả hai).
+Đây là dữ liệu trung gian để xây Insight — khi Customer Voice xác nhận cùng nhu cầu, gộp vào cùng dòng tổng hợp (ghi "Cả hai nguồn" ở `Nguồn / nền tảng`).
 
 ## B. Customer Voice
 

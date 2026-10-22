@@ -25,7 +25,7 @@ Mỗi đợt research một Brief, lưu ở tab `01 Research · Brief`.
 - `Ngoài phạm vi` — những gì không quét để không lan man. `Nhánh chạy` — cả hai / một nhánh.
 
 ## Agent làm gì với đầu vào
-1. **Đọc dữ liệu đã có trên Google Sheets** để tránh nghiên cứu lại (Brief cũ, Insight, Thư viện, Idea, ngày cần quét lại).
+1. **Đọc dữ liệu đã có trên Google Sheets** để tránh nghiên cứu lại (Brief cũ, các dòng tab 01 Research của kỳ này và kỳ trước).
 2. **Chọn nguồn theo ngành và mục đích** — không bắt buộc quét mọi nền tảng. Ví dụ cửa hàng có địa điểm → Google Maps; bán online → Shopee;
    mục đích "Xem đối thủ" → chủ yếu Nhánh 2.
 3. Xác định **từ khoá hạt giống, nhóm chủ đề, đối thủ và phạm vi mẫu**. Kiểm nhanh gợi ý tìm kiếm Google để chọn từ khách thật dùng.
@@ -42,7 +42,7 @@ Mỗi nhánh tối đa ~15 trang mạng xã hội trong một lượt; 3–5 đ�
 Giữ an toàn cho tài khoản Facebook/TikTok của người dùng.
 
 ## Xác nhận phạm vi (gate BRIEF — bắt buộc trước khi quét)
-1. `sheet add Brief --json '{...}'` (Nháp).
+1. `sheet add Brief --json '{...}'` (Bản nháp) → `sheet move RB-… "Chờ chốt"`.
 2. Trình bảng ngắn: 5 thông tin cần + câu hỏi + nguồn sẽ quét theo nhánh + số mẫu + ngoài phạm vi + ước lượng thời gian.
    Hỏi: "Phạm vi này đúng chưa? Trả lời **ok** để bắt đầu, hoặc sửa chỗ cần sửa."
-3. Đồng ý → `sheet approve BR-xx --gate BRIEF --decision duyet --xac-nhan "<lời người dùng>"` (→ Đã chốt). Sửa → `sheet update BR-xx …`, trình lại.
+3. Đồng ý → `sheet approve RB-… --gate BRIEF --decision duyet --xac-nhan "<lời người dùng>"` (→ Đã chốt). Sửa → `sheet move RB-… "Bản nháp"`, `sheet update RB-… …`, trình lại.

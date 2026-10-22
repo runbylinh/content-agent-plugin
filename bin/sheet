@@ -1,807 +1,80 @@
 #!/usr/bin/env python3
-"""sheet — cổng đọc/ghi kho dữ liệu của Agent Content.
+"""sheet — cổng đọc/ghi Google Sheets của Agent Content (v4, theo file Sheets mẫu RBL).
 
-Mọi skill và subagent chỉ đọc ghi dữ liệu qua lệnh này. Lệnh này:
-  - cấp ID, kiểm tra cột và giá trị hợp lệ theo references/schema.json
-  - chỉ cho chuyển trạng thái theo đúng máy trạng thái
-  - KHÔNG cho agent tự vượt điểm duyệt: các trạng thái "đã duyệt" chỉ đạt được qua `sheet approve`,
-    và `approve` bắt buộc ghi lại lời xác nhận của người dùng vào Log_duyet.
-
-Hai kiểu lưu trữ (backend), chọn trong content-studio.json của workspace:
-  - local        : file JSON trong <workspace>/data (để thử, hoặc khi chưa nối Google Sheets)
-  - apps-script  : Google Sheets của người dùng, qua Web App Apps Script (templates/apps-script.gs)
-
-Chạy `sheet help` để xem lệnh.
+Mọi skill và subagent chỉ đọc ghi qua lệnh này. Lệnh:
+  - tìm tab/cột theo TÊN (tiêu đề ở dòng nào cũng được), đọc ánh xạ khi người dùng đổi tên
+  - cấp ID, chỉ cho chuyển trạng thái theo đúng quy trình
+  - KHÔNG cho agent tự vượt điểm duyệt: trạng thái "đã duyệt" chỉ đạt qua `sheet approve`,
+    kèm lời xác nhận của người dùng, ghi vào tab ẩn "_Log duyệt"
+Mỗi kỳ (tháng) là một file Sheets riêng. Chạy `sheet help` để xem lệnh.
 """
 import json
-import os
-import re
 import sys
-import time
-import urllib.request
-import urllib.error
-from datetime import date, datetime, timedelta
+from datetime import date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
 
-PLUGIN_ROOT = Path(__file__).resolve().parent.parent
-SCHEMA = json.loads((PLUGIN_ROOT / "references" / "schema.json").read_text(encoding="utf-8"))
-TABS = SCHEMA["tabs"]
-GATES = SCHEMA["gates"]
-CONFIG_NAME = "content-studio.json"
-
-# Thứ tự quan trọng: tiền tố dài trước
-PREFIX_TO_TAB = sorted(
-    [(t["id_prefix"], name) for name, t in TABS.items() if t.get("id_prefix")],
-    key=lambda x: -len(x[0]),
-)
-ID_FIND = re.compile(r"(BR-\d+|RAW-\d+|INS-\d+|REF-\d+|IDEA-\d+|ST-v\d+|LICH-v\d+|KENH-\d+|PIL-\d+|PT-CT-\d{3}(?:-[A-Z]{2,4})?-(?:IMG|VID)(?:-\d+)?|CT-\d{3}(?:-[A-Z]{2,4})?|DIS-\d+|PF-\d+)")
-
-
-class SheetError(Exception):
-    code = 1
-    label = "LỖI"
-
-
-class Blocked(SheetError):
-    code = 2
-    label = "CHẶN"
-
-
-def today():
-    return date.today().isoformat()
-
-
-def now():
-    return datetime.now().strftime("%Y-%m-%d %H:%M")
-
-
-# ---------------------------------------------------------------- workspace
-
-def find_workspace(explicit=None):
-    if explicit:
-        p = Path(explicit).expanduser().resolve()
-        if (p / CONFIG_NAME).exists():
-            return p
-        raise SheetError(f"Không thấy {CONFIG_NAME} trong {p}")
-    env = os.environ.get("CONTENT_STUDIO")
-    if env and (Path(env).expanduser() / CONFIG_NAME).exists():
-        return Path(env).expanduser().resolve()
-    cur = Path.cwd().resolve()
-    for p in [cur] + list(cur.parents):
-        if (p / CONFIG_NAME).exists():
-            return p
-    raise SheetError(
-        "Chưa ở trong workspace nào (không thấy content-studio.json). "
-        "Chạy /content-agent:setup để tạo, hoặc cd vào thư mục workspace của brand."
-    )
-
-
-def load_config(ws):
-    return json.loads((ws / CONFIG_NAME).read_text(encoding="utf-8"))
-
-
-def save_config(ws, cfg):
-    (ws / CONFIG_NAME).write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
-
-
-# ---------------------------------------------------------------- backends
-
-class LocalBackend:
-    name = "local"
-
-    def __init__(self, ws):
-        self.dir = ws / "data"
-        self.dir.mkdir(exist_ok=True)
-        self.lockfile = self.dir / ".lock"
-
-    def _lock(self):
-        deadline = time.time() + 20
-        while True:
-            try:
-                fd = os.open(str(self.lockfile), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-                os.close(fd)
-                return
-            except FileExistsError:
-                try:
-                    if time.time() - self.lockfile.stat().st_mtime > 60:
-                        self.lockfile.unlink()
-                        continue
-                except FileNotFoundError:
-                    continue
-                if time.time() > deadline:
-                    raise SheetError("Kho đang bị khoá quá lâu (data/.lock). Xoá file đó nếu chắc không còn lệnh nào chạy.")
-                time.sleep(0.1)
-
-    def _unlock(self):
-        try:
-            self.lockfile.unlink()
-        except FileNotFoundError:
-            pass
-
-    def _path(self, tab):
-        return self.dir / f"{tab}.json"
-
-    def _read(self, tab):
-        p = self._path(tab)
-        if not p.exists():
-            raise SheetError(f"Chưa có tab {tab}. Chạy `sheet init`.")
-        return json.loads(p.read_text(encoding="utf-8"))
-
-    def _write(self, tab, data):
-        tmp = self._path(tab).with_suffix(".tmp")
-        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-        tmp.replace(self._path(tab))
-
-    def ping(self):
-        return {"ok": True, "backend": "local", "where": str(self.dir)}
-
-    def ensure_schema(self, schema):
-        self._lock()
-        try:
-            for tab, spec in schema["tabs"].items():
-                p = self._path(tab)
-                if p.exists():
-                    data = json.loads(p.read_text(encoding="utf-8"))
-                    for c in spec["columns"]:
-                        if c not in data["columns"]:
-                            data["columns"].append(c)
-                    self._write(tab, data)
-                else:
-                    self._write(tab, {"columns": list(spec["columns"]), "rows": []})
-        finally:
-            self._unlock()
-
-    def read(self, tab):
-        return self._read(tab)["rows"]
-
-    def append(self, tab, rows, prefix, width):
-        self._lock()
-        try:
-            data = self._read(tab)
-            ids = []
-            for r in rows:
-                if not r.get("ID"):
-                    r["ID"] = next_id_from(data["rows"], prefix, width)
-                if any(x.get("ID") == r["ID"] for x in data["rows"]):
-                    raise SheetError(f"ID {r['ID']} đã tồn tại trong {tab}")
-                data["rows"].append({c: r.get(c, "") for c in data["columns"]})
-                ids.append(r["ID"])
-            self._write(tab, data)
-            return ids
-        finally:
-            self._unlock()
-
-    def update(self, tab, rid, changes):
-        self._lock()
-        try:
-            data = self._read(tab)
-            for r in data["rows"]:
-                if r.get("ID") == rid:
-                    r.update(changes)
-                    self._write(tab, data)
-                    return
-            raise SheetError(f"Không thấy {rid} trong {tab}")
-        finally:
-            self._unlock()
-
-
-class AppsScriptBackend:
-    name = "apps-script"
-
-    def __init__(self, cfg):
-        self.url = cfg.get("apps_script_url")
-        self.token = cfg.get("token")
-        if not self.url or not self.token:
-            raise SheetError("content-studio.json thiếu apps_script_url hoặc token. Chạy lại `sheet connect`.")
-
-    def _call(self, action, **payload):
-        body = json.dumps(dict(payload, action=action, token=self.token), ensure_ascii=False).encode("utf-8")
-        req = urllib.request.Request(self.url, data=body, headers={"Content-Type": "application/json"})
-        last = None
-        for attempt in range(3):
-            try:
-                with urllib.request.urlopen(req, timeout=60) as resp:
-                    raw = resp.read().decode("utf-8")
-                break
-            except urllib.error.HTTPError as e:
-                raise SheetError(f"Google Sheets trả lỗi HTTP {e.code}. Kiểm tra Web App đã Deploy với quyền 'Anyone'.")
-            except urllib.error.URLError as e:
-                last = e
-                time.sleep(1.5 * (attempt + 1))
-        else:
-            raise SheetError(f"Không kết nối được Google Sheets: {last}")
-        try:
-            out = json.loads(raw)
-        except ValueError:
-            raise SheetError("Google Sheets trả về trang HTML thay vì dữ liệu. Thường do link Web App sai "
-                             "hoặc chưa cấp quyền. Mở lại menu Content Agent → Kết nối Claude trong file Sheets.")
-        if not out.get("ok"):
-            raise SheetError(f"Google Sheets báo lỗi: {out.get('error')}")
-        return out
-
-    def ping(self):
-        out = self._call("ping")
-        return {"ok": True, "backend": "apps-script", "sheet": out.get("sheetName", "")}
-
-    def _t(self, tab):
-        return TABS[tab].get("title", tab)
-
-    def ensure_schema(self, schema):
-        titled = dict(schema, tabs={spec.get("title", k): spec for k, spec in schema["tabs"].items()})
-        self._call("ensureSchema", schema=titled)
-
-    def read(self, tab):
-        return self._call("getRows", tab=self._t(tab))["rows"]
-
-    def append(self, tab, rows, prefix, width):
-        return self._call("appendRows", tab=self._t(tab), rows=rows, idPrefix=prefix or "", idWidth=width or 0)["ids"]
-
-    def update(self, tab, rid, changes):
-        self._call("updateRow", tab=self._t(tab), id=rid, set=changes)
-
-
-def next_id_from(rows, prefix, width):
-    if not prefix:
-        raise SheetError("Tab này không tự cấp ID, hãy truyền ID.")
-    n = 0
-    for r in rows:
-        rid = str(r.get("ID", ""))
-        if rid.startswith(prefix):
-            m = re.match(r"(\d+)", rid[len(prefix):])
-            if m:
-                n = max(n, int(m.group(1)))
-    return f"{prefix}{str(n + 1).zfill(width)}" if width else f"{prefix}{n + 1}"
-
-
-def backend_for(ws):
-    cfg = load_config(ws)
-    kind = cfg.get("backend", "local")
-    if kind == "local":
-        return LocalBackend(ws)
-    if kind == "apps-script":
-        return AppsScriptBackend(cfg)
-    raise SheetError(f"backend không hợp lệ: {kind}")
-
-
-# ---------------------------------------------------------------- engine
-
-def gate_tabs(g):
-    return g["tab"] if isinstance(g["tab"], list) else [g["tab"]]
-
-
-def tab_of(rid):
-    for prefix, tab in PREFIX_TO_TAB:
-        if rid.startswith(prefix):
-            return tab
-    raise SheetError(f"Không nhận ra loại ID: {rid}")
-
-
-WRITABLE_CT = ("01. Đã lên lịch", "02. Đang viết", "04. Cần sửa chữ")
-LOCKED_CT = ("05. Đã duyệt chữ", "06. Chờ sản xuất", "07. Đang sản xuất", "08. QA", "09. Chờ duyệt cuối",
-             "10. Chờ đăng", "11. Đã đăng", "12. Đã đo")
-WRITING_COLS = ("Bố cục", "Hook", "Nội dung / bài viết", "Kịch bản video", "Nội dung từng trang", "Caption", "CTA")
-APPROVAL_COLS = ("Người duyệt", "Ngày duyệt", "Trạng thái duyệt chữ", "Trạng thái duyệt cuối", "Phản hồi")
-
-
-class Engine:
-    def __init__(self, ws):
-        self.ws = ws
-        self.b = backend_for(ws)
-        self._cache = {}
-
-    def rows(self, tab):
-        if tab not in self._cache:
-            self._cache[tab] = self.b.read(tab)
-        return self._cache[tab]
-
-    def invalidate(self, tab=None):
-        if tab:
-            self._cache.pop(tab, None)
-        else:
-            self._cache.clear()
-
-    def get_row(self, rid, tab=None):
-        tab = tab or tab_of(rid)
-        for r in self.rows(tab):
-            if r.get("ID") == rid:
-                return tab, r
-        raise SheetError(f"Không thấy {rid} trong tab {tab} ({TABS[tab].get('title', tab)})")
-
-    def find(self, rid, tab=None):
-        try:
-            return self.get_row(rid, tab)[1]
-        except SheetError:
-            return None
-
-    def exists(self, rid, tab=None):
-        return self.find(rid, tab) is not None
-
-    # --- validation helpers
-    def _check_values(self, tab, values):
-        spec = TABS[tab]
-        cols = spec["columns"]
-        unknown = [k for k in values if k not in cols]
-        if unknown:
-            raise SheetError(f"Cột không có trong tab {tab}: {', '.join(unknown)}. Xem `sheet schema {tab}`.")
-        for col, allowed in spec.get("enums", {}).items():
-            v = values.get(col)
-            if v not in (None, "") and v not in allowed:
-                raise SheetError(f"Giá trị '{v}' không hợp lệ cho cột '{col}' ({tab}). Chỉ nhận: {' | '.join(allowed)}")
-
-    def _protected_statuses(self, tab):
-        out = set()
-        for g in GATES.values():
-            if tab in gate_tabs(g):
-                out.add(g["duyet"])
-        if tab == "Idea":
-            out.add("Đã chọn")
-        return out
-
-    def _parent_editable(self, tab, row_or_values):
-        parent_tab = TABS[tab].get("parent")
-        if not parent_tab:
-            return
-        sid = row_or_values.get("Strategy ID", "")
-        prow = self.find(sid, parent_tab)
-        if not prow:
-            raise SheetError(f"Cần 'Strategy ID' hợp lệ (bản Strategy đang soạn), không thấy '{sid}'")
-        if prow["Trạng thái"] not in ("Bản nháp", "Cần chỉnh sửa"):
-            raise Blocked(f"{sid} đang '{prow['Trạng thái']}' — không sửa bảng con của Strategy đã trình/duyệt. "
-                          f"Tạo phiên bản Strategy mới để thay đổi.")
-
-    # --- add
-    def add(self, tab, items):
-        if tab not in TABS:
-            raise SheetError(f"Không có tab {tab}. Các tab: {', '.join(TABS)}")
-        spec = TABS[tab]
-        stcol = spec.get("status_column")
-        prepared = []
-        for it in items:
-            it = {k: ("" if v is None else (", ".join(v) if isinstance(v, list) else str(v))) for k, v in it.items()}
-            self._check_values(tab, it)
-            if stcol:
-                st = it.get(stcol) or spec["initial_status"]
-                strict_initial = tab in ("Brief", "Strategy", "Lich_phien_ban", "Calendar", "Production")
-                if strict_initial and st != spec["initial_status"]:
-                    raise Blocked(f"{tab} mới tạo phải ở trạng thái '{spec['initial_status']}'. Dùng `sheet move` để chuyển tiếp.")
-                if st in self._protected_statuses(tab):
-                    raise Blocked(f"Không được tạo bản ghi ở trạng thái '{st}' — trạng thái này chỉ đạt được qua `sheet approve`.")
-                it[stcol] = st
-            for c in APPROVAL_COLS:
-                if it.get(c) and c != "Trạng thái duyệt chữ":
-                    raise Blocked(f"Cột '{c}' chỉ được ghi qua `sheet approve`.")
-            if "Ngày tạo" in spec["columns"] and not it.get("Ngày tạo"):
-                it["Ngày tạo"] = today()
-            self._parent_editable(tab, it)
-            if tab == "Calendar":
-                self._prepare_ct(it, prepared)
-            if tab == "Production":
-                self._prepare_pt(it, prepared)
-            if tab == "Ban_viet":
-                self._prepare_bv(it)
-            if it.get("ID") and spec.get("id_pattern") and not re.match(spec["id_pattern"], it["ID"]):
-                raise SheetError(f"ID {it['ID']} sai mẫu của tab {tab}")
-            prepared.append(it)
-        ids = self.b.append(tab, prepared, spec.get("id_prefix"), spec.get("id_width", 0))
-        self.invalidate(tab)
-        return ids
-
-    def _prepare_ct(self, it, batch):
-        parent = it.get("Parent Content ID", "").strip()
-        if parent:
-            if not re.match(r"^CT-\d{3}$", parent):
-                raise SheetError("Parent Content ID phải là Content gốc dạng CT-001")
-            if not self.exists(parent, "Calendar") and not any(x.get("ID") == parent for x in batch):
-                raise SheetError(f"Không thấy Content gốc {parent}")
-            if not it.get("ID"):
-                code = {v: k for k, v in SCHEMA["channel_codes"].items()}.get(it.get("Kênh chính", ""))
-                if not code:
-                    raise SheetError("Phiên bản theo kênh cần 'Kênh chính' hợp lệ hoặc truyền ID dạng CT-001-TT")
-                it["ID"] = f"{parent}-{code}"
-            elif not it["ID"].startswith(parent + "-"):
-                raise SheetError(f"ID phiên bản {it['ID']} phải bắt đầu bằng {parent}-")
-            if it.get("Loại chuyển đổi") in ("", "Gốc", None):
-                raise SheetError("Phiên bản theo kênh cần 'Loại chuyển đổi' = Reformat / Repurpose / Resize")
-        else:
-            it.setdefault("Loại chuyển đổi", "Gốc")
-        if it.get("ID") and (self.exists(it["ID"], "Calendar") or any(x.get("ID") == it["ID"] for x in batch)):
-            raise SheetError(f"{it['ID']} đã tồn tại")
-        idea = it.get("Idea nguồn", "").strip()
-        if idea:
-            irow = self.find(idea, "Idea")
-            if not irow:
-                raise SheetError(f"Không thấy {idea} trong Kho Idea")
-            if irow["Trạng thái"] not in ("Ưu tiên", "Đã chọn"):
-                raise Blocked(f"{idea} đang '{irow['Trạng thái']}'. Chỉ đưa vào Calendar Idea người dùng đã chọn ưu tiên (gate KHO). "
-                              f"Muốn lập lịch không cần Idea thì bỏ trống 'Idea nguồn' và ghi 'Giả định chưa xác nhận'.")
-        it.setdefault("Nguồn yêu cầu", "Calendar")
-        it.setdefault("Trạng thái đo lường", "Chưa đến hạn")
-        it.setdefault("Trạng thái duyệt cuối", "Chưa duyệt")
-        if it["Nguồn yêu cầu"] == "Calendar" and not it.get("Lịch phiên bản"):
-            raise SheetError("Content theo kế hoạch phải gắn 'Lịch phiên bản' (LICH-vN). Viết bài riêng thì dùng `sheet request`.")
-
-    def _prepare_pt(self, it, batch):
-        ct = it.get("Content ID", "").strip()
-        if not ct:
-            raise SheetError("Phiếu sản xuất cần 'Content ID'")
-        _, row = self.get_row(ct, "Calendar")
-        if row["Trạng thái Content"] not in ("05. Đã duyệt chữ", "06. Chờ sản xuất", "07. Đang sản xuất", "08. QA"):
-            raise Blocked(f"{ct} đang ở '{row['Trạng thái Content']}'. Chỉ tạo phiếu sản xuất khi nội dung chữ đã qua Duyệt 03.")
-        agent = it.get("Agent")
-        if agent not in ("Image", "Video"):
-            raise SheetError("Phiếu sản xuất cần 'Agent' = Image hoặc Video")
-        if not it.get("ID"):
-            base = f"PT-{ct}-{'IMG' if agent == 'Image' else 'VID'}"
-            existing = {r["ID"] for r in self.rows("Production")} | {x.get("ID") for x in batch}
-            rid, n = base, 2
-            while rid in existing:
-                rid, n = f"{base}-{n}", n + 1
-            it["ID"] = rid
-        it.setdefault("Số lượt sửa", "0")
-        it.setdefault("Loại việc", "Sản xuất mới")
-
-    def _prepare_bv(self, it):
-        ct = it.get("ID", "").strip()
-        if not ct:
-            raise SheetError("Bản viết cần 'ID' = Content ID (CT-…)")
-        _, row = self.get_row(ct, "Calendar")
-        if row["Trạng thái Content"] not in WRITABLE_CT:
-            raise Blocked(f"{ct} đang '{row['Trạng thái Content']}' — chỉ viết khi Content ở {', '.join(WRITABLE_CT)}.")
-        if self.exists(ct, "Ban_viet"):
-            raise SheetError(f"Bản viết {ct} đã có — dùng `sheet update {ct} --tab Ban_viet ...`")
-        it.setdefault("Parent Content ID", row.get("Parent Content ID", ""))
-        it.setdefault("Kênh", row.get("Kênh chính", ""))
-        it.setdefault("Format", row.get("Format gốc", ""))
-        it["Trạng thái duyệt chữ"] = "Chưa duyệt"
-        it.setdefault("Số lượt sửa chữ", "0")
-        it["Ngày cập nhật"] = today()
-
-    # --- update
-    LOCKED_CT_COLS = ["Topic", "Angle", "Thông điệp", "Hook đề xuất", "CTA"]
-
-    def update(self, rid, changes, tab=None):
-        tab, row = self.get_row(rid, tab)
-        spec = TABS[tab]
-        if "ID" in changes:
-            raise SheetError("Không đổi ID")
-        stcol = spec.get("status_column")
-        if stcol and stcol in changes:
-            raise SheetError(f"Không sửa trực tiếp cột trạng thái. Dùng `sheet move {rid} \"<trạng thái>\"` hoặc `sheet approve`.")
-        for c in APPROVAL_COLS:
-            if c in changes:
-                raise Blocked(f"Cột '{c}' chỉ được ghi qua `sheet approve`.")
-        self._check_values(tab, changes)
-        self._parent_editable(tab, row)
-        if tab in ("Strategy", "Lich_phien_ban") and row[stcol] in ("Đã duyệt", "Đã thay thế"):
-            bad = [c for c in changes if c not in ("Ghi chú", "Lý do thay đổi")]
-            if bad:
-                raise Blocked(f"{rid} đã được duyệt — không sửa âm thầm. Tạo phiên bản mới (Phiên bản trước = {rid}) để trình duyệt lại.")
-        if tab == "Calendar" and row[stcol] in LOCKED_CT:
-            bad = [c for c in changes if c in self.LOCKED_CT_COLS]
-            if bad:
-                raise Blocked(f"{rid} đã duyệt chữ ({row[stcol]}). Muốn sửa {', '.join(bad)}: "
-                              f"`sheet move {rid} \"04. Cần sửa chữ\" --note \"lý do\"` rồi trình Duyệt 03 lại.")
-        if tab == "Ban_viet":
-            ct = self.find(rid, "Calendar") or {}
-            st = ct.get("Trạng thái Content", "")
-            free = {"Tư liệu", "Tư liệu còn thiếu", "Link nội dung dài"}
-            if st not in WRITABLE_CT and any(c not in free for c in changes):
-                raise Blocked(f"{rid} đang '{st}' — bản viết chỉ sửa được khi Content ở {', '.join(WRITABLE_CT)}. "
-                              f"Đã duyệt thì mở lại: `sheet move {rid} \"04. Cần sửa chữ\" --note \"lý do\"`.")
-            changes = dict(changes, **{"Ngày cập nhật": today()})
-        clean = {k: ("" if v is None else str(v)) for k, v in changes.items()}
-        self.b.update(tab, rid, clean)
-        self.invalidate(tab)
-
-    def _set(self, tab, rid, changes):
-        self.b.update(tab, rid, changes)
-        self.invalidate(tab)
-
-    def _log(self, gate, obj, decision, before, after, confirm, note="", by=""):
-        self.b.append("Log_duyet", [{
-            "Thời điểm": now(), "Điểm duyệt": gate, "Đối tượng ID": obj, "Quyết định": decision,
-            "Trạng thái trước": before, "Trạng thái sau": after, "Lời xác nhận của người dùng": confirm,
-            "Ghi chú": note, "Người duyệt": by,
-        }], TABS["Log_duyet"]["id_prefix"], TABS["Log_duyet"]["id_width"])
-        self.invalidate("Log_duyet")
-
-    # --- move (agent-allowed transitions)
-    def move(self, rid, new, note=""):
-        tab, row = self.get_row(rid)
-        spec = TABS[tab]
-        stcol = spec.get("status_column")
-        if not stcol:
-            raise SheetError(f"Tab {tab} không có trạng thái")
-        cur = row[stcol]
-        if new == cur:
-            return f"{rid} đã ở '{cur}'"
-        if new not in spec["enums"][stcol]:
-            raise SheetError(f"'{new}' không phải trạng thái của {tab}: {' | '.join(spec['enums'][stcol])}")
-
-        btr = spec.get("back_to_rewrite")
-        if btr and new == btr["to"] and cur in btr["from"]:
-            if not note:
-                raise SheetError("Mở lại nội dung đã duyệt phải có --note ghi lý do")
-            self._set(tab, rid, {stcol: new, "Trạng thái duyệt cuối": "Chưa duyệt"})
-            bv = self.find(rid, "Ban_viet")
-            if bv:
-                self._set("Ban_viet", rid, {"Trạng thái duyệt chữ": "Cần sửa", "Phản hồi": note,
-                                            "Số lượt sửa chữ": str(int(bv.get("Số lượt sửa chữ") or 0) + 1)})
-            touched = []
-            for pt in self.rows("Production"):
-                if pt["Content ID"] == rid and pt["Trạng thái sản xuất"] != "Cần cập nhật":
-                    self._set("Production", pt["ID"], {"Trạng thái sản xuất": "Cần cập nhật"})
-                    touched.append(pt["ID"])
-            self._log("Mở lại", rid, "Quay lại sửa chữ", cur, new, "(agent)", note)
-            extra = f" Phiếu sản xuất chuyển 'Cần cập nhật': {', '.join(touched)}." if touched else ""
-            return f"{rid}: {cur} → {new}.{extra} Sau khi sửa phải trình Duyệt 03 lại."
-
-        allowed = spec.get("transitions", {}).get(cur, [])
-        if new not in allowed:
-            gates = [k for k, g in GATES.items() if tab in gate_tabs(g) and new in (g["duyet"], g["sua"])]
-            hint = f" Trạng thái này thuộc điểm duyệt {', '.join(gates)} — chỉ dùng `sheet approve` sau khi người dùng xác nhận." if gates else ""
-            raise Blocked(f"{rid}: không được chuyển '{cur}' → '{new}'. Được phép: {', '.join(allowed) or '(không)'}.{hint}")
-
-        extra_changes = {}
-        msg_extra = ""
-        if tab == "Calendar":
-            pts = [p for p in self.rows("Production") if p["Content ID"] == rid]
-            kind = row.get("Loại sản xuất", "")
-            if new == "03. Chờ duyệt chữ":
-                bv = self.find(rid, "Ban_viet")
-                if not bv or not any(bv.get(c) for c in WRITING_COLS):
-                    raise Blocked(f"{rid} chưa có bản viết. Ghi bằng `sheet add Ban_viet --json '{{\"ID\":\"{rid}\", ...}}'`.")
-            if new == "06. Chờ sản xuất":
-                if kind == "Chỉ chữ":
-                    raise Blocked(f"{rid} là bài chỉ có chữ — không qua sản xuất. Trình Duyệt 04 (từ 05) để chuyển Chờ đăng.")
-                if not pts:
-                    raise Blocked(f"{rid} chưa có phiếu sản xuất. Tạo phiếu: `sheet add Production --json '{{\"Content ID\":\"{rid}\",\"Agent\":\"Image\"}}'`")
-            if new == "09. Chờ duyệt cuối":
-                undone = [p["ID"] for p in pts if p["Trạng thái sản xuất"] != "Hoàn thành"]
-                if not pts or undone:
-                    raise Blocked(f"{rid} chưa đủ sản phẩm: phiếu chưa Hoàn thành: {', '.join(undone) or '(chưa có phiếu)'}")
-            if new == "11. Đã đăng" and not row.get("Link bài đăng"):
-                raise Blocked(f"{rid} chưa có 'Link bài đăng'. Ghi bằng `sheet posted {rid} <link>`.")
-            if new == "12. Đã đo":
-                done = [p for p in self.rows("Performance") if p["Content ID"] == rid and p["Trạng thái đo"] == "Đã đo"]
-                if not done:
-                    raise Blocked(f"{rid} chưa có mốc đo nào 'Đã đo' trong Performance")
-                extra_changes["Trạng thái đo lường"] = "Đã đo"
-        if tab == "Production":
-            if new == "Cần chỉnh sửa":
-                n = int(row.get("Số lượt sửa") or 0)
-                limit = spec.get("max_auto_revisions", 2)
-                if n >= limit:
-                    self._set(tab, rid, {stcol: "Dừng - chờ quyết định"})
-                    self._log("Giới hạn sửa", rid, "Dừng", cur, "Dừng - chờ quyết định", "(agent)", note or f"Đã sửa {n} lượt")
-                    raise Blocked(f"{rid} đã sửa {n} lượt (tối đa {limit}). Đã chuyển 'Dừng - chờ quyết định' — hỏi người phụ trách, "
-                                  f"rồi `sheet approve {rid} --gate SX --decision duyet|sua --xac-nhan \"...\"`.")
-                extra_changes["Số lượt sửa"] = str(n + 1)
-                msg_extra = f" (lượt sửa {n + 1}/{limit})"
-            if new == "Hoàn thành" and not row.get("Link file"):
-                raise Blocked(f"{rid} chưa có 'Link file' — ghi link sản phẩm trước khi Hoàn thành.")
-        if tab == "Performance" and new == "Đã đo" and not row.get("Ngày đo"):
-            extra_changes["Ngày đo"] = today()
-
-        extra_changes[stcol] = new
-        self._set(tab, rid, extra_changes)
-        if note:
-            self._log("Ghi chú chuyển bước", rid, "—", cur, new, "(agent)", note)
-        return f"{rid}: {cur} → {new}{msg_extra}"
-
-    # --- approve (gates; only after the user confirms in chat)
-    def approve(self, rid, gate, decision, confirm, note="", by="", tasks=None, items=None):
-        if gate not in GATES:
-            raise SheetError(f"Điểm duyệt không hợp lệ: {gate}. Có: {', '.join(GATES)}")
-        if decision == "khong-chon":
-            decision = "sua"
-        if decision not in ("duyet", "sua"):
-            raise SheetError("--decision phải là duyet hoặc sua (với KHO: duyet hoặc khong-chon)")
-        if not confirm or len(confirm.strip()) < 2:
-            raise Blocked("Thiếu --xac-nhan: phải chép lại lời xác nhận của người dùng trong chat. "
-                          "Không có xác nhận của người dùng thì KHÔNG được duyệt.")
-        g = GATES[gate]
-        tab, row = self.get_row(rid)
-        if tab not in gate_tabs(g):
-            raise SheetError(f"Điểm duyệt {gate} áp dụng cho tab {', '.join(gate_tabs(g))}, không phải {rid}")
-        stcol = TABS[tab]["status_column"]
-        cur = row[stcol]
-        allowed_from = list(g["from"])
-        if gate == "04" and row.get("Loại sản xuất") == "Chỉ chữ":
-            allowed_from += g.get("from_text_only", [])
-        if gate == "02" and items:
-            allowed_from += g.get("from_partial", [])
-        if cur not in allowed_from:
-            raise Blocked(f"{rid} đang ở '{cur}' — {g['label']} chỉ áp dụng khi ở: {', '.join(allowed_from)}")
-        new = g[decision]
-        changes = {stcol: new}
-        if "Người duyệt" in TABS[tab]["columns"]:
-            changes["Người duyệt"] = by
-            changes["Ngày duyệt"] = today()
-        if gate == "04":
-            changes["Trạng thái duyệt cuối"] = "Đã duyệt" if decision == "duyet" else "Cần sửa"
-            if decision == "sua":
-                if row.get("Loại sản xuất") == "Chỉ chữ":
-                    raise SheetError("Bài chỉ chữ cần sửa thì dùng `sheet move ... \"04. Cần sửa chữ\" --note`")
-                if not tasks:
-                    raise SheetError("Duyệt 04 – sửa: cần --task <PT-...> chỉ rõ phiếu sản xuất phải sửa")
-        self._set(tab, rid, changes)
-        if gate == "03":
-            bv = self.find(rid, "Ban_viet")
-            if bv:
-                bvc = {"Trạng thái duyệt chữ": "Đã duyệt" if decision == "duyet" else "Cần sửa",
-                       "Người duyệt": by, "Ngày duyệt": today()}
-                if decision == "sua":
-                    bvc["Phản hồi"] = note
-                    bvc["Số lượt sửa chữ"] = str(int(bv.get("Số lượt sửa chữ") or 0) + 1)
-                self._set("Ban_viet", rid, bvc)
-        verdict = "Duyệt" if decision == "duyet" else ("Không chọn" if gate == "KHO" else "Yêu cầu sửa")
-        self._log(gate, rid, verdict, cur, new, confirm.strip(), note, by)
-        msgs = [f"{g['label']}: {rid} {cur} → {new}"]
-
-        if decision == "duyet" and gate == "01":
-            for r in self.rows(tab):
-                if r["ID"] != rid and r[stcol] == "Đã duyệt":
-                    self._set(tab, r["ID"], {stcol: "Đã thay thế"})
-                    msgs.append(f"{r['ID']} → Đã thay thế")
-        if decision == "duyet" and gate == "02":
-            chosen = []
-            for ct in self.rows("Calendar"):
-                if ct.get("Lịch phiên bản") == rid and ct["Trạng thái Content"] == "00. Đề xuất":
-                    if items and ct["ID"] not in items and ct.get("Parent Content ID") not in items:
-                        continue
-                    self._set("Calendar", ct["ID"], {"Trạng thái Content": "01. Đã lên lịch"})
-                    chosen.append(ct)
-            for ct in chosen:
-                idea = ct.get("Idea nguồn", "")
-                irow = self.find(idea, "Idea") if idea else None
-                if irow and irow["Trạng thái"] == "Ưu tiên":
-                    self._set("Idea", idea, {"Trạng thái": "Đã chọn", "Content ID": ct["ID"]})
-            left = sum(1 for ct in self.rows("Calendar") if ct.get("Lịch phiên bản") == rid and ct["Trạng thái Content"] == "00. Đề xuất")
-            msgs.append(f"{len(chosen)} Content chuyển '01. Đã lên lịch'" + (f"; còn {left} Content chờ duyệt sau" if left else ""))
-        if decision == "sua" and gate == "04":
-            for t in tasks:
-                try:
-                    msgs.append(self.move(t, "Cần chỉnh sửa", note or "Yêu cầu sửa ở Duyệt 04"))
-                except Blocked as e:
-                    msgs.append(str(e))
-        return "\n".join(msgs)
-
-    def request(self, item, confirm):
-        """Viết bài riêng theo yêu cầu trực tiếp của người dùng — không cần Calendar."""
-        if not confirm or len(confirm.strip()) < 2:
-            raise Blocked("Thiếu --xac-nhan: chép lại yêu cầu của người dùng trong chat.")
-        item = dict(item, **{"Nguồn yêu cầu": "Yêu cầu riêng"})
-        rid = self.add("Calendar", [item])[0]
-        self._set("Calendar", rid, {"Trạng thái Content": "01. Đã lên lịch"})
-        self._log("Yêu cầu riêng", rid, "Người dùng giao viết", "00. Đề xuất", "01. Đã lên lịch", confirm.strip())
-        return rid
-
-    # --- summaries
-    def status(self):
-        out = {}
-        for tab, spec in TABS.items():
-            st = spec.get("status_column")
-            if tab == "Config":
-                continue
-            try:
-                rows = self.rows(tab)
-            except SheetError:
-                continue
-            if st:
-                counts = {}
-                for r in rows:
-                    counts[r.get(st, "")] = counts.get(r.get(st, ""), 0) + 1
-                out[tab] = counts
-            else:
-                out[tab] = {"(số dòng)": len(rows)}
-        waiting = []
-        for r in self.rows("Brief"):
-            if r["Trạng thái"] in ("Nháp", "Cần cập nhật"):
-                waiting.append(f"Bạn: chốt phạm vi Research {r['ID']}")
-        n = sum(1 for r in self.rows("Idea") if r["Trạng thái"] in ("Mới", "Cần kiểm chứng"))
-        if n:
-            waiting.append(f"Bạn: xem {n} Idea mới / cần kiểm chứng và chọn Idea ưu tiên")
-        for tab, gate in (("Strategy", "01"), ("Lich_phien_ban", "02")):
-            for r in self.rows(tab):
-                if r["Trạng thái"] in ("Chờ duyệt", "Cần xem xét lại"):
-                    waiting.append(f"Bạn: Duyệt {gate} cho {r['ID']} ({r['Trạng thái']})")
-        for r in self.rows("Calendar"):
-            s = r["Trạng thái Content"]
-            if s == "03. Chờ duyệt chữ":
-                waiting.append(f"Bạn: Duyệt 03 (chữ & Brief) cho {r['ID']}")
-            elif s == "09. Chờ duyệt cuối":
-                waiting.append(f"Bạn: Duyệt 04 (sản phẩm cuối) cho {r['ID']}")
-            elif s == "10. Chờ đăng":
-                waiting.append(f"Người đăng: đăng {r['ID']} rồi gửi link")
-        cal = self.rows("Calendar")
-        n_write = sum(1 for r in cal if r["Trạng thái Content"] in ("01. Đã lên lịch", "04. Cần sửa chữ"))
-        n_prod = sum(1 for r in cal if r["Trạng thái Content"] == "05. Đã duyệt chữ" and r.get("Loại sản xuất") != "Chỉ chữ")
-        if n_write:
-            waiting.append(f"Agent: viết {n_write} Content đã lên lịch / cần sửa chữ (/content-agent:write)")
-        if n_prod:
-            waiting.append(f"Agent: giao sản xuất {n_prod} Content đã duyệt chữ (/content-agent:produce)")
-        for r in self.rows("Production"):
-            s = r["Trạng thái sản xuất"]
-            if s in ("Thiếu tư liệu", "Dừng - chờ quyết định", "Cần cập nhật"):
-                waiting.append(f"{r['ID']}: {s}")
-        for r in self.rows("Performance"):
-            if r["Trạng thái đo"] != "Đã đo" and r.get("Ngày đến hạn") and r["Ngày đến hạn"] <= today():
-                waiting.append(f"Đo số liệu {r['Content ID']} mốc {r['Mốc đo']} (đến hạn {r['Ngày đến hạn']})")
-        return out, waiting
-
-    def trace(self, rid, depth=0, seen=None):
-        seen = seen if seen is not None else set()
-        if rid in seen:
-            return []
-        seen.add(rid)
-        try:
-            tab, row = self.get_row(rid)
-        except SheetError:
-            return [("  " * depth) + f"{rid} (không tìm thấy)"]
-        label = (row.get("Topic") or row.get("Idea") or row.get("Vấn đề / nhu cầu") or row.get("Chủ đề")
-                 or row.get("Nội dung gốc", "")[:60] or row.get("Thương hiệu / Creator", ""))
-        link = row.get("Link") or row.get("URL") or ""
-        lines = [("  " * depth) + f"{rid} [{TABS[tab].get('title', tab)}] {label}" + (f"  → {link}" if link else "")]
-        refs_cols = {
-            "Calendar": ["Parent Content ID", "Idea nguồn", "Insight nguồn"],
-            "Idea": ["Insight liên quan", "Content tham khảo"],
-            "Insight": ["Bằng chứng", "Đối chiếu Nhánh 2"],
-            "Content_tham_khao": ["Bằng chứng", "Insight liên quan"],
-            "Production": ["Content ID"],
-        }.get(tab, [])
-        for c in refs_cols:
-            for ref in ID_FIND.findall(row.get(c, "")):
-                lines += self.trace(ref, depth + 1, seen)
-        return lines
-
-
-# ---------------------------------------------------------------- output
-
-def short(v, n=48):
-    v = str(v).replace("\n", " ")
-    return v if len(v) <= n else v[: n - 1] + "…"
-
-
-def print_table(rows, cols):
-    if not rows:
-        print("(không có dòng nào)")
-        return
-    widths = [min(max(len(c), *(len(short(r.get(c, ""))) for r in rows)), 48) for c in cols]
-    print(" | ".join(c.ljust(w) for c, w in zip(cols, widths)))
-    print("-+-".join("-" * w for w in widths))
-    for r in rows:
-        print(" | ".join(short(r.get(c, "")).ljust(w) for c, w in zip(cols, widths)))
-
-
-def parse_kv(pairs):
-    out = {}
-    for p in pairs:
-        if "=" not in p:
-            raise SheetError(f"Cần dạng Cột=giá trị: {p}")
-        k, v = p.split("=", 1)
-        out[k.strip()] = v
-    return out
-
-
-def read_items(args):
-    """--json '<obj|list>' | --file path.json | Cột=giá trị ..."""
-    if "--json" in args:
-        i = args.index("--json")
-        data = json.loads(args[i + 1])
-        del args[i:i + 2]
-    elif "--file" in args:
-        i = args.index("--file")
-        data = json.loads(Path(args[i + 1]).expanduser().read_text(encoding="utf-8"))
-        del args[i:i + 2]
-    else:
-        data = parse_kv(args)
-        args.clear()
-    return data if isinstance(data, list) else [data]
+from sheetlib.common import (SCHEMA, TABS, CONFIG_NAME, PLUGIN_ROOT, SheetError, Blocked, find_workspace, load_config,
+                             save_config, sheet_id_from_url, today, yymm)
+from sheetlib.backends import LocalBackend, AppsScriptBackend
+from sheetlib.flows import Flows
+
+HELP = """sheet — kho Google Sheets của Agent Content (v4)
+
+Workspace & kết nối
+  sheet ws-init <thư-mục> --brand "<tên>" [--ky 2611]   tạo workspace (lưu thử trên máy, đúng cấu trúc file mẫu)
+  sheet connect --url <web-app-url> --token <mã> --sheet-url <link file kỳ> [--ky 2611]
+                                                       nối Google Sheets — CHỈ ĐỌC & kiểm tra, không sửa file
+  sheet ky                                             danh sách kỳ (mỗi kỳ một file Sheets)
+  sheet ky add <mã kỳ> [--sheet-url <link>]           thêm file kỳ mới và chuyển sang kỳ đó
+  sheet ky use <mã kỳ>                                 chuyển kỳ đang làm
+  sheet --ky <mã> <lệnh…>                              chạy một lệnh trên kỳ khác (vd. đọc Research tháng trước)
+  sheet ping | info
+  sheet check [--json]                                 kiểm tra cấu trúc file: tab, cột, dropdown, gợi ý ánh xạ
+  sheet init [--dong-y]                                xem trước / tạo 2 tab ẩn _Config và _Log duyệt (không đụng tab khác)
+  sheet map <Tab> "<cột chuẩn>" "<cột trong Sheet>"    ghi nhớ tên cột bạn đã đổi
+  sheet map <Tab> --tab "<tên tab trong Sheet>"        ghi nhớ tên tab bạn đã đổi
+  sheet map-value "<cột>" "<giá trị chuẩn>" "<giá trị trong Sheet>"
+  sheet unmap <Tab> "<cột chuẩn>"
+
+Đọc
+  sheet schema [Tab]                                   cột chuẩn, giá trị, chuyển bước
+  sheet get <Tab> [Cột=giá trị|giá trị2] [Cột~chuỗi] [--cols A,B] [--limit N] [--json]
+  sheet show <ID>                                      toàn bộ một dòng (JSON)
+  sheet strategy show                                  Strategy của kỳ + bảng Pillar × Kênh
+  sheet status                                         đồng bộ duyệt trên Sheets + đếm trạng thái + việc đang chờ
+  sheet sync                                           người dùng tự chọn "Đã duyệt" trong Sheets → áp dụng bước kế tiếp
+  sheet trace <ID>                                     truy ngược Content → Idea → Insight → Brief
+  sheet seed-demo [khung-mau]                          nạp khung mẫu (dòng ví dụ có chỗ trống [ ]) — chỉ workspace thử
+  sheet tim-nguon [<link>] [--file <video>] [--tat-ca-ky]   nguồn đã có trong 01 Research chưa (chống trùng)
+
+Ghi
+  sheet add <Tab> --json '<obj|list>' | --file rows.json | Cột=giá trị …
+        Calendar không qua Strategy đã duyệt: thêm --xac-nhan-dinh-huong "<lời người dùng>"
+  sheet update <ID> Cột=giá trị … | --json '{…}'
+  sheet move <ID> "<trạng thái mới>" [--note "lý do"] [--cot "<cột trạng thái>"]
+  sheet strategy set --json '{"Strategy ID":"ST-2611", …}'
+  sheet strategy plan --json '[{"Content Pillar":…,"Kênh":…}, …]'   (thay toàn bộ bảng kế hoạch)
+  sheet strategy revise --note "lý do" [--major]       Strategy đã duyệt → phiên bản mới để duyệt lại
+  sheet request --json '{…Calendar…}' --xac-nhan "<yêu cầu của người dùng>"   viết bài riêng
+  sheet brief-nhanh --json '{"Mục tiêu đợt research":…,"Nhánh 2 – Đối thủ, Creator × Keyword":…}' --xac-nhan "<yêu cầu của người dùng>"
+                                                       Brief chốt ngay khi người dùng đã nêu rõ phạm vi (phân tích video / một kênh)
+  sheet upload <file> [--thu-muc "06 Content tham khảo"]   tải file lên thư mục Drive của brand (≤30MB), in link
+  sheet chuyen-ky --tu <mã kỳ cũ> --ids RS-2610-005,CT-2610-003 --xac-nhan "<lời người dùng>"
+                                                       chuyển dòng còn dùng sang file tháng mới, giữ ID cũ
+  sheet doc <TASK-ID> --file bai.md                    tạo Google Doc cho bản viết dài, ghi link vào phiếu
+  sheet posted <CT-ID> <link> [--kenh TikTok] [--dis DIS-…] [--organic Paid] [--nguoi-dang "…"] [--ngay 2026-11-05]
+
+Điểm duyệt — CHỈ chạy sau khi người dùng đã đồng ý trong chat
+  sheet approve <ID[,ID…]> --gate BRIEF|KHO|01|02|03|04|SX --decision duyet|sua|khong-chon --xac-nhan "<lời người dùng>"
+        [--note "…"] [--by "<tên>"] [--task TASK-… (Duyệt 04 – sửa)] [--items CT-001,CT-004 (Duyệt 02 một nhóm; ID = Strategy ID)]
+
+Mã thoát: 0 ok · 1 lỗi dữ liệu · 2 bị chặn bởi quy tắc (đọc thông báo, không cố lách)
+"""
 
 
 def opt(args, name, default=None, multi=False):
@@ -812,9 +85,7 @@ def opt(args, name, default=None, multi=False):
             raise SheetError(f"{name} thiếu giá trị")
         vals.append(args[i + 1])
         del args[i:i + 2]
-    if multi:
-        return vals
-    return vals[-1] if vals else default
+    return vals if multi else (vals[-1] if vals else default)
 
 
 def flag(args, name):
@@ -824,188 +95,271 @@ def flag(args, name):
     return False
 
 
-HELP = """sheet — kho dữ liệu Agent Content
+def read_items(args):
+    if "--json" in args:
+        i = args.index("--json")
+        data = json.loads(args[i + 1])
+        del args[i:i + 2]
+    elif "--file" in args:
+        i = args.index("--file")
+        data = json.loads(Path(args[i + 1]).expanduser().read_text(encoding="utf-8"))
+        del args[i:i + 2]
+    else:
+        data = {}
+        for p in args:
+            if "=" not in p:
+                raise SheetError(f"Cần dạng Cột=giá trị: {p}")
+            k, v = p.split("=", 1)
+            data[k.strip()] = v
+        args.clear()
+    return data if isinstance(data, list) else [data]
 
-Workspace
-  sheet ws-init <thư-mục> --brand "<tên>"     tạo workspace mới (backend local)
-  sheet connect --url <web-app-url> --token <mã> [--sheet-url <link>] [--drive-url <link>]
-                                               chuyển sang Google Sheets (Apps Script)
-  sheet init                                   tạo/bổ sung tab và cột theo schema (không xoá dữ liệu)
-  sheet ping                                   kiểm tra kết nối
-  sheet info                                   brand, backend, đường dẫn workspace
 
-Đọc
-  sheet schema [tab]                           cột và giá trị hợp lệ
-  sheet get <tab> [Cột=giá trị] [Cột~chuỗi] [--cols A,B] [--limit N] [--json]
-  sheet show <ID> [--tab Ban_viet]             toàn bộ một dòng (JSON); bản viết của CT dùng --tab Ban_viet
-  sheet status                                 đếm theo trạng thái + việc đang chờ
-  sheet trace <ID>                             truy ngược Content → Idea → Insight/REF → dữ liệu gốc
-  sheet next-id <tab>                          xem ID kế tiếp
-  sheet seed-demo [second-story]               nạp bộ dữ liệu mẫu vào workspace trống (để thử / dạy học)
+def short(v, n=40):
+    v = str(v).replace("\n", " ")
+    return v if len(v) <= n else v[: n - 1] + "…"
 
-Ghi
-  sheet add <tab> --json '<obj|list>' | --file rows.json | Cột=giá trị ...
-  sheet update <ID> [--tab Ban_viet] Cột=giá trị ... | --json '{...}'
-  sheet request --json '{"Topic":...,"Kênh chính":...}' --xac-nhan "<yêu cầu của người dùng>"
-                                               viết bài riêng không qua Calendar (tạo CT ở 01. Đã lên lịch)
-  sheet move <ID> "<trạng thái mới>" [--note "lý do"]
-  sheet posted <CT-ID> <link> [--kenh TikTok] [--phan-phoi Owned] [--nguoi-dang "..."]
-                                               ghi đã đăng + tạo mốc đo 48 giờ và 7 ngày
 
-Điểm duyệt — CHỈ chạy sau khi người dùng đã đồng ý trong chat
-  sheet approve <ID[,ID…]> --gate BRIEF|KHO|01|02|03|04|SX --decision duyet|sua|khong-chon --xac-nhan "<lời người dùng>"
-                [--note "..."] [--by "<tên>"] [--task PT-... (Duyệt 04 – sửa)] [--items CT-001,CT-002 (Duyệt 02 – duyệt một nhóm bài)]
+def print_table(rows, cols):
+    if not rows:
+        print("(không có dòng nào)")
+        return
+    w = [min(max(len(c), *(len(short(r.get(c, ""))) for r in rows)), 40) for c in cols]
+    print(" | ".join(c.ljust(x) for c, x in zip(cols, w)))
+    print("-+-".join("-" * x for x in w))
+    for r in rows:
+        print(" | ".join(short(r.get(c, "")).ljust(x) for c, x in zip(cols, w)))
 
-Mã thoát: 0 ok · 1 lỗi dữ liệu · 2 bị chặn bởi quy tắc (đọc thông báo, không cố lách)
-"""
+
+def print_check(rep):
+    for k, label in (("ok", "Sẵn sàng"), ("loi", "Cần xử lý"), ("goi_y", "Gợi ý"), ("them", "Cột riêng")):
+        if rep[k]:
+            print(f"\n{label}:")
+            for x in rep[k]:
+                print(f"  • {x}")
+    print("\nKết luận: " + ("file dùng được với Agent Content." if not rep["loi"] else
+                            f"{len(rep['loi'])} mục cần xử lý trước khi agent ghi vào các tab liên quan."))
 
 
 def main(argv):
     args = list(argv)
-    ws_opt = opt(args, "--ws")
+    ws_opt, ky_opt = opt(args, "--ws"), opt(args, "--ky")
     if not args or args[0] in ("help", "-h", "--help"):
         print(HELP)
         return 0
     cmd = args.pop(0)
 
     if cmd == "ws-init":
-        if not args:
-            raise SheetError("Cần đường dẫn thư mục workspace")
         brand = opt(args, "--brand")
-        if not brand:
-            raise SheetError("Cần --brand \"<tên brand>\"")
+        if not args or not brand:
+            raise SheetError("sheet ws-init <thư-mục> --brand \"<tên brand>\"")
         ws = Path(args[0]).expanduser().resolve()
         ws.mkdir(parents=True, exist_ok=True)
         if (ws / CONFIG_NAME).exists():
             raise SheetError(f"{ws} đã là workspace")
-        save_config(ws, {"brand": brand, "backend": "local", "created": today(),
-                         "schema_version": SCHEMA["schema_version"]})
-        tpl = PLUGIN_ROOT / "templates" / "workspace"
-        for f in tpl.iterdir():
+        ky = ky_opt or yymm()
+        save_config(ws, {"brand": brand, "backend": "local", "created": today(), "schema_version": SCHEMA["schema_version"],
+                         "ky_hien_tai": ky, "ky": {ky: {"ghi_chu": "local"}}, "luu_ban_viet": "hoi"})
+        for f in (PLUGIN_ROOT / "templates" / "workspace").iterdir():
             if f.is_file() and not (ws / f.name).exists():
                 (ws / f.name).write_text(f.read_text(encoding="utf-8").replace("{{BRAND}}", brand), encoding="utf-8")
         (ws / "nhap").mkdir(exist_ok=True)
-        e = Engine(ws)
-        e.b.ensure_schema(SCHEMA)
-        e.b.append("Config", [{"ID": "brand", "Giá trị": brand}, {"ID": "schema_version", "Giá trị": str(SCHEMA["schema_version"])},
-                              {"ID": "ngay_tao", "Giá trị": today()}], None, 0)
-        print(f"Đã tạo workspace {ws} (backend local).")
+        e = Flows(ws)
+        e.b.create_template()
+        e.init_hidden(apply=True)
+        print(f"Đã tạo workspace {ws} (lưu thử trên máy, kỳ {ky}).")
         return 0
 
     ws = find_workspace(ws_opt)
+    cfg = load_config(ws)
 
     if cmd == "connect":
-        url, token = opt(args, "--url"), opt(args, "--token")
-        if not url or not token:
-            raise SheetError("Cần --url và --token (lấy từ menu Content Agent → Kết nối Claude trong file Sheets)")
-        cfg = load_config(ws)
-        old = dict(cfg)
-        cfg.update({"backend": "apps-script", "apps_script_url": url, "token": token})
-        for k, o in (("sheet_url", "--sheet-url"), ("drive_url", "--drive-url")):
-            v = opt(args, o)
-            if v:
-                cfg[k] = v
+        url, token, surl = opt(args, "--url"), opt(args, "--token"), opt(args, "--sheet-url")
+        if not url or not token or not surl:
+            raise SheetError("Cần --url, --token (menu Content Agent → Kết nối Claude) và --sheet-url (link file Sheets của kỳ).")
+        ky = ky_opt or cfg.get("ky_hien_tai") or yymm()
+        sid = sheet_id_from_url(surl)
+        info = AppsScriptBackend(url, token, sid).ping()
+        cfg.update({"backend": "apps-script", "apps_script_url": url, "token": token, "ky_hien_tai": ky})
+        cfg.setdefault("ky", {})
+        cfg["ky"] = {k: v for k, v in cfg["ky"].items() if v.get("spreadsheet_id")}
+        cfg["ky"][ky] = {"spreadsheet_id": sid, "sheet_url": surl}
         save_config(ws, cfg)
-        try:
-            e = Engine(ws)
-            info = e.b.ping()
-            e.b.ensure_schema(SCHEMA)
-            cfgrows = {r["ID"] for r in e.b.read("Config")}
-            add = [r for r in ({"ID": "brand", "Giá trị": cfg.get("brand", "")},
-                               {"ID": "schema_version", "Giá trị": str(SCHEMA["schema_version"])}) if r["ID"] not in cfgrows]
-            if add:
-                e.b.append("Config", add, None, 0)
-        except SheetError:
-            save_config(ws, old)
-            raise
-        print(f"Đã kết nối Google Sheets ({info.get('sheet', '')}). Tab và cột đã sẵn sàng.")
+        print(f"Đã kết nối file '{info.get('sheet')}' cho kỳ {ky}. Chưa sửa gì trong file. Kiểm tra cấu trúc:")
+        print_check(Flows(ws, ky).check())
         return 0
 
-    e = Engine(ws)
+    if cmd == "ky":
+        sub = args.pop(0) if args else "list"
+        if sub == "list":
+            for k, v in cfg.get("ky", {}).items():
+                print(("* " if k == cfg.get("ky_hien_tai") else "  ") + k + ("  " + v.get("sheet_url", "") if v.get("sheet_url") else ""))
+            return 0
+        if not args:
+            raise SheetError(f"sheet ky {sub} <mã kỳ>")
+        ky = args.pop(0)
+        if sub == "use":
+            if ky not in cfg.get("ky", {}):
+                raise SheetError(f"Chưa có kỳ {ky}.")
+            cfg["ky_hien_tai"] = ky
+            save_config(ws, cfg)
+            print(f"Đang làm kỳ {ky}.")
+            return 0
+        if sub == "add":
+            if ky in cfg.get("ky", {}):
+                raise SheetError(f"Kỳ {ky} đã có.")
+            if cfg.get("backend") == "apps-script":
+                surl = opt(args, "--sheet-url")
+                if not surl:
+                    raise SheetError("Cần --sheet-url của file Sheets kỳ mới (tạo bản sao từ file mẫu).")
+                sid = sheet_id_from_url(surl)
+                info = AppsScriptBackend(cfg["apps_script_url"], cfg["token"], sid).ping()
+                cfg["ky"][ky] = {"spreadsheet_id": sid, "sheet_url": surl}
+                cfg["ky_hien_tai"] = ky
+                save_config(ws, cfg)
+                print(f"Đã thêm kỳ {ky}: '{info.get('sheet')}'.")
+                print_check(Flows(ws, ky).check())
+            else:
+                cfg.setdefault("ky", {})[ky] = {"ghi_chu": "local"}
+                cfg["ky_hien_tai"] = ky
+                save_config(ws, cfg)
+                e = Flows(ws, ky)
+                e.b.create_template()
+                e.init_hidden(apply=True)
+                print(f"Đã thêm kỳ {ky} (local).")
+            return 0
+        raise SheetError("sheet ky [list | add <mã> | use <mã>]")
+
+    if cmd in ("map", "map-value", "unmap"):
+        m = cfg.setdefault("anh_xa", {"tabs": {}, "cols": {}, "values": {}})
+        for k in ("tabs", "cols", "values"):
+            m.setdefault(k, {})
+        if cmd == "map":
+            tab = args.pop(0) if args else ""
+            if tab not in TABS:
+                raise SheetError(f"Tab chuẩn: {', '.join(TABS)}")
+            newtab = opt(args, "--tab")
+            if newtab:
+                m["tabs"][tab] = newtab
+            elif len(args) == 2:
+                cols = TABS[tab].get("columns", []) + TABS[tab].get("fields", []) + TABS[tab].get("table_columns", []) + TABS[tab].get("optional_columns", [])
+                if args[0] not in cols:
+                    raise SheetError(f"'{args[0]}' không phải cột chuẩn của {tab}. Xem `sheet schema {tab}`.")
+                m["cols"].setdefault(tab, {})[args[0]] = args[1]
+            else:
+                raise SheetError("sheet map <Tab> \"<cột chuẩn>\" \"<cột trong Sheet>\"  |  sheet map <Tab> --tab \"<tên tab>\"")
+        elif cmd == "map-value":
+            if len(args) != 3:
+                raise SheetError("sheet map-value \"<cột chuẩn>\" \"<giá trị chuẩn>\" \"<giá trị trong Sheet>\"")
+            m["values"].setdefault(args[0], {})[args[1]] = args[2]
+        else:
+            m["cols"].get(args[0], {}).pop(args[1], None)
+        save_config(ws, cfg)
+        e = Flows(ws, ky_opt)
+        e.push_mapping()
+        print("Đã lưu ánh xạ. Chạy `sheet check` để kiểm tra lại.")
+        return 0
+
+    e = Flows(ws, ky_opt)
 
     if cmd == "ping":
         info = e.b.ping()
-        print(f"OK — backend {info['backend']} {info.get('sheet') or info.get('where', '')}")
+        print(f"OK — {info['backend']}: {info.get('sheet')} (kỳ {e.ky})")
     elif cmd == "info":
-        cfg = load_config(ws)
         safe = {k: v for k, v in cfg.items() if k not in ("token", "apps_script_url")}
         safe["workspace"] = str(ws)
         print(json.dumps(safe, ensure_ascii=False, indent=2))
+    elif cmd == "check":
+        rep = e.check()
+        print(json.dumps(rep, ensure_ascii=False, indent=1)) if flag(args, "--json") else print_check(rep)
     elif cmd == "init":
-        e.b.ensure_schema(SCHEMA)
-        print(f"Schema v{SCHEMA['schema_version']} đã sẵn sàng ({len(TABS)} tab).")
+        apply = flag(args, "--dong-y")
+        todo, created = e.init_hidden(apply)
+        if not apply:
+            if todo:
+                print("Sẽ tạo (ẩn, không đụng các tab khác): " + ", ".join(s["title"] for s in todo))
+                print("Hỏi người dùng đồng ý rồi chạy `sheet init --dong-y`.")
+            else:
+                print("Đã có đủ tab ẩn. Không cần tạo gì.")
+        else:
+            print("Đã tạo: " + (", ".join(created) or "(không có — đã đủ)") + ". Đã ghi cấu hình vào _Config.")
     elif cmd == "schema":
-        tabs = [args[0]] if args else list(TABS)
-        for t in tabs:
-            if t not in TABS:
-                raise SheetError(f"Không có tab {t}")
+        for t in ([args[0]] if args else list(TABS)):
             s = TABS[t]
-            print(f"## {t} — tab Sheets \"{s.get('title', t)}\"" + (f"  (ID: {s['id_prefix']}…, trạng thái: {s['status_column']})" if s.get("id_prefix") else ""))
-            print("Cột: " + " | ".join(s["columns"]))
+            print(f"## {t} — tab \"{e.title(t)}\"  (ID: {s.get('id_col')}" + (f", trạng thái: {s['status_col']})" if s.get("status_col") else ")"))
+            if s.get("kind") == "form":
+                print("Ô (cột A → giá trị cột C): " + " | ".join(s["fields"]))
+                print("Bảng kế hoạch: " + " | ".join(s["table_columns"]))
+            else:
+                print("Cột: " + " | ".join(e.col(t, c) for c in s["columns"]))
             for c, vals in s.get("enums", {}).items():
                 print(f"  {c}: {' | '.join(vals)}")
             if args:
-                for k, v in s.get("transitions", {}).items():
-                    print(f"  chuyển: {k} → {', '.join(v)}")
+                for c, tr in s.get("transitions", {}).items():
+                    for k, v in tr.items():
+                        print(f"  {c}: {k or '(trống)'} → {', '.join(v) or '(chỉ qua điểm duyệt)'}")
             print()
     elif cmd == "get":
-        if not args:
-            raise SheetError("Cần tên tab")
-        tab = args.pop(0)
-        if tab not in TABS:
-            raise SheetError(f"Không có tab {tab}")
-        cols = opt(args, "--cols")
-        limit = opt(args, "--limit")
-        as_json = flag(args, "--json")
-        rows = e.rows(tab)
+        tab = args.pop(0) if args else ""
+        if tab not in TABS or tab == "Strategy":
+            raise SheetError(f"Tab: {', '.join(t for t in TABS if t != 'Strategy')} (Strategy: `sheet strategy show`)")
+        cols, limit, as_json = opt(args, "--cols"), opt(args, "--limit"), flag(args, "--json")
+        rows = [{k: v for k, v in r.items() if k != "_row"} for r in e.rows(tab)]
         for cond in args:
             if "~" in cond and ("=" not in cond or cond.index("~") < cond.index("=")):
                 k, v = cond.split("~", 1)
                 rows = [r for r in rows if v.lower() in str(r.get(k, "")).lower()]
             elif "=" in cond:
                 k, v = cond.split("=", 1)
-                vals = v.split("|")
-                rows = [r for r in rows if str(r.get(k, "")) in vals]
+                rows = [r for r in rows if str(r.get(k, "")) in v.split("|")]
             else:
                 raise SheetError(f"Điều kiện không hiểu: {cond}")
         if limit:
             rows = rows[: int(limit)]
         if as_json:
             if cols:
-                cl = cols.split(",")
-                rows = [{c: r.get(c, "") for c in cl} for r in rows]
+                rows = [{c: r.get(c, "") for c in cols.split(",")} for r in rows]
             print(json.dumps(rows, ensure_ascii=False, indent=1))
         else:
-            spec = TABS[tab]
-            default = ["ID"] + ([spec["status_column"]] if spec.get("status_column") else [])
-            default += [c for c in spec["columns"] if c not in default][:3]
+            s = TABS[tab]
+            default = [s["id_col"]] + list(s.get("transitions", {}).keys())
+            default += [c for c in s["columns"] if c not in default][:3]
             print_table(rows, cols.split(",") if cols else default)
-            print(f"({len(rows)} dòng)")
+            print(f"({len(rows)} dòng · kỳ {e.ky})")
     elif cmd == "show":
-        tab_o = opt(args, "--tab")
-        tab, row = e.get_row(args[0], tab_o)
-        print(json.dumps(dict(row, _tab=tab), ensure_ascii=False, indent=1))
-    elif cmd == "next-id":
-        t = TABS[args[0]]
-        print(next_id_from(e.rows(args[0]), t["id_prefix"], t.get("id_width", 0)))
+        tab, row = e.get_row(args[0])
+        print(json.dumps(dict({k: v for k, v in row.items() if k != "_row"}, _tab=e.title(tab), _ky=e.ky), ensure_ascii=False, indent=1))
+    elif cmd == "strategy":
+        sub = args.pop(0) if args else "show"
+        if sub == "show":
+            print(json.dumps(e.strategy(), ensure_ascii=False, indent=1))
+        elif sub == "set":
+            e.strategy_set(read_items(args)[0])
+            print("Đã cập nhật Strategy.")
+        elif sub == "plan":
+            rows = read_items(args)
+            e.strategy_plan(rows)
+            print(f"Đã ghi bảng kế hoạch ({len(rows)} dòng Pillar × Kênh).")
+        elif sub == "revise":
+            print(e.strategy_revise(opt(args, "--note", ""), flag(args, "--major")))
+        else:
+            raise SheetError("sheet strategy show | set | plan | revise")
     elif cmd == "add":
-        if not args:
-            raise SheetError("Cần tên tab")
-        tab = args.pop(0)
-        items = read_items(args)
-        ids = e.add(tab, items)
+        tab = args.pop(0) if args else ""
+        conf = opt(args, "--xac-nhan-dinh-huong", "")
+        ids = e.add(tab, read_items(args), conf)
         print("Đã thêm: " + ", ".join(ids))
+        for w in e.warnings:
+            print(f"Lưu ý: {w}")
     elif cmd == "update":
-        tab_o = opt(args, "--tab")
         rid = args.pop(0)
-        changes = read_items(args)[0]
-        e.update(rid, changes, tab_o)
-        print(f"Đã cập nhật {rid}: {', '.join(changes)}")
+        e.update(rid, read_items(args)[0])
+        print(f"Đã cập nhật {rid}.")
     elif cmd == "move":
-        note = opt(args, "--note", "")
+        note, col = opt(args, "--note", ""), opt(args, "--cot")
         if len(args) < 2:
             raise SheetError("sheet move <ID> \"<trạng thái>\"")
-        print(e.move(args[0], args[1], note))
+        print(e.move(args[0], args[1], note, col))
     elif cmd == "approve":
         ids = [x.strip() for x in args.pop(0).split(",") if x.strip()]
         gate, dec, conf = opt(args, "--gate"), opt(args, "--decision"), opt(args, "--xac-nhan", "")
@@ -1014,62 +368,89 @@ def main(argv):
         for rid in ids:
             print(e.approve(rid, gate, dec, conf, note, by, tasks, items))
     elif cmd == "request":
-        conf = opt(args, "--xac-nhan", "")
-        item = read_items(args)[0]
-        rid = e.request(item, conf)
-        print(f"Đã tạo {rid} (yêu cầu riêng) ở '01. Đã lên lịch' — viết bản viết bằng `sheet add Ban_viet --json '{{\"ID\":\"{rid}\"...}}'`.")
+        conf, by = opt(args, "--xac-nhan", ""), opt(args, "--by", "")
+        rid = e.request(read_items(args)[0], conf, by)
+        print(f"Đã tạo {rid} (yêu cầu riêng) ở 'Đã lên lịch'. Tạo phiếu viết: `sheet add Production --json '{{\"Content ID\":\"{rid}\"}}'`.")
+    elif cmd == "brief-nhanh":
+        conf, by = opt(args, "--xac-nhan", ""), opt(args, "--by", "")
+        bid = e.quick_brief(read_items(args)[0], conf, by)
+        print(f"Đã tạo và chốt {bid} (Brief nhanh theo yêu cầu trực tiếp).")
+    elif cmd == "tim-nguon":
+        import hashlib
+        f, all_ky = opt(args, "--file"), flag(args, "--tat-ca-ky")
+        link = args[0] if args else ""
+        fp = ""
+        if f:
+            h = hashlib.sha256()
+            with open(Path(f).expanduser(), "rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 20), b""):
+                    h.update(chunk)
+            fp = "sha256:" + h.hexdigest()[:16]
+        kys = list(cfg.get("ky", {})) if all_ky else [e.ky]
+        found = []
+        for k in kys:
+            ek = e if k == e.ky else Flows(ws, k)
+            try:
+                found += [f"{x} (kỳ {k})" for x in ek.find_source(link, fp)]
+            except SheetError:
+                pass
+        if fp:
+            print(f"Mã tệp: {fp}")
+        print("Đã có: " + ", ".join(found) if found else "Chưa có trong 01 Research.")
+    elif cmd == "upload":
+        if not args:
+            raise SheetError("sheet upload <file>")
+        print("Đã tải lên: " + e.upload(Path(args[0]).expanduser(), opt(args[1:], "--thu-muc", "06 Content tham khảo")))
+    elif cmd == "chuyen-ky":
+        src, ids, conf = opt(args, "--tu"), opt(args, "--ids", ""), opt(args, "--xac-nhan", "")
+        if not src or not ids:
+            raise SheetError("sheet chuyen-ky --tu <mã kỳ cũ> --ids RS-…,CT-… --xac-nhan \"…\"")
+        print(e.carry_over(src, [x.strip() for x in ids.split(",") if x.strip()], conf))
+    elif cmd == "doc":
+        task, f = args.pop(0), opt(args, "--file")
+        if not f:
+            raise SheetError("sheet doc <TASK-ID> --file <bài.md>")
+        print("Đã tạo tài liệu: " + e.doc(task, Path(f).expanduser().read_text(encoding="utf-8")))
     elif cmd == "posted":
         if len(args) < 2:
             raise SheetError("sheet posted <CT-ID> <link>")
-        rid, link = args[0], args[1]
-        rest = args[2:]
-        kenh = opt(rest, "--kenh")
-        _, row = e.get_row(rid, "Calendar")
-        if row["Trạng thái Content"] != "10. Chờ đăng":
-            raise Blocked(f"{rid} đang ở '{row['Trạng thái Content']}' — chỉ ghi đã đăng khi ở '10. Chờ đăng' (đã qua Duyệt 04).")
-        pp = opt(rest, "--phan-phoi", "Owned")
-        who = opt(rest, "--nguoi-dang", "")
-        e._set("Calendar", rid, {"Link bài đăng": link, "Ngày đăng": today()})
-        e.add("Distribution", [{"Content ID": rid, "Kênh": kenh or row.get("Kênh chính", ""), "Ngày đăng": today(),
-                                "Link bài đăng": link, "Loại phân phối": pp, "Người đăng": who}])
-        print(e.move(rid, "11. Đã đăng"))
-        d0 = datetime.now()
-        e.add("Performance", [
-            {"Content ID": rid, "Mốc đo": "48 giờ", "Ngày đến hạn": (d0 + timedelta(days=2)).date().isoformat()},
-            {"Content ID": rid, "Mốc đo": "7 ngày", "Ngày đến hạn": (d0 + timedelta(days=7)).date().isoformat()},
-        ])
-        print("Đã tạo mốc đo 48 giờ và 7 ngày.")
+        ct, link = args.pop(0), args.pop(0)
+        print(e.posted(ct, link, opt(args, "--kenh"), opt(args, "--dis"), opt(args, "--organic", ""),
+                       opt(args, "--nguoi-dang", ""), opt(args, "--ngay", "")))
+    elif cmd == "sync":
+        done = e.sync()
+        print("\n".join(done) if done else "Không có duyệt mới trên Sheets.")
     elif cmd == "status":
+        for x in e.sync():
+            print(f"Đồng bộ: {x}")
         counts, waiting = e.status()
-        cfg = load_config(ws)
-        print(f"Brand: {cfg.get('brand')}  ·  backend: {cfg.get('backend')}")
-        for tab, c in counts.items():
-            if sum(c.values()) == 0:
-                continue
-            print(f"- {tab}: " + ", ".join(f"{k or '(trống)'}: {v}" for k, v in c.items()))
+        print(f"Brand: {cfg.get('brand')} · kỳ {e.ky} · lưu: {'Google Sheets' if cfg.get('backend') == 'apps-script' else 'trên máy (thử)'}")
+        for k, c in counts.items():
+            if sum(1 for _ in c) and any(c.values()):
+                print(f"- {k}: " + ", ".join(f"{a}: {b}" for a, b in c.items()))
         print("\nĐang chờ:" if waiting else "\nKhông có việc nào đang chờ.")
         for w in waiting:
             print(f"  • {w}")
     elif cmd == "trace":
         print("\n".join(e.trace(args[0])))
     elif cmd == "seed-demo":
-        name = args[0] if args else "second-story"
+        name = args[0] if args else "khung-mau"
         path = PLUGIN_ROOT / "templates" / "demo" / f"{name}.json"
         if not path.exists():
             raise SheetError(f"Không có bộ mẫu {name}")
+        if e.rows("Brief") or e.rows("Research"):
+            raise Blocked("Kỳ này đã có dữ liệu — chỉ nạp bộ mẫu vào workspace thử còn trống.")
         demo = json.loads(path.read_text(encoding="utf-8"))
-        order = [("Brief", "BR"), ("Du_lieu_goc", "RAW"), ("Insight", "INS"), ("Content_tham_khao", "REF"), ("Idea", "IDEA")]
-        if any(e.rows(t) for t, _ in order):
-            raise Blocked("Workspace đã có dữ liệu research — chỉ nạp bộ mẫu vào workspace trống (tạo workspace thử riêng).")
-        assigned = {}
-
-        def fill(v):
-            return re.sub(r"\{(BR|RAW|INS|REF):(\d+)\}", lambda m: assigned[m.group(1)][int(m.group(2)) - 1], v) if isinstance(v, str) else v
-        for tab, key in order:
-            items = [{k: fill(v) for k, v in it.items()} for it in demo.get(tab, [])]
-            assigned[key] = e.add(tab, items) if items else []
-        print(f"Đã nạp bộ mẫu {name}: " + ", ".join(f"{k} {len(v)}" for k, v in assigned.items()))
-        print("Brief đang Nháp, Idea đang Mới — người dùng chốt Brief và chọn Idea ưu tiên trước khi lập Strategy/Calendar.")
+        bid = e.add("Brief", [demo["Brief"]])[0]
+        e.logged([e.op("Brief", bid, {"Trạng thái brief": "Đã chốt", "Người chốt": "(bộ mẫu)", "Ngày chốt": today()})],
+                 "BRIEF", bid, "Duyệt", "Bản nháp", "Đã chốt", "(khung mẫu — dữ liệu minh hoạ, không phải dữ liệu thật)")
+        ids = []
+        import re as _re
+        for it in demo["Research"]:
+            it = {k: (_re.sub(r"\{RS:(\d+)\}", lambda m: ids[int(m.group(1)) - 1], v.replace("{RB}", bid)) if isinstance(v, str) else v)
+                  for k, v in it.items()}
+            ids += e.add("Research", [it])
+        print(f"Đã nạp {name}: {bid} (đã chốt) + {len(ids)} dòng Research minh hoạ (chỗ [ ] là chỗ điền dữ liệu thật). Idea đang 'Idea đề xuất'.")
     else:
         raise SheetError(f"Lệnh không có: {cmd}. Chạy `sheet help`.")
     return 0
@@ -1081,3 +462,6 @@ if __name__ == "__main__":
     except SheetError as err:
         print(f"{err.label}: {err}", file=sys.stderr)
         sys.exit(err.code)
+    except json.JSONDecodeError as err:
+        print(f"LỖI: JSON không hợp lệ: {err}", file=sys.stderr)
+        sys.exit(1)

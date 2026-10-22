@@ -3,9 +3,17 @@
 **Mục đích:** hiểu đối thủ, thương hiệu và creator đang nói về chủ đề gì, trình bày như thế nào và có khoảng trống nào đáng khai thác.
 Gồm **A. Content đối thủ & creator (Organic)** và **B. Quảng cáo & Offer**. Học cách triển khai — **không sao chép** câu chữ hay sản phẩm sáng tạo.
 
-Quan sát ghi vào `Du_lieu_goc` (Nhánh = "Nhánh 2 – Cách thị trường triển khai Content", Nhóm nguồn = "Content đối thủ & creator" /
-"Quảng cáo & Offer"): Đối tượng (tài khoản/thương hiệu), Nền tảng, Link, ID nguồn, Ngày đăng, Ngày thu thập, Nội dung gốc = **mô tả ngắn**
-nội dung và cách mở đầu (không chép cả bài), Chỉ số quan sát, Số mẫu đã xem, Trạng thái truy cập, Dữ liệu còn thiếu.
+Quan sát ghi vào tab `01 Research` (`Nhóm kho = Content tham khảo`, `Mức kết luận = Dữ liệu gốc`, `Nhánh nghiên cứu` = Content đối thủ / Creator |
+Quảng cáo & Offer): `Nguồn / nền tảng` (thương hiệu · kênh) · `Link nguồn` · `Ngày thu thập` (ngày đăng ghi kèm) · `Quan sát / trích dẫn gốc` = **mô tả ngắn**
+nội dung và cách mở đầu (không chép cả bài) · `Chỉ số công khai` · `Số mẫu đã xem` · `Ghi chú / giới hạn` (truy cập, còn thiếu).
+
+**Các trường phân tích trong các bảng dưới** ghi gộp vào dòng tổng hợp: Chủ đề, Hook, Angle, Format, Key Message, CTA → `Topic / Hook / Angle / Format`
+(có nhãn) · Nhận xét cách làm, Lời hứa, Offer, Bằng chứng, Điểm chuyển đổi → `Quan sát / trích dẫn gốc` · Nhận định của AI → `Insight / giả thuyết` ·
+Vùng Content (Đã bão hòa / Chưa được làm tốt / Đang bị bỏ trống), Số mẫu / tần suất → đầu `Ghi chú / giới hạn` · Insight liên quan → `Insight ID liên quan` ·
+Bằng chứng (RAW) → `Reference ID liên quan`. Loại bản ghi (Mẫu content / Mẫu lặp / Khoảng trống / Bản đồ Offer) ghi ở đầu `Quan sát / trích dẫn gốc`.
+
+> Nghiên cứu sâu **một kênh TikTok cụ thể** (từng video, định hướng kênh, thư viện cấu trúc kịch bản): xem `tiktok-channel-deep-dive.md`.
+> Phân tích **một video/bài người dùng gửi**: xem `../content-reference.md`.
 
 ## A. Content đối thủ và Creator
 Chọn thương hiệu/creator phù hợp để so sánh — bắt đầu với khoảng **3–5 đối thủ ưu tiên**, đúng kênh và thời gian người dùng đã xác nhận
@@ -22,10 +30,10 @@ Chọn thương hiệu/creator phù hợp để so sánh — bắt đầu với 
 Không đọc được like/comment hoặc lỗi → **không tự điền số**, vẫn phân tích cấu trúc bằng phần truy cập được.
 Không áp một chỉ số chung để so sánh thành công giữa các nền tảng.
 
-**Bình luận dưới video/bài đối thủ** có câu hỏi, vấn đề của khách → ghi riêng vào `Du_lieu_goc` với Nhánh = Nhánh 1, Nhóm nguồn =
-Customer Voice (nguyên văn) — một nền tảng phục vụ cả hai nhánh. Báo RAW ID cho bộ điều phối gom vào Kho Insight.
+**Bình luận dưới video/bài đối thủ** có câu hỏi, vấn đề của khách → ghi riêng dòng `Nhóm kho = Insight khách hàng`, `Nhánh nghiên cứu = Tiếng nói khách hàng`,
+`Mức kết luận = Dữ liệu gốc` (nguyên văn, không lưu tên người viết) — một nền tảng phục vụ cả hai nhánh. Báo RS ID cho bộ điều phối gom vào Insight.
 
-### Trường phải phân tích cho từng nội dung (→ `Content_tham_khao`, Loại bản ghi = Mẫu content, Nhóm tham khảo = Organic)
+### Trường phải phân tích cho từng nội dung (→ dòng Content tham khảo, loại Mẫu content, Organic)
 | Trường | Cột |
 |---|---|
 | Topic | Chủ đề |
@@ -66,9 +74,9 @@ thông điệp, CTA · (6) Điểm chuyển đổi — dẫn về đâu, yêu c�
 lời hứa, Offer, CTA trong mẫu · khoảng giá/ưu đãi quan sát được tại thời điểm nghiên cứu · số đối thủ cùng dùng một kiểu thông điệp/Offer.
 
 **Giới hạn:** thư viện quảng cáo công khai không cho biết CPA, CTR, doanh thu, tỷ lệ chuyển đổi hay ngân sách thật. Quảng cáo chạy lâu chỉ là tín
-hiệu tham khảo, không phải bằng chứng có lãi — ghi vào `Nhận định của AI`.
+hiệu tham khảo, không phải bằng chứng có lãi — ghi vào `Insight / giả thuyết` như nhận định của AI.
 
-### Đầu ra trung gian — Bản đồ Quảng cáo & Offer (→ `Content_tham_khao`)
+### Đầu ra trung gian — Bản đồ Quảng cáo & Offer (→ dòng Content tham khảo, Nhánh nghiên cứu = Quảng cáo & Offer)
 - `Mẫu content` / Nhóm tham khảo = Ads: từng quảng cáo đáng học (URL, Hook, Key Message, CTA, Lời hứa chính, Offer, Bằng chứng sử dụng, Điểm chuyển đổi).
 - `Bản đồ Offer` / Nhóm tham khảo = Ads hoặc Offer: lời hứa, kiểu ưu đãi, bằng chứng, CTA đang phổ biến kèm `Số mẫu / tần suất`;
   cách tiếp cận còn ít xuất hiện trong phạm vi đã khảo sát.

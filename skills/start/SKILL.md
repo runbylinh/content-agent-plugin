@@ -21,35 +21,44 @@ Bạn là đầu mối điều phối: quyết định bước nào chạy, gi�
 - Chưa có → chạy skill **setup**.
 
 ## 2. Đọc tình hình
-`sheet status` (đếm theo trạng thái + danh sách "Đang chờ"). Tóm tắt cho người dùng trong 3–6 dòng:
-kho Research có gì (bao nhiêu Insight, Content tham khảo, còn hạn quét lại không), Strategy / Calendar đang ở đâu, bao nhiêu Content chờ
+`sheet status` (tự đồng bộ mục người dùng đã duyệt trên Sheets, đếm theo trạng thái, danh sách "Đang chờ"). Mỗi kỳ (tháng) là một file Sheets — `sheet ky`
+cho biết kỳ đang làm. Có ⚠ lỗi đọc tab → chạy `sheet check` và skill **setup** (kiểm tra) trước. Tóm tắt cho người dùng trong 3–6 dòng:
+tab 01 Research có gì (Insight, Content tham khảo, Idea), Strategy kỳ này / lịch đang ở đâu, bao nhiêu Content chờ
 duyệt chữ / chờ sản xuất / chờ duyệt cuối / chờ đăng / đến hạn đo.
 
 ## 3. Chọn bước tiếp theo
-Nếu người dùng nói rõ việc ("viết CT-004", "viết caption bài sale", "dựng video CT-002-TT", "chỉ research đối thủ", "chỉ lập lịch tháng 12",
+**Nhận diện yêu cầu bằng lời thường** (không bắt người dùng nhớ lệnh):
+| Người dùng nói / gửi | Skill |
+|---|---|
+| Gửi file video / link / transcript + "phân tích video này", "video này hay, làm cho thương hiệu tôi", "học cách mở đầu này nhưng viết cho brand tôi", "chuyển video này thành carousel", "tạo 5 Idea từ video tôi gửi", "research thêm về chủ đề trong video" | **content-reference** |
+| "Nghiên cứu kênh TikTok này / @x", "kênh này làm nội dung theo hướng nào", "so sánh kênh @x và @y", "phân tích kênh của mình", "bóc cấu trúc kịch bản kênh này" (kể cả "… rồi viết kịch bản cho tôi") | **research** (chế độ kênh TikTok) |
+| Chỉ nghiên cứu → dừng sau báo cáo. Nghiên cứu + viết → các skill tự nối tiếp, không bắt gọi lại từng skill. Đổi chiến lược chính thức → strategy (Duyệt 01). Đưa Idea vào kế hoạch → calendar (Duyệt 02). Kịch bản lẻ → write qua `sheet request` (không ép lập lịch). | |
+
+Nếu người dùng nói rõ việc ("viết CT-2611-004", "viết caption bài sale", "dựng video CT-2611-002-TT", "chỉ research đối thủ", "chỉ lập lịch tháng 12",
 "tái định dạng video này") → đi thẳng skill đó. **Không bắt chạy lại Research hay Strategy** khi việc người dùng giao không cần
 (ví dụ đã có Strategy thì lập lịch luôn; viết bài riêng thì không cần Calendar). Mỗi skill tự kiểm tra dữ liệu hiện có trước.
 Không thì đề xuất theo thứ tự ưu tiên:
 
 | Tình huống | Skill |
 |---|---|
-| Có mục chờ người dùng duyệt (03, 09, Strategy/Lịch chờ duyệt) | Trình duyệt mục đó trước (gọi skill sở hữu: write / produce / strategy / calendar) |
-| Phiếu sản xuất Thiếu tư liệu / Cần cập nhật / Dừng | **produce** |
+| Có mục chờ người dùng duyệt (Brief, Strategy, lịch, chữ, sản phẩm cuối) | Trình duyệt mục đó trước (gọi skill sở hữu: research / strategy / calendar / write / produce) |
+| Phiếu sản xuất Thiếu tư liệu / Cần sửa / Tạm dừng | **produce** |
 | Có mốc đo đến hạn | **track** |
 | Chưa có Brief đã chốt, hoặc kho trống, hoặc người dùng muốn research | **research** |
-| Có Idea Mới chờ người dùng chọn | Trình Idea để chọn (gate KHO, theo `loc-idea.md` mục 3) |
+| Có Idea đề xuất chờ người dùng chọn | Trình Idea để chọn (gate KHO, theo `loc-idea.md` mục 3) |
 | Có kho Research nhưng chưa có Strategy đã duyệt | **strategy** |
-| Strategy đã duyệt, chưa có Lịch đã duyệt (hoặc cần lịch kỳ mới) | **calendar** |
-| Có Content `01. Đã lên lịch` / `04. Cần sửa chữ` | **write** |
-| Có Content `05. Đã duyệt chữ` cần ảnh/video | **produce** |
-| Có Content `10. Chờ đăng` | Nhắc người dùng đăng, rồi **track** để ghi link |
+| Strategy đã duyệt, chưa có lịch đã duyệt | **calendar** |
+| Sang tháng mới, chưa có file kỳ mới | **setup** (kỳ mới) rồi **strategy** |
+| Có Content `Đã lên lịch` / `Cần sửa chữ` | **write** |
+| Có Content `Đã duyệt chữ` cần ảnh/video | **produce** |
+| Có Content `Chờ đăng` | Nhắc người dùng đăng, rồi **track** để ghi link |
 
 Hỏi một câu: "Mình làm <bước> nhé?" — người dùng đồng ý thì gọi skill đó (Skill tool: `content-agent:<tên>`).
 
 ## 4. Chế độ chạy cả luồng
 Người dùng muốn "chạy hết từ đầu": research (xác nhận phạm vi, chọn Idea ưu tiên) → strategy (Duyệt 01) → calendar (Duyệt 02) → write (Duyệt 03) → produce (Duyệt 04).
 - Mỗi điểm duyệt là **điểm dừng thật**: trình bày, hỏi, kết thúc lượt, chờ trả lời.
-- Không chạy lại Research nếu kho còn hạn (`Ngày cần quét lại` chưa tới) và người dùng không yêu cầu.
+- Không chạy lại Research nếu đợt gần nhất còn dùng được và người dùng không yêu cầu (đọc cả kỳ trước: `sheet --ky <YYMM> get Research`).
 - Phiên dài: sau mỗi giai đoạn, đọc lại trạng thái bằng `sheet status` thay vì dựa vào trí nhớ hội thoại. Có thể gợi ý người dùng mở phiên
   mới cho giai đoạn tiếp theo — dữ liệu đã nằm trong kho.
 

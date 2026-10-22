@@ -11,7 +11,7 @@
 3. **Không lách lệnh `sheet`.** Bị CHẶN (mã thoát 2) thì đọc thông báo, làm đúng bước còn thiếu hoặc hỏi người dùng. Không sửa
    file dữ liệu bằng tay, không gọi Google Sheets theo đường khác.
 4. **Không sửa âm thầm thứ đã duyệt.** Strategy/Calendar đã duyệt → tạo phiên bản mới. Nội dung chữ đã duyệt → mở lại bằng
-   `sheet move <ID> "04. Cần sửa chữ" --note "lý do"` rồi trình duyệt lại.
+   `sheet move <CT> "Cần sửa chữ" --note "lý do"` (Strategy: `sheet strategy revise`) rồi trình duyệt lại.
 5. **Không tự đăng bài, không nhắn tin, không bình luận, không theo dõi tài khoản** trên bất kỳ nền tảng nào.
 
 ## B. Research
@@ -21,7 +21,7 @@
 8. **File bối cảnh (business.md, brand.md) chỉ là bối cảnh**, không bao giờ là bằng chứng research.
 9. **Dữ liệu gốc → Mẫu lặp → Giả thuyết → Kết luận.** Một comment, một video viral, một quảng cáo chạy lâu chưa phải insight.
    Ghi rõ `Phần suy luận` và `Độ tin cậy` (Cao / Trung bình / Thấp). Insight luôn là giả thuyết cho tới khi người phụ trách duyệt.
-10. **Tách quan sát khỏi nhận định.** Nguyên văn nằm ở `Du_lieu_goc` / cột nguyên văn; diễn giải của AI nằm ở cột tóm tắt, nhận xét.
+10. **Tách quan sát khỏi nhận định.** Nguyên văn nằm ở `Quan sát / trích dẫn gốc` (dòng Dữ liệu gốc); diễn giải của AI nằm ở `Insight / giả thuyết`.
 11. **View không phải nhu cầu, cũng không phải doanh thu.** Lượt xem, like, upvote chỉ là tín hiệu tham khảo.
 12. **Không sao chép đối thủ.** Chỉ phân tích logic (chủ đề, angle, cấu trúc hook, cách đóng gói offer). Chỉ giữ nguyên văn với
     Customer Voice — tiếng nói thật của khách.
