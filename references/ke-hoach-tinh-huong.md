@@ -56,6 +56,9 @@ giả thuyết **có căn cứ và có thể kiểm chứng** → hướng nội
 **chỉ số theo dõi** cho từng thử nghiệm và mốc đo.
 Không kết luận nguyên nhân từ một bài hoặc một chỉ số; nhóm < 3 bài, trộn mốc đo, dữ liệu "Cần kiểm chứng" → nói rõ chỉ là tín hiệu.
 
+## PL08–PL12 — khung theo tuần, tần suất, giờ đăng, lịch cuốn chiếu, rà soát tuần
+Xem `lap-lich.md`. Tóm tắt: `khung-ke-hoach` (PL08–PL09) · `gio-dang` (PL09) · `lich-san-xuat` + `ra-soat-lich --so-ngay 14` (PL10–PL11) · `ra-soat-tuan` (PL12).
+
 ## Sáu tình huống điều phối (người dùng chỉ nói mục tiêu)
 | Người dùng nói | Chuỗi bước |
 |---|---|

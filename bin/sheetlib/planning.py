@@ -27,6 +27,7 @@ TUYEN_LIB = [
 LEAD_DAYS = {"Bài chữ": 2, "Email": 2, "Bài blog": 4, "Ảnh đơn": 3, "Carousel": 4, "Video ngắn": 5, "Video dài": 10, "Khác": 4}
 DONE_CT = ("Chờ đăng", "Đã đăng", "Đã đo", "Tạm hoãn")
 NOT_STARTED = ("", "Đã lên lịch", "Tạm hoãn")
+PROD_DONE = ("Đạt QA", "Hoàn thành")
 
 
 def fold(x):
@@ -144,7 +145,7 @@ class PlanningMixin:
         return {"ideas": ideas, "nhom_trung": groups}
 
     # ------------------------------------------------------------ PL04 + PL06: rà soát Calendar
-    def review_calendar(self, rows=None, tu=None, den=None, cap=None, hom_nay=None):
+    def review_calendar(self, rows=None, tu=None, den=None, cap=None, hom_nay=None, moc=None):
         """Trả danh sách vấn đề (mức độ, nhóm, ID, vấn đề, đề xuất) + bảng phân bổ. Không ghi gì."""
         cap = cap or {}
         lead = dict(LEAD_DAYS, **cap.get("so_ngay_chuan_bi", {}))
@@ -312,6 +313,33 @@ class PlanningMixin:
             miss = [c for c in ("CTA", "Người phụ trách", "Mục tiêu Content") if not r.get(c) and not r.get("Parent Content ID")]
             if miss:
                 add("Thấp", "Thiếu thông tin", r["Content ID"], f"Thiếu {', '.join(miss)}.", "Bổ sung trước khi trình duyệt/viết.")
+        # 6b. mốc Campaign (khung kế hoạch đã duyệt hoặc --moc): bài đăng sau khi Campaign kết thúc, Campaign chưa có bài
+        for name, m in (moc or {}).items():
+            den_c, tu_c = pdate(m.get("den")), pdate(m.get("tu"))
+            mine = [r for r in rows if fold(r.get("Campaign / Hoạt động", "")) == fold(name)]
+            for r in mine:
+                d = pdate(r.get("Ngày đăng dự kiến"))
+                if den_c and d and d > den_c and r.get("Trạng thái Content") not in ("Đã đăng", "Đã đo"):
+                    add("Cao", "Campaign", r["Content ID"], f"Bài của '{name}' đăng {d.isoformat()}, sau khi Campaign kết thúc ({den_c.isoformat()}).",
+                        "Dời lên trước hạn (kiểm kịp sản xuất), đổi vai trò bài (chăm sóc sau Campaign) hoặc bỏ — trình phương án, chờ duyệt.")
+            win_a, win_b = pdate(tu), pdate(den)
+            overlap = (not win_b or not tu_c or tu_c <= win_b) and (not win_a or not den_c or den_c >= win_a)
+            if overlap and not mine and (not den_c or den_c >= now_d):
+                add("Trung bình", "Campaign", name, f"Campaign '{name}' ({m.get('tu', '?')} → {m.get('den', '?')}) chưa có bài nào trong lịch.",
+                    "Thêm bài theo tiến độ Campaign (trước mở bán: quan tâm · mở bán: chuyển đổi · sau: chăm sóc), hoặc xác nhận Campaign không cần Content.")
+        # 6c. phiếu sản xuất (Design/Video) quá hạn → dời hoặc bài dự phòng đã sẵn sàng
+        ready = [r for r in roots if r.get("Trạng thái Content") in ("Chờ đăng", "Đã duyệt chữ") or "[Dự phòng" in r.get("Ghi chú", "")]
+        by_ct = {r["Content ID"]: r for r in rows}
+        for t in self._safe("Production"):
+            h = pdate(t.get("Hạn hoàn thành"))
+            ct = t.get("Content ID", "")
+            if h and h < now_d and t.get("Trạng thái sản xuất") not in PROD_DONE and ct in by_ct \
+                    and by_ct[ct].get("Trạng thái Content") not in ("Đã đăng", "Đã đo", "Chờ đăng"):
+                alt = [r["Content ID"] for r in ready if r["Content ID"] != ct][:3]
+                add("Cao", "Sản xuất quá hạn", [ct, t.get("Task ID", "")],
+                    f"Phiếu {t.get('Task ID')} ({t.get('Loại nhiệm vụ')}) quá hạn {h.isoformat()}, đang '{t.get('Trạng thái sản xuất') or 'chưa nhận'}'.",
+                    "Dời ngày đăng " + ct + (f", hoặc thay bằng bài đã sẵn sàng: {', '.join(alt)}" if alt else ", hoặc đổi Format nhẹ hơn") +
+                    " — trình phương án, chờ duyệt; không đăng bài chưa duyệt.")
         # 7. nguồn lực
         load_fmt, load_person = {}, {}
         for r in rows:

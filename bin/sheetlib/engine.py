@@ -328,6 +328,8 @@ class Engine:
             if it.get("Strategy ID") and it["Strategy ID"] != sid:
                 raise Blocked(f"Strategy ID '{it['Strategy ID']}' không khớp Strategy đã duyệt của kỳ ({sid}).")
             it["Strategy ID"] = sid
+            if st.get("Phiên bản") and not it.get("Phiên bản Strategy"):
+                it["Phiên bản Strategy"] = st["Phiên bản"]
             pillars = {r.get("Content Pillar") for r in self.strategy()["table"]}
             if not it.get("Content Pillar") or it["Content Pillar"] not in pillars:
                 raise Blocked(f"Content Pillar '{it.get('Content Pillar', '')}' không có trong kế hoạch Strategy ({', '.join(sorted(p for p in pillars if p)) or 'trống'}).")

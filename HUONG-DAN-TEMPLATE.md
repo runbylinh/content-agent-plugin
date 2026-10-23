@@ -42,6 +42,10 @@ Plugin 0.9.0 đã ghi được tuyến Content, việc Content cần làm, ngu�
    chạy một lần: `sheet map-value "Giai đoạn phễu" "Sau mua" "Giữ chân / Tái mua"` (skill setup sẽ nhắc khi kiểm tra file).
 3. Tab **02 Strategy** (tuỳ chọn): thêm khối "HÀNH TRÌNH & PHỄU" ngay dưới phần 1 để học viên ghi Funnel Map (mỗi nhóm khách: giai đoạn, nhu cầu, rào cản,
    hành động muốn thúc đẩy, **Điểm nghẽn**). Chưa có khối này thì Agent ghi tóm tắt vào ô `Vấn đề / Insight trọng tâm` và trình bản đầy đủ khi Duyệt 01.
+4. (0.10.0) Tab **03 Calendar** có thể thêm `Giờ đăng dự kiến`, `Múi giờ`, `Căn cứ giờ đăng`, `Phiên bản Strategy`; tab **01 Research** có thể thêm `Loại cơ hội`,
+   `Nhiệm vụ Content`, `Hướng Content`, `Lý do ưu tiên`; tab **02 Strategy** có thể thêm nhãn `Hành trình khách hàng & điểm nghẽn` (cột nhãn như các ô khác).
+   Tab **05 Distribution**: dặn học viên ghi **cả giờ** ở `Ngày đăng thực tế` (vd 2026-11-03 20:15) để Agent so sánh giờ đăng.
+   Không cần tab "02b Kế hoạch đăng": khung kế hoạch = bảng PHẦN 2 của 02 Strategy + khung đã duyệt lưu trong workspace.
 Sửa xong chạy mục 2 (kiểm tra file mẫu với plugin).
 
 ## Cập nhật sau này

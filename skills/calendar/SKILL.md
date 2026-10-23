@@ -10,7 +10,8 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 
 **Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/nguyen-tac.md`, `trang-thai.md`, `ke-hoach.md`
 (làm đúng các bước), **`pheu.md`** (thứ tự giai đoạn → tuyến → Topic → Format → ngày; ba cân bằng; lịch cuốn chiếu 7–14 ngày),
-`ke-hoach-tinh-huong.md` (PL01–PL07 — chọn đúng tình huống), `kenh-format.md`. Phân phối/nguồn Content khi cần: `kien-thuc/phan-phoi-chuyen-doi.md`,
+`ke-hoach-tinh-huong.md` (PL01–PL07 — chọn đúng tình huống), **`lap-lich.md`** (PL08–PL12: khung theo tuần, tần suất gốc/chuyển thể/lượt đăng, giờ đăng theo dữ liệu
+hoặc thử nghiệm, lịch cuốn chiếu, lịch sản xuất tính ngược, rà soát tuần, chẩn đoán đúng cấp), `kenh-format.md`. Phân phối/nguồn Content khi cần: `kien-thuc/phan-phoi-chuyen-doi.md`,
 `kien-thuc/nguon-content.md`. Luôn nói tiếng Việt.
 **Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — **pull** trước khi đọc (đầu phiên, khi người dùng vừa sửa/duyệt trên Sheets), **push** sau mỗi nhóm thay đổi, trước khi trình duyệt và trước khi kết thúc. Subagent không pull/push — bộ điều phối pull trước khi giao, push sau khi nhận.
 
@@ -23,6 +24,8 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 - Lịch cũ / Performance (kể cả kỳ trước: `sheet --ky <YYMM> get Performance --json`) để tránh trùng và học kết quả.
 - Strategy có điểm nghẽn / Funnel Matrix → lấy làm thứ tự ưu tiên. Có số liệu: `sheet pheu` (cả kỳ trước) để thấy giai đoạn nào đang thiếu/nghẽn.
 - Hỏi: khoảng thời gian (mặc định **chi tiết 7–14 ngày tới**, các tuần sau ở mức khung), số bài làm được/tuần, ai phụ trách, hoạt động/mốc bán hàng **đã xác nhận**.
+  Đã có khung đã duyệt (`sheet status`, `sheet khung-ke-hoach --xem`) → dùng luôn năng lực + mốc trong khung, không hỏi lại.
+- Mỗi bài có giờ đăng + múi giờ + căn cứ (`Giờ đăng dự kiến`, `Múi giờ`, `Căn cứ giờ đăng`): dữ liệu kênh → thời điểm kinh doanh → khung thử nghiệm. **Không nói "giờ vàng".**
 
 ## Chọn tình huống trước (`ke-hoach-tinh-huong.md`)
 | Người dùng muốn | Tình huống | Lệnh kiểm |
@@ -34,6 +37,11 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 | Một nội dung gốc ra nhiều kênh | PL05 | phiên bản có `Parent Content ID` + `Loại chuyển đổi` |
 | **Chỉ rà soát / chỉnh lịch đang có** | PL06 | `ra-soat-lich` → phương án → `so-sanh-lich` → duyệt → `ap-dung-lich` — **không lập lại cả lịch** |
 | Kết quả đăng → chỉnh kỳ sau | PL07 | `sheet hieu-qua --theo …` → giả thuyết → phương án như PL06 |
+| Strategy đã duyệt → khung 4 tuần (hoặc theo Campaign) | PL08 | `sheet khung-ke-hoach --nang-luc … --moc …` → duyệt → `--luu --xac-nhan` |
+| Tần suất & giờ đăng | PL09 | `khung-ke-hoach` (gốc / chuyển thể / lượt đăng) · `sheet gio-dang [--kenh]` · thử: `gio-dang --thu "12:00,20:00" --ra …` |
+| Calendar cuốn chiếu 7–14 ngày | PL10 | `lap-lich.md` mục 4 · `lich-san-xuat --so-ngay 14` · `ra-soat-lich --file … --so-ngay 14` → Duyệt 02 |
+| Kiểm tính khả thi | PL11 | `ra-soat-lich` (quá tải, trùng, lệch phễu/tuyến, Campaign, phiếu quá hạn) + `lich-san-xuat` |
+| Rà soát & điều chỉnh hằng tuần | PL12 | `sheet ra-soat-tuan` → phương án → `so-sanh-lich` → duyệt → `ap-dung-lich` |
 Chuỗi, thứ tự, ưu tiên, loại chuyển đổi: ghi cột `Chuỗi / Series`, `Thứ tự trong chuỗi`, `Ưu tiên`, `Loại chuyển đổi` (lệnh tự ghi thẻ vào Ghi chú nếu file chưa có cột).
 
 ## Lịch cho sản phẩm / chiến dịch (UC12)

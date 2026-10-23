@@ -53,7 +53,7 @@ eq   "mọi thay đổi gộp thành MỘT lệnh ghi" '"so_lenh": 1,' bash -c "
 ok   "push" PUSH
 eq   "bài đầu tiên dùng lại dòng 4 có sẵn mặc định (Content ID ở A4)" "CT-2611-001" $SIM cell "$G" "03 Calendar" A4
 ok   "đọc lại" PULL
-eq   "thẻ Chuỗi lưu vào Ghi chú (file chưa có cột)" "[Chuỗi: Chọn đồ]" bash -c "python3 '$ROOT/bin/sheet' --ws '$WS' show CT-2611-001 | python3 -c \"import json,sys; print(json.load(sys.stdin)['Ghi chú'])\""
+eq   "thẻ Chuỗi + phiên bản Strategy lưu vào Ghi chú (file chưa có cột)" "[Strategy v: v1.0] [Chuỗi: Chọn đồ]" bash -c "python3 '$ROOT/bin/sheet' --ws '$WS' show CT-2611-001 | python3 -c \"import json,sys; print(json.load(sys.stdin)['Ghi chú'])\""
 ok   "thêm bài 2 → dòng 5" S add Calendar --json '{"Content Pillar":"Chọn đồ","Kênh chính":"TikTok","Format gốc":"Video ngắn","Chủ đề (Topic)":"Kiểm vải"}'
 ok   "push" PUSH
 eq   "bài 2 ở dòng 5" "CT-2611-002" $SIM cell "$G" "03 Calendar" A5

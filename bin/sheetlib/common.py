@@ -124,10 +124,14 @@ def save_config(ws, cfg):
 META_COLS = {
     "Calendar": {"Chuỗi / Series": "Chuỗi", "Thứ tự trong chuỗi": "Thứ tự", "Ưu tiên": "Ưu tiên",
                  "Loại chuyển đổi": "Chuyển đổi", "Loại viết": "Loại viết",
-                 "Tuyến Content": "Tuyến", "Việc Content cần làm": "Việc", "Loại phân phối": "Phân phối", "Nguồn Content": "Nguồn"},
+                 "Tuyến Content": "Tuyến", "Việc Content cần làm": "Việc", "Loại phân phối": "Phân phối", "Nguồn Content": "Nguồn",
+                 "Giờ đăng dự kiến": "Giờ", "Múi giờ": "Múi giờ", "Căn cứ giờ đăng": "Căn cứ giờ", "Phiên bản Strategy": "Strategy v"},
+    "Research": {"Loại cơ hội": "Loại", "Nhiệm vụ Content": "Nhiệm vụ", "Hướng Content": "Hướng", "Lý do ưu tiên": "Lý do ưu tiên"},
     "Production": {"Phiên bản": "Phiên bản"},
 }
-NOTE_COL = {"Calendar": "Ghi chú", "Production": "Ghi chú"}
+NOTE_COL = {"Calendar": "Ghi chú", "Production": "Ghi chú", "Research": "Ghi chú / giới hạn"}
+# Ô tuỳ chọn của 02 Strategy: file chưa có nhãn này → ghi thành khối "[Hành trình] …" trong ô dự phòng.
+FORM_OPTIONAL = {"Hành trình khách hàng & điểm nghẽn": ("Vấn đề / Insight trọng tâm", "[Hành trình]")}
 # Tên gọi khác người dùng/agent hay dùng → giá trị chuẩn trong schema (rồi mới ánh xạ sang giá trị thật của file qua map-value).
 VALUE_ALIASES = {"Giai đoạn phễu": {"Giữ chân / Tái mua": "Sau mua", "Giữ chân/Tái mua": "Sau mua", "Giữ chân": "Sau mua",
                                      "Tái mua": "Sau mua", "Nhận biết": "Biết", "Awareness": "Biết", "Consideration": "Cân nhắc",

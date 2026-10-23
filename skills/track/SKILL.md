@@ -11,6 +11,8 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 **Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/do-luong.md`, `nguyen-tac.md`, `trang-thai.md`; chẩn đoán theo phễu: `pheu.md` mục 4, 9;
 Organic → Paid, tái phân phối: `kien-thuc/phan-phoi-chuyen-doi.md`. Đọc theo phễu bằng `sheet pheu` và `sheet hieu-qua --theo "Giai đoạn phễu" | "Tuyến Content"` —
 nhiều view không có nghĩa Marketing hiệu quả; xác định đúng tầng cần sửa (bài · kế hoạch · chiến lược · ngoài Content).
+Hằng tuần: `sheet ra-soat-tuan` (chẩn đoán theo cấp + mức bằng chứng, `lap-lich.md` mục 6–7) rồi chuyển phương án lịch cho skill **calendar**.
+Ghi **giờ đăng thực tế** vào `Ngày đăng thực tế` của 05 Distribution (vd `2026-11-03 20:15`) để `sheet gio-dang` so sánh được.
 Luôn nói tiếng Việt.
 **Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — **pull** trước khi đọc (đầu phiên, khi người dùng vừa sửa/duyệt trên Sheets), **push** sau mỗi nhóm thay đổi, trước khi trình duyệt và trước khi kết thúc. Subagent không pull/push — bộ điều phối pull trước khi giao, push sau khi nhận.
 

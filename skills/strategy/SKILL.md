@@ -39,6 +39,16 @@ Kết quả phân tích video / kênh tham khảo (skill content-reference, rese
   hỏi người dùng. Đồng ý: Strategy đang Bản nháp/Cần chỉnh sửa → `sheet strategy set/plan`; đã duyệt → `sheet strategy revise --note "<lý do, RS-…>"`
   rồi sửa → **Duyệt 01**. Ghi căn cứ vào ô `Căn cứ Brief ID / Research ID`. Không sửa Strategy chỉ vì một video hay.
 
+## Bốn tình huống Strategy (ST01–ST04)
+| Tình huống | Làm | Lệnh |
+|---|---|---|
+| **ST01** Research → cơ hội Content | Đọc kho (không research lại) → gom nhóm, loại trùng, đánh dấu thiếu căn cứ → 5–10 cơ hội có: ID (RS-…), tên, nhóm khách, vấn đề, nguồn, nhiệm vụ Marketing, hướng Content, độ tin cậy, ưu tiên + lý do → người dùng chọn (gate KHO) | `sheet co-hoi` · ghi nhận định: `sheet update RS-… --json '{"Nhiệm vụ Content":"…","Hướng Content":"…","Lý do ưu tiên":"…","Loại cơ hội":"Cơ hội"}'` |
+| **ST02** Business Context + Research → Strategy | Bảng **Nhiệm vụ Content ưu tiên** (Mục tiêu Marketing → vấn đề khách → cơ hội → kết quả mong muốn) → 8 quyết định → Duyệt 01 | `strategy set/plan` |
+| **ST03** Nhiều nhóm khách | Funnel Map **riêng** từng nhóm có hành trình khác (vd người mua / người bán lại) → ô `Hành trình khách hàng & điểm nghẽn` (file chưa có ô → lệnh ghi khối `[Hành trình]` vào ô Vấn đề / Insight) | `strategy set --json '{"Hành trình khách hàng & điểm nghẽn":"Nhóm A: … Điểm nghẽn: Cân nhắc. Nhóm B: …"}'` |
+| **ST04** Rà soát Strategy | Thiếu đầu vào, thiếu bằng chứng, Research ID sai, Pillar phân mảnh/trùng, thiếu giai đoạn điểm nghẽn, tuyến trùng, tỷ lệ phễu không căn cứ, có ngày giờ đăng trong Strategy → **đề xuất**, không tự sửa bản đã duyệt | `sheet ra-soat-strategy` (chạy cả trước khi trình Duyệt 01) |
+Phân biệt **dữ kiện · nhận định · giả thuyết**; thiếu bằng chứng ghi rõ. Không sửa Business Context, Brand Strategy, Marketing Plan đã duyệt. Thiếu mục tiêu Marketing →
+hỏi, không tự dựng. **Không đưa ngày giờ đăng vào Strategy** — chỉ định hướng tần suất, kênh (ngày giờ thuộc calendar, `lap-lich.md`).
+
 ## Trước Bước 1 — Việc Content cần làm, cơ hội, hành trình
 Theo `chien-luoc.md` Bước 1, 1b, 2: bảng **Việc Content cần làm** · 5–10 **cơ hội Content** (người dùng chọn) · **Funnel Map** mỗi nhóm khách + **điểm nghẽn**
 (`sheet pheu` khi đã có lịch/số liệu kỳ trước: `sheet --ky <YYMM> pheu`). Ghi "Điểm nghẽn: <giai đoạn>" vào ô `Vấn đề / Insight trọng tâm`.
@@ -57,6 +67,7 @@ Theo `chien-luoc.md` Bước 1, 1b, 2: bảng **Việc Content cần làm** · 5
 Không tự tạo Campaign, ưu đãi, KPI con số chưa được cung cấp. Không đưa danh sách bài/Hook vào Strategy (đó là Calendar).
 
 ## DUYỆT 01
+Chạy `sheet ra-soat-strategy` trước; vấn đề mức Cao phải xử lý hoặc nêu rõ khi trình.
 `sheet move ST-2611 "Chờ duyệt"` (lệnh kiểm các ô bắt buộc và bảng kế hoạch). Trình gọn: việc Content cần làm · mục tiêu & KPI · nhóm khách ·
 **Funnel Map + điểm nghẽn** (giả thuyết hay đã có số liệu) · Insight trọng tâm · thông điệp · **Funnel Matrix** ·
 **bảng Pillar × Kênh** (số bài/tuần, vai trò) · phân bổ phễu · nên/tránh · giả định chưa xác nhận. Hỏi "Duyệt Strategy ST-2611 chứ?" **Dừng, chờ trả lời.**

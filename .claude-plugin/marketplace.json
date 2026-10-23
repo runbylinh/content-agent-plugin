@@ -12,7 +12,7 @@
       "name": "content-agent",
       "source": "./",
       "description": "Agent Content A–Z: research 2 nhánh → 3 kho → strategy → calendar → viết & tái định dạng → điều phối sản xuất → đo lường.",
-      "version": "0.9.0"
+      "version": "0.10.0"
     }
   ]
 }

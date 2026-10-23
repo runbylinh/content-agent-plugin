@@ -82,7 +82,15 @@ Ghi
 
 Planning
   sheet loc-idea [từ khoá…] [--tat-ca-ky] [--json]     kho Idea: trạng thái, căn cứ, đã lên lịch chưa, nhóm gần trùng (PL03)
-  sheet ra-soat-lich [--tu 2026-11-01 --den 2026-11-30] [--nang-luc nang-luc.json] [--file phuong-an.json] [--json]
+  sheet ra-soat-lich [--tu 2026-11-01 --den 2026-11-30 | --so-ngay 14] [--moc moc.json] [--nang-luc nang-luc.json] [--file phuong-an.json] [--json]
+  sheet co-hoi [từ khoá] [--json]          ST01: cơ hội Content từ Research (căn cứ, bằng chứng, nhiệm vụ, nhóm trùng)
+  sheet ra-soat-strategy [--json]           ST04: thiếu đầu vào, thiếu bằng chứng, Pillar phân mảnh/trùng, thiếu giai đoạn phễu (chỉ đề xuất)
+  sheet khung-ke-hoach [--tu YYYY-MM-DD] [--so-tuan 4] [--nang-luc f.json] [--moc moc.json] [--json | --luu --xac-nhan "…" | --xem]
+                                            PL08–PL09: khung theo tuần, tần suất gốc/chuyển thể/lượt đăng, nguy cơ quá tải
+  sheet gio-dang [--kenh TikTok] [--format "Video ngắn"] [--chi-so Inbox] [--moc-do "7 ngày"] [--khung "06-09,12-14,19-22"]
+  sheet gio-dang --kenh TikTok --thu "12:00,20:00" [--so-ngay 14] [--mui-gio GMT+7] [--ra phuong-an.json]   PL09: giờ đăng theo dữ liệu / thử nghiệm
+  sheet lich-san-xuat [--so-ngay 14 | --tu … --den …] [--nang-luc f.json]   PL10–PL11: tính ngược hạn viết, duyệt, sản xuất
+  sheet ra-soat-tuan [--so-ngay 7] [--moc moc.json]   PL12: kết quả tuần qua, chẩn đoán theo cấp, việc chờ duyệt, lịch 14 ngày tới
   sheet pheu [--tu 2026-11-01 --den 2026-11-30] [--json]   bản đồ phễu: bài gốc × giai đoạn × tuyến + số liệu đo + tín hiệu điểm nghẽn
                                                        rà soát Calendar (hoặc lịch nháp): trùng, bám Strategy, phễu, nhóm khách, kênh/format,
                                                        chuỗi, phiên bản, quá hạn, không kịp tiến độ, quá tải nguồn lực (PL04, PL06) — chỉ đọc
@@ -150,6 +158,28 @@ def read_items(args):
 def short(v, n=40):
     v = str(v).replace("\n", " ")
     return v if len(v) <= n else v[: n - 1] + "…"
+
+
+def read_json(path):
+    if not path:
+        return None
+    try:
+        return json.loads(Path(path).expanduser().read_text(encoding="utf-8"))
+    except (OSError, ValueError) as ex:
+        raise SheetError(f"Không đọc được file JSON {path}: {ex}")
+
+
+def window(tu, den, so_ngay, hom_nay=None):
+    """--so-ngay N → từ hôm nay (hoặc --tu) đến +N-1 ngày. Không bắt buộc 7 hay 14."""
+    if not so_ngay:
+        return tu, den
+    from datetime import date as _d, timedelta as _td
+    try:
+        n = int(so_ngay)
+    except ValueError:
+        raise SheetError("--so-ngay phải là số ngày, ví dụ 7 hoặc 14")
+    start = _d.fromisoformat(tu) if tu else (_d.fromisoformat(hom_nay) if hom_nay else _d.today())
+    return start.isoformat(), (start + _td(days=max(n, 1) - 1)).isoformat()
 
 
 def print_table(rows, cols):
@@ -518,6 +548,105 @@ def main(argv):
             for g in res["nhom_trung"]:
                 print(f"Gần trùng: {', '.join(g)} — chọn một hoặc gộp trước khi lên lịch.")
             print(f"({len(res['ideas'])} Idea)")
+    elif cmd == "co-hoi":
+        res = e.opportunities(args or None) if not flag(args, "--json") else None
+        if res is None:
+            print(json.dumps(e.opportunities(args or None), ensure_ascii=False, indent=1))
+        else:
+            for w in res["canh_bao"]:
+                print("CẢNH BÁO: " + w)
+            print_table(res["co_hoi"], ["ID", "Loại", "Cơ hội / Idea", "Nhóm khách", "Căn cứ", "Bằng chứng", "Nhiệm vụ Content", "Độ tin cậy", "Ưu tiên", "Nhóm trùng", "Lưu ý"])
+            for g in res["nhom_trung"]:
+                print(f"Gom nhóm (gần trùng): {', '.join(g)} — gộp thành một cơ hội, không tách Pillar.")
+            print(res["tieu_chi"])
+    elif cmd == "ra-soat-strategy":
+        res = e.review_strategy()
+        if flag(args, "--json"):
+            print(json.dumps(res, ensure_ascii=False, indent=1))
+        else:
+            print(f"{res['strategy'] or '(chưa có Strategy ID)'} · {res['phien_ban']} · {res['trang_thai']} · {res['so_pillar']} Pillar · giai đoạn có trong bảng: {', '.join(res['giai_doan_co']) or '(chưa gắn)'}")
+            for i, v in enumerate(res["van_de"], 1):
+                print(f"{i}. [{v['Mức độ']}] {v['Nhóm']} · {v['Ở đâu']}: {v['Vấn đề']}\n   → {v['Đề xuất']}")
+            print(f"({len(res['van_de'])} vấn đề)" if res["van_de"] else "Không thấy vấn đề.")
+            print(res["luu_y"])
+    elif cmd == "khung-ke-hoach":
+        if flag(args, "--xem"):
+            fr = e.saved_frame()
+            print(json.dumps(fr, ensure_ascii=False, indent=1) if fr else "Chưa có khung kế hoạch đã duyệt cho kỳ này.")
+        else:
+            as_json, save = flag(args, "--json"), flag(args, "--luu")
+            res = e.plan_frame(opt(args, "--tu"), opt(args, "--so-tuan", "4"), read_json(opt(args, "--nang-luc")), read_json(opt(args, "--moc")), opt(args, "--hom-nay"))
+            if save:
+                print("Đã lưu khung đã duyệt: " + e.save_frame(res, opt(args, "--xac-nhan", "")))
+            elif as_json:
+                print(json.dumps(res, ensure_ascii=False, indent=1))
+            else:
+                print(f"Khung {res['so_tuan']} tuần từ {res['tu']} · Strategy {res['strategy']} {res['phien_ban']}")
+                print("\nTần suất theo Format (nội dung gốc):")
+                print_table(res["tan_suat_format"], ["Format gốc", "Strategy muốn / tuần", "Năng lực / tuần", "Đề xuất gốc / tuần"])
+                print("\nTheo kênh (lượt đăng):")
+                print_table(res["kenh"], ["Kênh", "Lượt đăng / tuần (Strategy)", "Trong đó chuyển thể", "Thực tế 4 tuần qua / tuần", "Ghi chú"])
+                sl = res["san_luong_tuan"]
+                print(f"\nMỗi tuần: {sl['Nội dung gốc']:g} nội dung gốc + {sl['Chuyển thể']:g} chuyển thể = {sl['Lượt đăng']:g} lượt đăng")
+                print("\nTừng tuần:")
+                print_table(res["tuan"], ["Tuần", "Ưu tiên phễu", "Campaign", "Đã có trong lịch", "Đã duyệt", "Chuỗi", "Chốt lịch chi tiết trước"])
+                for r in res["nguy_co"]:
+                    print("NGUY CƠ QUÁ TẢI: " + r)
+                for g in res["gia_dinh"]:
+                    print("GIẢ ĐỊNH: " + g)
+                print("Người dùng duyệt khung → `sheet khung-ke-hoach … --luu --xac-nhan \"<lời người dùng>\"` (lưu ở workspace, không ghi Sheets).")
+    elif cmd == "gio-dang":
+        kenh, thu = opt(args, "--kenh"), opt(args, "--thu")
+        if thu:
+            if not kenh:
+                raise SheetError("sheet gio-dang --kenh TikTok --thu \"12:00,20:00\" [--tu … --den … | --so-ngay 14] [--ra phuong-an.json]")
+            tu, den = window(opt(args, "--tu"), opt(args, "--den"), opt(args, "--so-ngay"), opt(args, "--hom-nay"))
+            res = e.time_test_plan(kenh, thu, tu, den, opt(args, "--mui-gio", "GMT+7"), opt(args, "--hom-nay"))
+            out = opt(args, "--ra")
+            if out:
+                Path(out).expanduser().write_text(json.dumps(res["phuong_an"], ensure_ascii=False, indent=1), encoding="utf-8")
+                print(f"Đã ghi phương án {len(res['phuong_an'])} bài vào {out} — chưa đổi lịch. Tiếp: `sheet so-sanh-lich --file {out}` → người dùng duyệt → `sheet ap-dung-lich`.")
+            print_table(res["phuong_an"], ["Content ID", "Giờ đăng dự kiến", "Múi giờ", "Căn cứ giờ đăng"])
+            print("Mỗi khung: " + ", ".join(f"{k}: {v} bài" for k, v in res["moi_khung"].items()))
+            for n in res["luu_y"]:
+                print("LƯU Ý: " + n)
+        else:
+            res = e.post_times(kenh, opt(args, "--format"), opt(args, "--chi-so", "Lượt xem"), opt(args, "--moc-do", "7 ngày"), opt(args, "--khung"))
+            if flag(args, "--json"):
+                print(json.dumps(res, ensure_ascii=False, indent=1))
+            else:
+                print(f"{res['kenh']} · {res['format']} · {res['chi_so']} · mốc {res['moc_do']}")
+                print_table(res["bang"], list(res["bang"][0].keys()) if res["bang"] else ["Khung giờ"])
+                if res["khong_co_gio"]:
+                    print(f"{res['khong_co_gio']} lần đo không có giờ đăng thực tế (ghi giờ ở 'Ngày đăng thực tế' của 05 Distribution, vd 2026-11-03 20:15).")
+                print(res["ket_luan"])
+    elif cmd == "lich-san-xuat":
+        hn = opt(args, "--hom-nay")
+        tu, den = window(opt(args, "--tu"), opt(args, "--den"), opt(args, "--so-ngay"), hn)
+        res = e.production_schedule(tu, den, read_json(opt(args, "--nang-luc")), hn)
+        if flag(args, "--json"):
+            print(json.dumps(res, ensure_ascii=False, indent=1))
+        else:
+            print_table(res["bang"], ["Content ID", "Format", "Ngày đăng", "Giờ", "Bắt đầu viết", "Duyệt chữ (03) trước", "Bắt đầu sản xuất", "Duyệt cuối (04) trước", "Đang ở", "Người", "Cảnh báo"])
+            print(f"Giả định: {res['gia_dinh']['nguon']} · số ngày chuẩn bị {res['gia_dinh']['so_ngay_chuan_bi']}")
+            for r in res["bang"]:
+                if r["Cảnh báo"]:
+                    print(f"TRỄ · {r['Content ID']}: {r['Cảnh báo']}")
+            print(res["goi_y"])
+    elif cmd == "ra-soat-tuan":
+        res = e.weekly_review(opt(args, "--hom-nay"), int(opt(args, "--so-ngay", "7")), read_json(opt(args, "--nang-luc")), read_json(opt(args, "--moc")))
+        if flag(args, "--json"):
+            print(json.dumps(res, ensure_ascii=False, indent=1))
+        else:
+            print(f"Tuần {res['khoang']} · {res['so_lan_do']} lần đo")
+            print_table(res["chan_doan"], ["Cấp", "ID", "Hiện tượng", "Mức bằng chứng", "Đề xuất"])
+            print("Research mới / Idea chờ chọn: " + (", ".join(res["research_moi"]) or "(không)"))
+            print("Campaign đang/ sắp chạy: " + (", ".join(res["campaign"]) or "(không có mốc — thêm qua khung kế hoạch hoặc --moc)"))
+            for k, v in res["cho_duyet"].items():
+                print(f"{k}: {', '.join(v) or '(không)'}")
+            l14 = res["lich_14_ngay"]
+            print(f"14 ngày tới: {l14['so_bai']} bài · phễu {l14['phan_bo_pheu']} · tuyến {l14['phan_bo_tuyen']}")
+            print(res["nguyen_tac"])
     elif cmd == "pheu":
         tu, den, as_json = opt(args, "--tu"), opt(args, "--den"), flag(args, "--json")
         res = e.funnel_report(tu, den)
@@ -532,7 +661,9 @@ def main(argv):
             print(res["luu_y"])
     elif cmd == "ra-soat-lich":
         tu, den, capf, draft, hn, as_json = opt(args, "--tu"), opt(args, "--den"), opt(args, "--nang-luc"), opt(args, "--file"), opt(args, "--hom-nay"), flag(args, "--json")
-        cap = json.loads(Path(capf).expanduser().read_text(encoding="utf-8")) if capf else None
+        tu, den = window(tu, den, opt(args, "--so-ngay"), hn)
+        cap, moc = e._ctx(read_json(capf), read_json(opt(args, "--moc")))
+        cap = cap or None
         rows = None
         if draft:
             prop = json.loads(Path(draft).expanduser().read_text(encoding="utf-8"))
@@ -547,7 +678,7 @@ def main(argv):
                 else:
                     cur[p.get("Content ID") or f"(mới {i})"] = dict({k: v for k, v in p.items() if not k.startswith("_")}, **{"Content ID": p.get("Content ID") or f"(mới {i})"})
             rows = list(cur.values())
-        res = e.review_calendar(rows, tu, den, cap, hn)
+        res = e.review_calendar(rows, tu, den, cap, hn, moc)
         if as_json:
             print(json.dumps(res, ensure_ascii=False, indent=1))
         else:
@@ -704,6 +835,13 @@ def main(argv):
         counts, waiting = e.status()
         where = {"apps-script": "Google Sheets (Apps Script)", "google": "Google Sheets (kết nối của Claude)"}.get(cfg.get("backend"), "trên máy (thử)")
         print(f"Brand: {cfg.get('brand')} · kỳ {e.ky} · lưu: {where}")
+        stf = e.strategy()["fields"]
+        print(f"Strategy: {stf.get('Strategy ID') or '(chưa có)'} · {stf.get('Phiên bản', '')} · {stf.get('Trạng thái duyệt Strategy', '')}")
+        fr = e.saved_frame()
+        if fr:
+            dd = fr.get("da_duyet", {})
+            stale = " — Strategy đã đổi phiên bản, xem lại khung" if dd.get("phien_ban") and dd.get("phien_ban") != stf.get("Phiên bản") else ""
+            print(f"Khung kế hoạch: {fr.get('so_tuan')} tuần từ {fr.get('tu')} (duyệt {dd.get('ngay', '?')}, Strategy {dd.get('phien_ban', '')}){stale}")
         if cfg.get("backend") == "google":
             n = len(e.b.pending())
             print("⚠ Có thay đổi CHƯA ghi lên Google Sheets — chạy `sheet push`." if n else

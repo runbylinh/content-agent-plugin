@@ -4,13 +4,14 @@ import json
 import re
 from datetime import date, timedelta
 
-from .common import SCHEMA, TABS, GATES, Blocked, SheetError, ID_FIND, today, tab_of, now, ver_fmt
+from .common import SCHEMA, TABS, GATES, FORM_OPTIONAL, Blocked, SheetError, ID_FIND, today, tab_of, now, ver_fmt
 from .engine import Engine, WRITING_TYPES, LIMIT
 from .planning import PlanningMixin
+from .ke_hoach import KeHoachMixin
 from .writing import WritingMixin
 
 
-class Flows(PlanningMixin, WritingMixin, Engine):
+class Flows(KeHoachMixin, PlanningMixin, WritingMixin, Engine):
     # ============================================================ điểm duyệt
     def approve(self, rid, gate, decision, confirm, note="", by="", tasks=None, items=None):
         if gate not in GATES:
@@ -205,6 +206,12 @@ class Flows(PlanningMixin, WritingMixin, Engine):
             raise Blocked(f"Không ghi: {', '.join(bad)} (công thức / trạng thái / do hệ thống quản lý).")
         if "Strategy ID" in values and not re.fullmatch(r"ST-\d{4}", values["Strategy ID"]):
             raise SheetError("Strategy ID dạng ST-YYMM, ví dụ ST-2611 (năm 26, tháng 11).")
+        cur = self.strategy()["fields"]
+        for opt, (host, mark) in FORM_OPTIONAL.items():
+            if opt in values and opt not in cur:
+                base = values.get(host, cur.get(host, "")) or ""
+                base = base.split("\n" + mark)[0].split(mark)[0].rstrip()
+                values[host] = (base + ("\n" if base else "") + f"{mark} {values.pop(opt)}").strip()
         values["Ngày cập nhật"] = today()
         self.b.form_write(self.title("Strategy"), s["label_col"], s["value_col"], self.col("Strategy", s["table_marker"]),
                           self.to_actual("Strategy", values))

@@ -33,6 +33,7 @@
     "Quan sát / trích dẫn gốc", "Link nguồn", "Số mẫu đã xem", "Số lần lặp trong mẫu", "Chỉ số công khai", "Vấn đề / nhu cầu",
     "Insight / giả thuyết", "Mức kết luận", "Topic / Hook / Angle / Format", "Cơ hội / Idea", "Insight ID liên quan",
     "Reference ID liên quan", "Độ tin cậy", "Mức ưu tiên", "Trạng thái Research", "Người kiểm tra", "Ngày xác nhận", "Ghi chú / giới hạn"],
+   "optional_columns": ["Loại cơ hội", "Nhiệm vụ Content", "Hướng Content", "Lý do ưu tiên"],
    "required": ["Research ID", "Brief ID", "Nhóm kho", "Trạng thái Research"],
    "enums": {
     "Nhóm kho": ["Insight khách hàng", "Content tham khảo", "Cơ hội & Idea"],
@@ -111,7 +112,7 @@
      "Bản nháp": ["Chờ duyệt"], "Cần chỉnh sửa": ["Chờ duyệt"], "Chờ duyệt": ["Bản nháp"],
      "Đã duyệt": ["Cần xem xét lại"], "Cần xem xét lại": ["Chờ duyệt"]}
    },
-   "optional_columns": ["Chuỗi / Series", "Thứ tự trong chuỗi", "Ưu tiên", "Loại chuyển đổi", "Loại viết", "Tuyến Content", "Việc Content cần làm", "Loại phân phối", "Nguồn Content"],
+   "optional_columns": ["Chuỗi / Series", "Thứ tự trong chuỗi", "Ưu tiên", "Loại chuyển đổi", "Loại viết", "Tuyến Content", "Việc Content cần làm", "Loại phân phối", "Nguồn Content", "Giờ đăng dự kiến", "Múi giờ", "Căn cứ giờ đăng", "Phiên bản Strategy"],
    "locked_after_approval": ["Strategy ID", "Content Pillar", "Idea / Research ID", "Chủ đề (Topic)", "Angle", "Thông điệp", "Format gốc", "Kênh chính", "CTA", "Parent Content ID"],
    "locked_after_text_approval": ["Hook đề xuất"]
   },

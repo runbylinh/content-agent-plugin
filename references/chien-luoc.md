@@ -6,6 +6,13 @@ Research cung cấp bằng chứng, **không quyết định thay chiến lượ
 Ba đầu vào gặp nhau ở Strategy: **Kế hoạch Marketing** (việc Content cần làm) · **Research** (căn cứ) · **Brand** (bộ lọc) — `kien-thuc/he-thong-content.md`.
 Strategy bắt buộc có **tầng hành trình & phễu** (`pheu.md`): Funnel Map theo nhóm khách + điểm nghẽn + Content Funnel Matrix.
 
+## Tám quyết định của một Strategy (ST02)
+1. **Mục tiêu Content** — gắn mục tiêu Marketing, có ưu tiên và KPI. 2. **Target Audience** — nhóm khách, nhu cầu, hành trình. 3. **Chiến lược kênh** — chủ lực, hỗ trợ,
+vai trò. 4. **Content Pillar** — thường 3–5 (không bắt buộc đúng số). 5. **Tuyến Content, Angle & Message** cho từng Pillar. 6. **Content Funnel** — giai đoạn ưu tiên,
+nhiệm vụ, lý do. 7. **Định hướng Format & CTA** — hợp mục tiêu và nguồn lực. 8. **KPI & nguyên tắc đánh giá** — Content Level và Marketing Level, cách theo dõi, giới hạn dữ liệu.
+Mỗi Strategy nêu rõ: lựa chọn ưu tiên · việc **chưa** ưu tiên · căn cứ (RS-…, business.md) · giả định cần kiểm chứng. Không có ngày giờ đăng (thuộc `lap-lich.md`).
+Rà soát: `sheet ra-soat-strategy` (ST04). Cơ hội từ Research: `sheet co-hoi` (ST01). Nhiều nhóm khách: Funnel Map riêng (ST03, `pheu.md` mục 5).
+
 ## Bốn cách bắt đầu (`Chế độ` của Strategy)
 | Cách chạy | Đầu vào | Agent làm | Đầu ra |
 |---|---|---|---|

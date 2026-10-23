@@ -40,6 +40,21 @@ Lập kế hoạch: `ke-hoach-tinh-huong.md` (PL01–PL07 + 6 tình huống mẫ
 Ví dụ: "Lịch tuần tới đã duyệt, viết hết kịch bản TikTok" → skill **write** (WR01). "Rà lại lịch tháng này giúp" → skill **calendar** (PL06, không lập lại lịch).
 "Sửa Hook 3 video, giữ thân" → skill **write** (WR06, `sheet sua-phan`). "Video nhiều view ít Lead, sửa kế hoạch tháng sau" → **track** → **calendar** (PL07 → PL06).
 
+## Strategy & Planning nhiều tầng (Sprint 04)
+Strategy (`chien-luoc.md` ST01–ST04, `pheu.md`) · Planning/Calendar (`lap-lich.md` PL08–PL12). Tự nhận diện việc là Strategy, phễu, khung kế hoạch hay Calendar —
+chỉ gọi phần cần. Đã có Strategy đã duyệt → **không** làm lại Strategy; đã có khung đã duyệt → lập thẳng Calendar 7–14 ngày.
+| Người dùng nói | Đi |
+|---|---|
+| "Từ kho Research đã có, xây Content Strategy" | strategy: `co-hoi` → chọn → Funnel Map → Strategy → `ra-soat-strategy` → Duyệt 01 |
+| "Nội dung của tôi đang thiếu ở giai đoạn phễu nào?" | `sheet pheu` + `ra-soat-lich` (không đổi gì) |
+| "Gợi ý các tuyến Content cho Pillar này" | `pheu.md` mục 6 → đề xuất (đưa vào Strategy chỉ qua Duyệt 01) |
+| "Từ Strategy đã duyệt, lên kế hoạch tháng 11" | calendar: `khung-ke-hoach` → duyệt khung → Calendar 7–14 ngày đầu → Duyệt 02 |
+| "Team chỉ làm được 3 video mỗi tuần, chia lịch giúp" | `nang-luc.json` → `khung-ke-hoach` → `ra-soat-lich --nang-luc` |
+| "Lên Calendar 14 ngày tới, ưu tiên kéo Lead" | `lap-lich.md` mục 4 (`--so-ngay 14`), giai đoạn Chuyển đổi/Cân nhắc theo Funnel Matrix |
+| "Tôi muốn thử hai khung giờ đăng TikTok" | `gio-dang --kenh TikTok` → `--thu "…"` → so-sanh-lich → duyệt → ap-dung-lich |
+| "Rà lại tuần trước, đề xuất lịch tuần sau" | `ra-soat-tuan` → phương án → so-sanh-lich → duyệt |
+| "Lịch này có đang nhiều bài Awareness quá không?" | `ra-soat-lich` (phễu, tuyến, điểm nghẽn) |
+
 ## Quy tắc chung (mọi UC)
 - **Không bịa:** không search volume khi không có nguồn; không CPA/ROAS/doanh thu đối thủ; Google Trends là quan tâm tương đối; chỉ số công khai không chứng minh retention.
 - **Không kết luận nhân quả** từ tương quan; không gọi bài "flop" khi chưa biết mục tiêu và điều kiện đo; view cao ≠ hiệu quả kinh doanh.

@@ -67,6 +67,10 @@ Không cần nhớ lệnh. Gõ `/content-agent:start` (hoặc nói thẳng) rồ
 Agent tự chọn hướng dẫn viết theo nền tảng × mục tiêu × Format (`references/viet/`), lưu mỗi lần duyệt thành một phiên bản (V1, V2…) và không để
 bản đang sửa thay bản Agent Video/Ảnh đang làm.
 
+**Strategy & lập lịch nhiều tầng (0.10.0):** "Từ kho Research đã có, xây Content Strategy" · "Strategy này ổn chưa?" · "Từ Strategy đã duyệt, lên kế hoạch tháng 11" ·
+"Team tôi chỉ làm được 3 video mỗi tuần, chia lịch giúp" · "Lên Calendar 14 ngày tới, ưu tiên kéo Lead" · "Tôi muốn thử hai khung giờ đăng TikTok" ·
+"Rà lại tuần trước, đề xuất lịch tuần sau". Quy tắc: `references/lap-lich.md`.
+
 **Phễu & tuyến Content (0.9.0):** "Khách đang nghẽn ở đâu?" → `sheet pheu`; "Lên lịch 2 tuần tới, ưu tiên giai đoạn Cân nhắc" → lịch theo giai đoạn → tuyến → Topic;
 "Lịch có lệch không?" → `ra-soat-lich` kiểm cả cân bằng phễu, tuyến và nguồn lực. Kiến thức nền Agent dùng để suy luận: `references/kien-thuc/README.md`.
 
@@ -92,11 +96,12 @@ skills/       9 lệnh (chạy trong cuộc trò chuyện, dừng được để
 agents/       research-insight (Nhánh 1), research-content (Nhánh 2), writer, content-qa, tracking (subagent)
 references/   viet/ (thư viện viết: chọn hướng viết, TikTok, YouTube Shorts/dài, quảng cáo, Facebook, Threads, Email/Zalo/Blog, Brief ảnh/video, chuyển thể, biên tập, QA theo loại)
               pheu (hành trình khách hàng, điểm nghẽn, Funnel Map/Matrix, 8 tuyến Content) · kien-thuc/ (kiến thức nền Fullstack Content: hệ thống, Marketing Plan, kênh & SEO Social, nguồn Content, phân phối & chuyển đổi, triển khai nội dung)
+              lap-lich (PL08–PL12: khung tuần, tần suất, giờ đăng, lịch cuốn chiếu, lịch sản xuất, rà soát tuần, chẩn đoán theo cấp) ·
               ke-hoach-tinh-huong (PL01–PL07), nguyên tắc, brief, research (tổng quan, 2 nhánh, xử lý dữ liệu), loc-idea, chien-luoc, ke-hoach, viet-bai, kenh-format, content-package, do-luong, trang-thai, schema.json
 bin/y-kien    làm sạch bình luận / review / Inbox: gộp trùng, che SĐT-email-tên, đếm cụm từ lặp
 bin/video     đọc file video tham khảo: thông tin, lời thoại có mốc thời gian, khung hình, nhịp cắt (dùng FFmpeg + bộ chép lời của runtime video-edit)
 bin/sheet     cổng đọc ghi DUY NHẤT (bin/sheetlib/) — tìm cột theo tên, cấp ID, chặn chuyển trạng thái sai, giữ 4 điểm duyệt, ghi _Log duyệt
-tests/        run.sh (quy trình & Sheets) · uc.sh (12 Use Case) · sprint2.sh (Planning & Writing) · sprint3.sh (phễu & tuyến Content) · google.sh (kết nối Google Sheets) · video.sh (đọc video) · kich-ban-nghiem-thu.md (nghiệm thu hội thoại)
+tests/        run.sh (quy trình & Sheets) · uc.sh (12 Use Case) · sprint2.sh (Planning & Writing) · sprint3.sh (phễu & tuyến Content) · sprint4.sh (Strategy & Planning nhiều tầng) · google.sh (kết nối Google Sheets) · video.sh (đọc video) · kich-ban-nghiem-thu.md (nghiệm thu hội thoại)
 templates/    apps-script.gs (gắn vào Google Sheets mẫu), mẫu workspace (business.md, brand.md, CLAUDE.md)
 ```
 

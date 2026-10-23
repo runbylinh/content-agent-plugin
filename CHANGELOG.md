@@ -1,5 +1,21 @@
 # Nhật ký thay đổi — Agent Content
 
+## 0.10.0 — 2026-10-23 · Sprint 04: Strategy & Planning nhiều tầng
+- **Research → Strategy (ST01–ST04):** `sheet co-hoi` (cơ hội Content: căn cứ, bằng chứng mạnh/yếu, nhiệm vụ Content, hướng, ưu tiên + lý do, gom nhóm trùng;
+  cảnh báo thiếu mục tiêu Marketing — không tự dựng) · trường `Loại cơ hội`, `Nhiệm vụ Content`, `Hướng Content`, `Lý do ưu tiên` ở 01 Research (thẻ trong Ghi chú) ·
+  ô `Hành trình khách hàng & điểm nghẽn` cho Funnel Map nhiều nhóm khách (file chưa có ô → khối `[Hành trình]` trong ô Vấn đề / Insight) ·
+  `sheet ra-soat-strategy` (thiếu đầu vào, Research ID sai, Pillar phân mảnh/trùng, thiếu Funnel Map từng nhóm, điểm nghẽn không có dòng kế hoạch, tỷ lệ phễu không căn cứ,
+  ngày giờ lọt vào Strategy) · 8 quyết định chuẩn của Strategy.
+- **Strategy → Planning → Calendar (PL08–PL12):** `sheet khung-ke-hoach` (khung N tuần từ Strategy **đã duyệt**: tần suất gốc / chuyển thể / lượt đăng theo năng lực,
+  nguy cơ quá tải, trọng tâm phễu từng tuần theo Campaign & điểm nghẽn, ngày chốt lịch; lưu khung đã duyệt ở workspace) · `sheet gio-dang` (so sánh khung giờ đăng thực tế khi
+  đủ mẫu, nói rõ mức bằng chứng, không "giờ vàng"; `--thu` xếp khung thử nghiệm thành phương án chờ duyệt) · `sheet lich-san-xuat` (tính ngược hạn viết, duyệt chữ, sản xuất,
+  duyệt cuối) · `sheet ra-soat-tuan` (kết quả tuần, chẩn đoán theo cấp Content Item / Calendar / Strategy / Hệ thống chuyển đổi kèm mức bằng chứng, việc chờ duyệt, 14 ngày tới).
+- `ra-soat-lich`: `--so-ngay N` (lịch cuốn chiếu cấu hình được), `--moc` (bài đăng sau khi Campaign kết thúc, Campaign chưa có bài), phiếu Design/Video quá hạn → dời hoặc bài dự phòng
+  đã duyệt; tự dùng năng lực + mốc của khung đã duyệt.
+- Calendar: cột tuỳ chọn `Giờ đăng dự kiến`, `Múi giờ`, `Căn cứ giờ đăng`, `Phiên bản Strategy` (tự gắn khi thêm bài → truy vết Research → Strategy phiên bản → Content → Performance).
+  `sheet status` hiện Strategy + phiên bản + khung đã duyệt (phiên mới đọc lại được).
+- Tài liệu: `references/lap-lich.md`; chien-luoc (ST01–ST04, 8 quyết định), ke-hoach-tinh-huong, dieu-phoi, skill start/strategy/calendar/track. Kiểm thử: `tests/sprint4.sh` (67, đủ 20 tình huống).
+
 ## 0.9.0 — 2026-10-23 · Sprint 03: Hành trình khách hàng, phễu Content & kiến thức nền
 - **Tầng hành trình & phễu** (`references/pheu.md`) nằm giữa Research và Strategy: 4 giai đoạn **Biết · Cân nhắc · Chuyển đổi · Giữ chân / Tái mua**
   (dropdown cũ "Sau mua" vẫn dùng — lệnh nhận cả tên mới, tự ghi giá trị của file); phân biệt Pillar · Angle · Tuyến Content · giai đoạn · Topic · Format;
