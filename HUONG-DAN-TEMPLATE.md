@@ -33,6 +33,17 @@ Dùng một **bản sao** của file mẫu để thử, không thử trên file 
 - **Mỗi tháng mới:** tạo bản sao mới từ link `/copy` → trong file đã kết nối lần đầu: menu **Cho phép Claude dùng file kỳ mới** → dán link file mới
   → `/content-agent:setup kỳ mới`. Không phải triển khai lại Web App.
 
+## Nâng cấp file mẫu cho Sprint 03 (tuỳ chọn — plugin chạy được cả khi chưa sửa)
+Plugin 0.9.0 đã ghi được tuyến Content, việc Content cần làm, nguồn Content, loại phân phối dưới dạng thẻ trong Ghi chú. Muốn học viên **nhìn thấy và lọc** được trên Sheets:
+1. Tab **03 Calendar**: thêm cột (đặt đúng tên, vị trí nào cũng được) `Tuyến Content`, `Việc Content cần làm`, `Nguồn Content`, `Loại phân phối`
+   (gợi ý dropdown: Nguồn = BGC, UGC, Mock UGC, EGC, FGC, UBC; Phân phối = Owned, Paid, Earned; Tuyến = 8 tuyến trong `references/pheu.md` mục 6).
+   Có thể thêm luôn `Chuỗi / Series`, `Thứ tự trong chuỗi`, `Ưu tiên`, `Loại chuyển đổi`.
+2. Dropdown **Giai đoạn phễu** (02 Strategy bảng phần 2 và 03 Calendar): giữ "Sau mua" **hoặc** đổi thành "Giữ chân / Tái mua". Nếu đổi, học viên dùng file mới
+   chạy một lần: `sheet map-value "Giai đoạn phễu" "Sau mua" "Giữ chân / Tái mua"` (skill setup sẽ nhắc khi kiểm tra file).
+3. Tab **02 Strategy** (tuỳ chọn): thêm khối "HÀNH TRÌNH & PHỄU" ngay dưới phần 1 để học viên ghi Funnel Map (mỗi nhóm khách: giai đoạn, nhu cầu, rào cản,
+   hành động muốn thúc đẩy, **Điểm nghẽn**). Chưa có khối này thì Agent ghi tóm tắt vào ô `Vấn đề / Insight trọng tâm` và trình bản đầy đủ khi Duyệt 01.
+Sửa xong chạy mục 2 (kiểm tra file mẫu với plugin).
+
 ## Cập nhật sau này
 - **Đổi giao diện / thêm cột ở file mẫu:** không cần sửa plugin. Đổi **tên** cột ID / trạng thái / duyệt hoặc giá trị dropdown trạng thái → sửa
   `references/schema.json` (và danh sách bảo vệ ở đầu `templates/apps-script.gs`), chạy `bash tests/run.sh`, phát hành plugin mới.

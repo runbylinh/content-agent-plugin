@@ -123,10 +123,15 @@ def save_config(ws, cfg):
 # (không tự thêm cột, không đổi cấu trúc file người dùng).
 META_COLS = {
     "Calendar": {"Chuỗi / Series": "Chuỗi", "Thứ tự trong chuỗi": "Thứ tự", "Ưu tiên": "Ưu tiên",
-                 "Loại chuyển đổi": "Chuyển đổi", "Loại viết": "Loại viết"},
+                 "Loại chuyển đổi": "Chuyển đổi", "Loại viết": "Loại viết",
+                 "Tuyến Content": "Tuyến", "Việc Content cần làm": "Việc", "Loại phân phối": "Phân phối", "Nguồn Content": "Nguồn"},
     "Production": {"Phiên bản": "Phiên bản"},
 }
 NOTE_COL = {"Calendar": "Ghi chú", "Production": "Ghi chú"}
+# Tên gọi khác người dùng/agent hay dùng → giá trị chuẩn trong schema (rồi mới ánh xạ sang giá trị thật của file qua map-value).
+VALUE_ALIASES = {"Giai đoạn phễu": {"Giữ chân / Tái mua": "Sau mua", "Giữ chân/Tái mua": "Sau mua", "Giữ chân": "Sau mua",
+                                     "Tái mua": "Sau mua", "Nhận biết": "Biết", "Awareness": "Biết", "Consideration": "Cân nhắc",
+                                     "Conversion": "Chuyển đổi", "Retention": "Sau mua"}}
 
 
 def tag_get(note, key):

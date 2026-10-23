@@ -8,7 +8,9 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 
 # Writing & Reformat → DUYỆT 03
 
-**Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/nguyen-tac.md`, `trang-thai.md`, `viet-bai.md`
+**Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/nguyen-tac.md`, `trang-thai.md`, `viet-bai.md`,
+`kien-thuc/trien-khai-noi-dung.md` (Idea → Hook → Message → CTA, bố cục ảnh, kịch bản 5 bước, gộp phễu Hook–Story–Value–CTA); vai trò bài theo
+giai đoạn & tuyến Content: `pheu.md` mục 1, 6 (đọc `Tuyến Content`, `Giai đoạn phễu` của bài để chọn mở bài và CTA hợp)
 (làm đúng 7 bước), `kenh-format.md`, `content-package.md`, và thư viện `viet/` theo loại viết. Có `brand.md` thật thì đọc. Luôn nói tiếng Việt.
 **Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — **pull** trước khi đọc (đầu phiên, khi người dùng vừa sửa/duyệt trên Sheets), **push** sau mỗi nhóm thay đổi, trước khi trình duyệt và trước khi kết thúc. Subagent không pull/push — bộ điều phối pull trước khi giao, push sau khi nhận.
 

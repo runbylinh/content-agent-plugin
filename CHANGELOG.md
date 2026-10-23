@@ -1,5 +1,22 @@
 # Nhật ký thay đổi — Agent Content
 
+## 0.9.0 — 2026-10-23 · Sprint 03: Hành trình khách hàng, phễu Content & kiến thức nền
+- **Tầng hành trình & phễu** (`references/pheu.md`) nằm giữa Research và Strategy: 4 giai đoạn **Biết · Cân nhắc · Chuyển đổi · Giữ chân / Tái mua**
+  (dropdown cũ "Sau mua" vẫn dùng — lệnh nhận cả tên mới, tự ghi giá trị của file); phân biệt Pillar · Angle · Tuyến Content · giai đoạn · Topic · Format;
+  Bước A (phân loại phát hiện theo trạng thái khách) · Bước B (điểm nghẽn — không chia tỷ lệ phễu mặc định) · **Funnel Map** mỗi nhóm khách + **Content Funnel Matrix**;
+  thư viện **8 tuyến Content**; quy tắc ra quyết định; lịch **cuốn chiếu 7–14 ngày** theo thứ tự giai đoạn → tuyến → Topic → Format → ngày; chẩn đoán sửa đúng tầng.
+- **Strategy** thêm bảng *Việc Content cần làm*, *Cơ hội Content* (5–10, người dùng chọn), Funnel Map/Matrix trong Duyệt 01; ghi "Điểm nghẽn: <giai đoạn>" để lệnh kiểm.
+- **Calendar**: cột tuỳ chọn `Tuyến Content`, `Việc Content cần làm`, `Nguồn Content` (BGC/UGC/EGC/FGC…), `Loại phân phối` (Owned/Paid/Earned) — có cột thì ghi cột,
+  chưa có thì thẻ trong Ghi chú. `sheet ra-soat-lich` kiểm thêm: lịch không ưu tiên điểm nghẽn Strategy đã ghi · lệch tuyến (>60% một tuyến) · tuyến dùng ở giai đoạn
+  bất thường · thiếu tuyến; in phân bổ tuyến.
+- **`sheet pheu`**: bài gốc × giai đoạn × tuyến + tổng số liệu đo (Content Level / Marketing Level) + tín hiệu điểm nghẽn (xem nhiều không ai đi tiếp, inbox có mà
+  không đơn, Lead phù hợp thấp, chưa có bài giữ chân). `sheet hieu-qua --theo "Tuyến Content" | "Nguồn Content" | "Loại phân phối"`.
+- **Thư viện kiến thức nền** `references/kien-thuc/` (chắt lọc bộ tài liệu Fullstack Content RBL, bỏ dữ liệu case thật): hệ thống vận hành 3 đầu vào & vòng phản hồi,
+  đọc Marketing Plan & mô hình đội ngũ, mạng lưới kênh · cộng đồng · SEO Social · landing page sơ cấp/thứ cấp, nguồn Content (BGC/UGC/Mock UGC/EGC/FGC/UBC, có ranh giới
+  trung thực), phân phối Owned/Paid/Earned · Organic → Paid · Ads cơ bản · Content Commerce, triển khai nội dung (Idea → Hook → Message → CTA, Brief ảnh, bố cục 2–6+ ảnh,
+  kịch bản 5 bước, gộp phễu). README liệt kê phần tài liệu gốc chưa xuất được (bảng/sơ đồ trên Lark).
+- Skill strategy, calendar, track, write, produce, research, start; subagent writer, content-qa trỏ tới đúng phần kiến thức. Kiểm thử: `tests/sprint3.sh` (32).
+
 ## 0.8.0 — 2026-10-22 · Kết nối Google Sheets không cần Apps Script
 - Chế độ mặc định mới: đọc ghi file Google Sheets qua **kết nối Google Sheets của Claude**. Học viên chỉ bật Connectors → Google Sheets
   và dán link file — bỏ hẳn bước Apps Script / Triển khai / mã kết nối; file mẫu không cần gắn mã.

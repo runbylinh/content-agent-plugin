@@ -8,9 +8,21 @@ import unicodedata
 from datetime import date, timedelta
 from difflib import SequenceMatcher
 
-from .common import TABS, Blocked, SheetError, today
+from .common import TABS, VALUE_ALIASES, Blocked, SheetError, today
 
-STAGES = ["Biết", "Cân nhắc", "Chuyển đổi", "Sau mua"]
+STAGES = ["Biết", "Cân nhắc", "Chuyển đổi", "Sau mua"]   # "Sau mua" = Giữ chân / Tái mua
+STAGE_LABEL = {"Sau mua": "Giữ chân / Tái mua"}
+# Thư viện 8 nhóm tuyến Content (references/pheu.md mục 6): từ khoá nhận diện → giai đoạn thường gặp. Chỉ để cảnh báo mức Thấp.
+TUYEN_LIB = [
+    ("Nỗi đau / Vấn đề khách hàng", ("noi dau", "van de", "pain"), ("Biết", "Cân nhắc")),
+    ("Kiến thức / Hướng dẫn / Tips", ("kien thuc", "huong dan", "tips", "meo", "how-to", "how to"), ("Biết", "Cân nhắc")),
+    ("Xu hướng / Giải trí / Góc nhìn", ("xu huong", "giai tri", "goc nhin", "trend"), ("Biết",)),
+    ("So sánh / Giải đáp / Phản biện", ("so sanh", "giai dap", "phan bien", "faq", "hoi dap"), ("Cân nhắc",)),
+    ("Chứng minh / Case study / Review", ("chung minh", "case", "review", "feedback", "bang chung"), ("Cân nhắc", "Chuyển đổi")),
+    ("Sản phẩm / Dịch vụ / Offer", ("san pham", "dich vu", "offer", "uu dai"), ("Cân nhắc", "Chuyển đổi")),
+    ("Bán hàng / Xử lý phản đối / CTA", ("ban hang", "phan doi", "chot", "cta"), ("Chuyển đổi",)),
+    ("Chăm sóc / Cộng đồng / Tái mua", ("cham soc", "cong dong", "tai mua", "giu chan", "sau mua"), ("Sau mua",)),
+]
 # Số ngày tối thiểu từ lúc bắt đầu viết đến ngày đăng — GIẢ ĐỊNH mặc định, người dùng thay bằng file nguồn lực.
 LEAD_DAYS = {"Bài chữ": 2, "Email": 2, "Bài blog": 4, "Ảnh đơn": 3, "Carousel": 4, "Video ngắn": 5, "Video dài": 10, "Khác": 4}
 DONE_CT = ("Chờ đăng", "Đã đăng", "Đã đo", "Tạm hoãn")
@@ -55,6 +67,33 @@ def week_of(r):
 
 def split_list(s):
     return [x.strip(" -•·") for x in re.split(r"[\n;,·•]|\s\+\s", s or "") if x.strip(" -•·")]
+
+
+def stage_of(r):
+    v = (r.get("Giai đoạn phễu") or "").strip()
+    return VALUE_ALIASES["Giai đoạn phễu"].get(v, v)
+
+
+def tuyen_group(name):
+    """Nhóm thư viện gần nhất với tên tuyến người dùng đặt (None nếu không nhận ra)."""
+    f = fold(name)
+    for g, keys, stages in TUYEN_LIB:
+        if any(k in f for k in keys):
+            return g, stages
+    return None, ()
+
+
+def bottleneck_stages(fields):
+    """Strategy ghi 'Điểm nghẽn: <giai đoạn>' (ô Phân bổ phễu / Vấn đề – Insight trọng tâm) → các giai đoạn ưu tiên."""
+    txt = " ".join(str(fields.get(k, "")) for k in ("Phân bổ phễu (Biết / Cân nhắc / Chuyển đổi)", "Vấn đề / Insight trọng tâm"))
+    out = []
+    for m in re.finditer(r"đi[eể]m ngh[eẽ]n\s*[:：]\s*([^\n;.]+)", txt, re.I):
+        seg = fold(m.group(1))
+        for s, keys in (("Biết", ("biet", "nhan biet", "awareness")), ("Cân nhắc", ("can nhac", "consideration")),
+                        ("Chuyển đổi", ("chuyen doi", "conversion")), ("Sau mua", ("sau mua", "giu chan", "tai mua", "retention"))):
+            if any(k in seg for k in keys) and s not in out:
+                out.append(s)
+    return out
 
 
 class PlanningMixin:
@@ -159,10 +198,10 @@ class PlanningMixin:
             elif plan_n and n > plan_n * 1.3:
                 add("Trung bình", "Bám Strategy", f"{p.get('Content Pillar')} × {p.get('Kênh')}", f"Lên lịch {n} bài, vượt kế hoạch {plan_n}.", "Giảm bớt hoặc chuyển sang Pillar đang thiếu.")
         # 3. phễu & nhóm khách
-        funnel = {s: sum(1 for r in roots if r.get("Giai đoạn phễu") == s) for s in STAGES}
-        no_stage = [r["Content ID"] for r in roots if not r.get("Giai đoạn phễu")]
+        funnel = {s: sum(1 for r in roots if stage_of(r) == s) for s in STAGES}
+        no_stage = [r["Content ID"] for r in roots if not stage_of(r)]
         if no_stage:
-            add("Thấp", "Phễu", no_stage, "Chưa ghi giai đoạn phễu.", "Ghi Biết / Cân nhắc / Chuyển đổi để kiểm được cân đối.")
+            add("Thấp", "Phễu", no_stage, "Chưa ghi giai đoạn phễu.", "Ghi Biết / Cân nhắc / Chuyển đổi / Giữ chân – Tái mua để kiểm được cân đối.")
         target = [int(x) for x in re.findall(r"\d+", f.get("Phân bổ phễu (Biết / Cân nhắc / Chuyển đổi)", ""))][:3]
         total = sum(funnel[s] for s in STAGES[:3])
         if total:
@@ -179,6 +218,33 @@ class PlanningMixin:
                 top = max(STAGES[:3], key=lambda s: funnel[s])
                 if funnel[top] / total > 0.7 and total >= 5:
                     add("Trung bình", "Phễu", top, f"{funnel[top]}/{total} bài dồn vào giai đoạn {top}.", "Cân lại để có bài giúp khách cân nhắc và hành động.")
+        for s in bottleneck_stages(f):
+            others = [funnel[x] for x in STAGES if x != s]
+            if total + funnel["Sau mua"] >= 4 and funnel[s] < max(others) / 2:
+                add("Trung bình", "Phễu", STAGE_LABEL.get(s, s), f"Strategy ghi điểm nghẽn ở giai đoạn {STAGE_LABEL.get(s, s)} nhưng lịch chỉ có {funnel[s]} bài gốc cho giai đoạn này.",
+                    "Ưu tiên tuyến Content giải quyết điểm nghẽn (references/pheu.md mục 7), hoặc ghi lý do chưa ưu tiên.")
+        # 3b. cân bằng tuyến Content (chỉ khi lịch có ghi tuyến)
+        lines = {}
+        for r in roots:
+            t = self.meta("Calendar", r, "Tuyến Content")
+            if t:
+                lines.setdefault(t, []).append(r)
+        with_line = sum(len(v) for v in lines.values())
+        if with_line:
+            miss = [r["Content ID"] for r in roots if not self.meta("Calendar", r, "Tuyến Content")]
+            if miss and with_line >= len(roots) / 2:
+                add("Thấp", "Tuyến Content", miss, "Chưa ghi Tuyến Content.", "Ghi tuyến (vd Kiến thức / Hướng dẫn, Chứng minh / Review) để kiểm được cân bằng tuyến.")
+            if with_line >= 5:
+                t, items = max(lines.items(), key=lambda x: len(x[1]))
+                if len(items) / with_line > 0.6:
+                    add("Trung bình", "Tuyến Content", t, f"{len(items)}/{with_line} bài cùng tuyến '{t}'.",
+                        "Thêm góc khai thác khác (references/pheu.md mục 6) — tránh lặp quá nhiều tips/FAQ/bán hàng.")
+            for t, items in lines.items():
+                g, typical = tuyen_group(t)
+                odd = [r["Content ID"] for r in items if typical and stage_of(r) and stage_of(r) not in typical]
+                if odd:
+                    add("Thấp", "Tuyến Content", odd, f"Tuyến '{t}' ({g}) thường dùng cho {', '.join(STAGE_LABEL.get(x, x) for x in typical)}, bài đang ghi giai đoạn khác.",
+                        "Kiểm lại vai trò bài qua người xem, thông điệp, CTA — không phải lỗi nếu có lý do.")
         groups = split_list(f.get("Nhóm khách ưu tiên", ""))
         if groups and roots:
             blob = fold(" ".join(r.get("Nhóm khách", "") + " " + r.get("Chủ đề (Topic)", "") for r in roots))
@@ -278,7 +344,8 @@ class PlanningMixin:
         for r in rows:
             if r.get("Trạng thái Content") in NOT_STARTED and r.get("Format gốc") in ("Video ngắn", "Video dài"):
                 batch.setdefault(week_of(r), []).append(r["Content ID"])
-        return {"so_bai": len(rows), "so_bai_goc": len(roots), "phan_bo_pheu": funnel, "phan_bo_kenh": by_ch, "phan_bo_format": by_fmt,
+        return {"so_bai": len(rows), "so_bai_goc": len(roots), "phan_bo_pheu": {STAGE_LABEL.get(k, k): v for k, v in funnel.items()},
+                "phan_bo_tuyen": {t: len(v) for t, v in sorted(lines.items(), key=lambda x: -len(x[1]))}, "phan_bo_kenh": by_ch, "phan_bo_format": by_fmt,
                 "tai_theo_tuan": {f"{w} · {fm}": len(v) for (w, fm), v in sorted(load_fmt.items())},
                 "gom_quay_cung_dot": {w: ids_ for w, ids_ in batch.items() if len(ids_) > 1},
                 "gia_dinh": {"so_ngay_chuan_bi": lead, "ngay_duyet": approve_days, "nguon": "file nguồn lực" if cap else "mặc định (giả định)"},
@@ -368,10 +435,13 @@ class PlanningMixin:
     def performance_by(self, by, metric=None, ratio=None):
         fields = {"Kênh": lambda p, c: p.get("Kênh") or c.get("Kênh chính", ""), "Format": lambda p, c: c.get("Format gốc", ""),
                   "Content Pillar": lambda p, c: p.get("Content Pillar") or c.get("Content Pillar", ""),
-                  "Giai đoạn phễu": lambda p, c: c.get("Giai đoạn phễu", ""), "Angle": lambda p, c: p.get("Angle / Hook") or c.get("Angle", ""),
+                  "Giai đoạn phễu": lambda p, c: STAGE_LABEL.get(stage_of(c), stage_of(c)), "Angle": lambda p, c: p.get("Angle / Hook") or c.get("Angle", ""),
                   "Thứ": lambda p, c: ["T2", "T3", "T4", "T5", "T6", "T7", "CN"][pdate(p.get("Ngày đăng")).weekday()] if pdate(p.get("Ngày đăng")) else "",
                   "Tuần": lambda p, c: week_of({"Ngày đăng dự kiến": p.get("Ngày đăng")}),
-                  "Organic / Paid": lambda p, c: p.get("Organic / Paid", "")}
+                  "Organic / Paid": lambda p, c: p.get("Organic / Paid", ""),
+                  "Tuyến Content": lambda p, c: self.meta("Calendar", c, "Tuyến Content"),
+                  "Nguồn Content": lambda p, c: self.meta("Calendar", c, "Nguồn Content"),
+                  "Loại phân phối": lambda p, c: self.meta("Calendar", c, "Loại phân phối")}
         if by not in fields:
             raise SheetError(f"--theo phải là: {', '.join(fields)}")
         cal = {r["Content ID"]: r for r in self._safe("Calendar")}
@@ -406,3 +476,53 @@ class PlanningMixin:
                 row["Lưu ý"] = (row["Lưu ý"] + "; " if row["Lưu ý"] else "") + f"trộn nhiều mốc đo ({', '.join(sorted(m for m in mocs if m))})"
             out.append(row)
         return out
+
+    # ------------------------------------------------------------ Bước B (phễu): bản đồ phễu hiện tại + tín hiệu điểm nghẽn
+    def funnel_report(self, tu=None, den=None):
+        """Đếm bài gốc theo giai đoạn × tuyến, cộng số liệu 06 Performance theo giai đoạn (Content Level / Marketing Level).
+        Chỉ mô tả + gợi ý chỗ cần xem — không tự kết luận điểm nghẽn."""
+        cal = [r for r in self._safe("Calendar") if "[Không làm" not in r.get("Ghi chú", "")]
+        cal = [r for r in cal if not tu or not pdate(r.get("Ngày đăng dự kiến")) or pdate(r["Ngày đăng dự kiến"]) >= pdate(tu)]
+        cal = [r for r in cal if not den or not pdate(r.get("Ngày đăng dự kiến")) or pdate(r["Ngày đăng dự kiến"]) <= pdate(den)]
+        by_id = {r["Content ID"]: r for r in self._safe("Calendar")}
+
+        def num(v):
+            try:
+                return float(str(v).replace(".", "").replace(",", ".").replace("%", "").strip()) if str(v).strip() else None
+            except ValueError:
+                return None
+        content_lv = ["Lượt xem", "Lượt lưu", "Chia sẻ", "Click", "Inbox"]
+        mkt_lv = ["Lead", "Lead phù hợp", "Đơn hàng"]
+        rows, signals = [], []
+        perf = self._safe("Performance")
+        for s in STAGES:
+            roots = [r for r in cal if not r.get("Parent Content ID") and stage_of(r) == s]
+            tuyen = {}
+            for r in roots:
+                t = self.meta("Calendar", r, "Tuyến Content") or "(chưa ghi tuyến)"
+                tuyen[t] = tuyen.get(t, 0) + 1
+            ps = [p for p in perf if stage_of(by_id.get(p.get("Content ID"), {})) == s]
+            tot = {m: sum(num(p.get(m)) or 0 for p in ps) for m in content_lv + mkt_lv}
+            has = {m: any(num(p.get(m)) is not None for p in ps) for m in content_lv + mkt_lv}
+            row = {"Giai đoạn": STAGE_LABEL.get(s, s), "Bài gốc": len(roots),
+                   "Tuyến": ", ".join(f"{k} ({v})" for k, v in sorted(tuyen.items(), key=lambda x: -x[1])), "Lần đo": len(ps)}
+            for m in content_lv + mkt_lv:
+                row[m] = int(tot[m]) if has[m] else None
+            rows.append(row)
+            lbl = STAGE_LABEL.get(s, s)
+            if len(ps) >= 3 and (tot["Lượt xem"] or 0) > 0 and has["Inbox"] and has["Click"] and not (tot["Inbox"] or tot["Click"]):
+                signals.append({"Giai đoạn": lbl, "Tín hiệu": "Có lượt xem nhưng gần như không ai đi tiếp (Click/Inbox = 0).",
+                                "Nên xem": "Độ phù hợp đối tượng, thông điệp, CTA và đường dẫn sang bước tiếp — trước khi tăng bài bán hàng."})
+            if len(ps) >= 3 and (tot["Inbox"] or tot["Lead"]) and has["Đơn hàng"] and not tot["Đơn hàng"]:
+                signals.append({"Giai đoạn": lbl, "Tín hiệu": "Có Inbox/Lead nhưng chưa ghi nhận đơn hàng.",
+                                "Nên xem": "Rào cản mua, Offer, chính sách, quy trình mua, tốc độ trả lời — có thể nằm ngoài Content (báo người phụ trách)."})
+            if has["Lead"] and has["Lead phù hợp"] and tot["Lead"] >= 5 and tot["Lead phù hợp"] / tot["Lead"] < 0.3:
+                signals.append({"Giai đoạn": lbl, "Tín hiệu": f"Lead phù hợp chỉ {tot['Lead phù hợp'] / tot['Lead']:.0%} số Lead.",
+                                "Nên xem": "Thông điệp có thể hút sai tệp — xem lại Angle, nhóm khách, CTA."})
+        if sum(r["Bài gốc"] for r in rows) >= 4 and not any(r["Bài gốc"] for r in rows if r["Giai đoạn"] == STAGE_LABEL["Sau mua"]):
+            signals.append({"Giai đoạn": STAGE_LABEL["Sau mua"], "Tín hiệu": "Chưa có bài nào cho khách đã mua.",
+                            "Nên xem": "Nếu khách cũ ít quay lại là vấn đề của doanh nghiệp → cân nhắc tuyến Chăm sóc / Cộng đồng / Tái mua."})
+        st = self.strategy()["fields"]
+        return {"bang": rows, "diem_nghen_strategy": [STAGE_LABEL.get(s, s) for s in bottleneck_stages(st)],
+                "tin_hieu": signals, "luu_y": "Số liệu là tổng của các lần đo đã ghi (có thể trộn mốc 48 giờ/7 ngày). "
+                "Tín hiệu chỉ để khoanh vùng — đối chiếu Research/CRM rồi người dùng quyết định điểm nghẽn."}

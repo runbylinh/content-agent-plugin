@@ -8,7 +8,7 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read
 
 # Agent Content — bộ điều phối
 
-**Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Tài liệu ở `${CLAUDE_PLUGIN_ROOT}/references/`.
+**Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Tài liệu ở `${CLAUDE_PLUGIN_ROOT}/references/`. Bức tranh hệ thống & kiến thức nền: `references/kien-thuc/README.md` (đọc khi người dùng hỏi "làm sao", "vì sao", hoặc cần giải thích quy trình); hành trình & phễu: `references/pheu.md`.
 Đọc `nguyen-tac.md` và `trang-thai.md` **một lần** đầu phiên. Luôn nói tiếng Việt.
 **Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — **pull** trước khi đọc (đầu phiên, khi người dùng vừa sửa/duyệt trên Sheets), **push** sau mỗi nhóm thay đổi, trước khi trình duyệt và trước khi kết thúc. Subagent không pull/push — bộ điều phối pull trước khi giao, push sau khi nhận.
 

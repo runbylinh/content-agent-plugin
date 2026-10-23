@@ -5,6 +5,9 @@
   Đọc theo Pillar, Angle, Topic, Hook, Format, CTA, Kênh.
 - **Marketing Level** — *có tạo kết quả không*: Nhắn tin → Lead → Lead phù hợp → Khách hàng/Đơn → Khách quay lại.
 Với SME, điểm bắt đầu đo đáng tin là **Mess/Lead** — View, Reach, Click chỉ để chẩn đoán, không phải thước đo cuối.
+**Nhiều view ≠ Marketing hiệu quả.** Đọc theo phễu: `sheet pheu` (bài gốc × giai đoạn × tuyến + tổng số liệu đo + tín hiệu điểm nghẽn),
+`sheet hieu-qua --theo "Giai đoạn phễu" | "Tuyến Content" | "Nguồn Content" | "Loại phân phối"`. Cách đọc điểm nghẽn: `pheu.md` mục 4 và 9;
+Organic → Paid, tái phân phối: `kien-thuc/phan-phoi-chuyen-doi.md`.
 
 ## Mốc đo
 Mỗi lần đăng (dòng Distribution) đo ở mốc **48 giờ** và **7 ngày** — `sheet status` nhắc khi đến hạn. Có thể thêm 30 ngày cho bài evergreen/SEO.
@@ -45,7 +48,8 @@ Ví dụ: bài A 100.000 view nhưng không ai hỏi giá; bài B 20.000 view, n
 - **Điều chỉnh** → sửa Hook / Angle / CTA / nội dung → bài mới hoặc phiên bản mới → `write`.
 - **Research bổ sung** → thêm câu hỏi vào Brief (`Mục tiêu & câu hỏi`) → `research`.
 Nếu Content đã làm đúng vai trò mà điểm nghẽn nằm ở Offer, đối tượng, thời điểm, điểm chuyển đổi → **báo người phụ trách** (vấn đề nằm
-ngoài Content), không tự sửa.
+ngoài Content), không tự sửa. Bốn tầng sửa: **Nhân rộng Content → Calendar** · **Sửa Content → Strategy/Calendar** · **Bổ sung Research → Research** ·
+**Sửa chiến thuật/hoạt động → Marketing Plan** (`kien-thuc/he-thong-content.md` mục 5). Phân biệt lỗi ở một bài, ở kế hoạch triển khai hay ở chiến lược nền.
 
 **Không tự đổi Strategy đã duyệt vì một bài.** Nhiều bài cùng Pillar/Angle lệch kỳ vọng ở mốc 7 ngày → đề xuất
 `sheet move ST-YYMM "Cần xem xét lại" --note "…"` và hỏi người dùng trước.

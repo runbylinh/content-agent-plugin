@@ -58,7 +58,7 @@ Workspace & kết nối
   sheet tim-lien-quan <từ khoá…> [--tat-ca-ky] [--json]   Insight/Idea/tham khảo/cấu trúc/bài/phiếu/kết quả đã có liên quan — đọc TRƯỚC khi research/viết mới
   sheet hieu-qua [CT-…|PER-…] [--moc "7 ngày"] [--chi-so Lead] [--json]
                                                        so kết quả với mặt bằng cùng kênh + format + mốc đo (trung vị), liệt kê chỉ số thiếu
-  sheet hieu-qua --theo Kênh|Format|"Content Pillar"|"Giai đoạn phễu"|Angle|Thứ|Tuần|"Organic / Paid" [--chi-so Lead] [--ti-le Lead/"Lượt xem"]
+  sheet hieu-qua --theo Kênh|Format|"Content Pillar"|"Giai đoạn phễu"|"Tuyến Content"|"Nguồn Content"|"Loại phân phối"|Angle|Thứ|Tuần|"Organic / Paid" [--chi-so Lead] [--ti-le Lead/"Lượt xem"]
                                                        trung vị theo nhóm (PL07) — tín hiệu, không phải nguyên nhân
   sheet che-do-duyet [chat|tren-sheet]                 tren-sheet: agent không được ghi duyệt 01–04, người dùng tự chọn "Đã duyệt" trên Sheets
 
@@ -83,6 +83,7 @@ Ghi
 Planning
   sheet loc-idea [từ khoá…] [--tat-ca-ky] [--json]     kho Idea: trạng thái, căn cứ, đã lên lịch chưa, nhóm gần trùng (PL03)
   sheet ra-soat-lich [--tu 2026-11-01 --den 2026-11-30] [--nang-luc nang-luc.json] [--file phuong-an.json] [--json]
+  sheet pheu [--tu 2026-11-01 --den 2026-11-30] [--json]   bản đồ phễu: bài gốc × giai đoạn × tuyến + số liệu đo + tín hiệu điểm nghẽn
                                                        rà soát Calendar (hoặc lịch nháp): trùng, bám Strategy, phễu, nhóm khách, kênh/format,
                                                        chuỗi, phiên bản, quá hạn, không kịp tiến độ, quá tải nguồn lực (PL04, PL06) — chỉ đọc
   sheet so-sanh-lich --file phuong-an.json             bảng trước/sau của phương án điều chỉnh — chỉ đọc
@@ -517,6 +518,18 @@ def main(argv):
             for g in res["nhom_trung"]:
                 print(f"Gần trùng: {', '.join(g)} — chọn một hoặc gộp trước khi lên lịch.")
             print(f"({len(res['ideas'])} Idea)")
+    elif cmd == "pheu":
+        tu, den, as_json = opt(args, "--tu"), opt(args, "--den"), flag(args, "--json")
+        res = e.funnel_report(tu, den)
+        if as_json:
+            print(json.dumps(res, ensure_ascii=False, indent=1))
+        else:
+            print_table(res["bang"], list(res["bang"][0].keys()))
+            if res["diem_nghen_strategy"]:
+                print(f"Strategy ghi điểm nghẽn: {', '.join(res['diem_nghen_strategy'])}")
+            for t in res["tin_hieu"]:
+                print(f"- [{t['Giai đoạn']}] {t['Tín hiệu']} → {t['Nên xem']}")
+            print(res["luu_y"])
     elif cmd == "ra-soat-lich":
         tu, den, capf, draft, hn, as_json = opt(args, "--tu"), opt(args, "--den"), opt(args, "--nang-luc"), opt(args, "--file"), opt(args, "--hom-nay"), flag(args, "--json")
         cap = json.loads(Path(capf).expanduser().read_text(encoding="utf-8")) if capf else None
@@ -539,6 +552,8 @@ def main(argv):
             print(json.dumps(res, ensure_ascii=False, indent=1))
         else:
             print(f"{res['so_bai']} bài ({res['so_bai_goc']} bài gốc) · phễu {res['phan_bo_pheu']} · kênh {res['phan_bo_kenh']} · format {res['phan_bo_format']}")
+            if res.get("phan_bo_tuyen"):
+                print(f"Tuyến Content: {res['phan_bo_tuyen']}")
             if res["gom_quay_cung_dot"]:
                 print("Có thể gom quay/dựng cùng đợt: " + "; ".join(f"{w}: {', '.join(v)}" for w, v in res["gom_quay_cung_dot"].items()))
             print(f"Giả định thời gian chuẩn bị: {res['gia_dinh']['nguon']}")

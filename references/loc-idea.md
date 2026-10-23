@@ -18,7 +18,7 @@ Mỗi Idea (một dòng):
 | Angle / Hook | Góc và cách mở đầu đề xuất — dùng ngôn ngữ thật của khách; học cách làm từ dòng Content tham khảo, không chép |
 | Format | Hình thức gợi ý |
 | Kênh đề xuất | Kênh có thể dùng — chưa phải quyết định cuối |
-| Vai trò | Biết / Cân nhắc / Chuyển đổi / Sau mua |
+| Vai trò | Biết / Cân nhắc / Chuyển đổi / Giữ chân – Tái mua (dropdown: Sau mua) — xác định bằng người xem + CTA, không theo Format |
 | Bằng chứng | RAW / nguồn liên quan |
 | Độ tin cậy | Cao / Trung bình / Thấp — không cao hơn Insight căn cứ |
 | Mức ưu tiên | Cao / Trung bình / Thấp |

@@ -4,7 +4,7 @@ import re
 
 from .common import (SCHEMA, TABS, Blocked, SheetError, TEXT_FORMATS, WRITABLE_CT, REOPENABLE_CT, ROOT_CT,
                      guard_violations, load_config, norm_link, now, tab_of, today, yymm,
-                     META_COLS, NOTE_COL, tag_get, tag_set, tags_of, ver_parse, ver_fmt)
+                     META_COLS, NOTE_COL, VALUE_ALIASES, tag_get, tag_set, tags_of, ver_parse, ver_fmt)
 from .backends import AppsScriptBackend, LocalBackend
 
 STATE_COLS = {tab: list(spec.get("transitions", {}).keys()) for tab, spec in TABS.items()}
@@ -66,6 +66,8 @@ class Engine:
         out = {}
         for k, v in d.items():
             vm = self.val_map.get(k, {})
+            if isinstance(v, str):
+                v = VALUE_ALIASES.get(k, {}).get(v.strip(), v)
             out[self.col(tab, k)] = vm.get(v, v) if isinstance(v, str) else v
         return out
 

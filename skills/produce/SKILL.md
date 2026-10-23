@@ -8,7 +8,8 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 
 # Sản xuất → DUYỆT 04
 
-**Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/nguyen-tac.md`, `trang-thai.md`, `content-package.md`.
+**Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/nguyen-tac.md`, `trang-thai.md`, `content-package.md`;
+quy trình Brief → Designer/Editor → Draft → Final → caption → resize và mẫu Script/Brief: `kien-thuc/trien-khai-noi-dung.md` mục 3, 4, 6; UGC/creator: `kien-thuc/nguon-content.md`.
 Luôn nói tiếng Việt. Agent Content **không** tự thiết kế ảnh hay dựng video.
 **Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — **pull** trước khi đọc (đầu phiên, khi người dùng vừa sửa/duyệt trên Sheets), **push** sau mỗi nhóm thay đổi, trước khi trình duyệt và trước khi kết thúc. Subagent không pull/push — bộ điều phối pull trước khi giao, push sau khi nhận.
 

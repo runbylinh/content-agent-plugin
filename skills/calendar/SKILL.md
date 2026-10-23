@@ -9,7 +9,9 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 # Content Calendar → DUYỆT 02
 
 **Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/nguyen-tac.md`, `trang-thai.md`, `ke-hoach.md`
-(làm đúng 5 bước), `ke-hoach-tinh-huong.md` (PL01–PL07 — chọn đúng tình huống), `kenh-format.md`. Luôn nói tiếng Việt.
+(làm đúng các bước), **`pheu.md`** (thứ tự giai đoạn → tuyến → Topic → Format → ngày; ba cân bằng; lịch cuốn chiếu 7–14 ngày),
+`ke-hoach-tinh-huong.md` (PL01–PL07 — chọn đúng tình huống), `kenh-format.md`. Phân phối/nguồn Content khi cần: `kien-thuc/phan-phoi-chuyen-doi.md`,
+`kien-thuc/nguon-content.md`. Luôn nói tiếng Việt.
 **Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — **pull** trước khi đọc (đầu phiên, khi người dùng vừa sửa/duyệt trên Sheets), **push** sau mỗi nhóm thay đổi, trước khi trình duyệt và trước khi kết thúc. Subagent không pull/push — bộ điều phối pull trước khi giao, push sau khi nhận.
 
 ## Điều kiện và đầu vào
@@ -19,7 +21,8 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 - Content Pillar phải trùng tên trong bảng kế hoạch Strategy; Kênh chính nên có trong cặp Pillar × Kênh (để cột "Đã lên lịch" của Strategy đếm đúng).
 - Idea: `sheet get Research "Nhóm kho=Cơ hội & Idea" --json`. Chỉ đưa vào lịch Idea **Idea ưu tiên** (lệnh chặn Idea chưa chọn). Idea đề xuất đáng làm → hỏi người dùng chọn (gate KHO) trước.
 - Lịch cũ / Performance (kể cả kỳ trước: `sheet --ky <YYMM> get Performance --json`) để tránh trùng và học kết quả.
-- Hỏi: khoảng thời gian (mặc định cả kỳ), số bài làm được/tuần, ai phụ trách, hoạt động/mốc bán hàng **đã xác nhận**.
+- Strategy có điểm nghẽn / Funnel Matrix → lấy làm thứ tự ưu tiên. Có số liệu: `sheet pheu` (cả kỳ trước) để thấy giai đoạn nào đang thiếu/nghẽn.
+- Hỏi: khoảng thời gian (mặc định **chi tiết 7–14 ngày tới**, các tuần sau ở mức khung), số bài làm được/tuần, ai phụ trách, hoạt động/mốc bán hàng **đã xác nhận**.
 
 ## Chọn tình huống trước (`ke-hoach-tinh-huong.md`)
 | Người dùng muốn | Tình huống | Lệnh kiểm |
@@ -43,19 +46,20 @@ Idea do content-reference hoặc nghiên cứu kênh TikTok tạo ra nằm ở 0
 phân tích. Kịch bản lẻ người dùng chỉ cần viết ngay → không qua skill này (skill write dùng `sheet request`). Khi lập bài từ Idea tham khảo: ghi `Ghi chú`
 "Từ Content tham khảo RS-…" để người viết đọc lại bản phân tích; vẫn qua **Duyệt 02**.
 
-## Bước 1–5 — Theo `ke-hoach.md`
+## Bước 0–5 — Theo `ke-hoach.md` (giai đoạn ưu tiên → tuyến → Idea/Topic → Format, kênh, CTA → ngày)
 1. Chọn Idea → 4 nhóm (trong kỳ / kỳ sau / cần dữ liệu / không phù hợp).
 2. Chủ đề, Angle, giai đoạn phễu, thông điệp, Format gốc, kênh chính, CTA, chuỗi.
 3. Content gốc + phiên bản theo kênh có lý do.
 4. Phân bổ, giải thích lý do. 5. Ngày đăng thực tế; không tự tạo sự kiện/khuyến mãi/deadline.
 Ghi `nhap/calendar.json` (gốc trước, phiên bản sau): gốc `{"Content Pillar":…,"Kênh chính":…,"Format gốc":…,"Idea / Research ID":"RS-…","Tuần / Kỳ":…,
-"Ngày đăng dự kiến":…,"Giai đoạn phễu":…,"Chủ đề (Topic)":…,"Angle":…,"Hook đề xuất":…,"Thông điệp":…,"CTA":…,"Kênh tái định dạng":"Facebook, Instagram",
+"Ngày đăng dự kiến":…,"Giai đoạn phễu":…,"Tuyến Content":"Chứng minh / Review","Việc Content cần làm":…,"Nguồn Content":"UGC","Loại phân phối":"Owned, Paid",
+"Chủ đề (Topic)":…,"Angle":…,"Hook đề xuất":…,"Thông điệp":…,"CTA":…,"Kênh tái định dạng":"Facebook, Instagram",
 "Tư liệu cần chuẩn bị":…,"KPI tham chiếu":…,"Người phụ trách":…}`; phiên bản `{"Parent Content ID":"CT-2611-001","Kênh chính":"Facebook","Format gốc":"Bài chữ", …}`
 (ID tự thành CT-2611-001-FB). → `sheet add Calendar --file nhap/calendar.json`. Đọc "Lưu ý" lệnh in ra.
 
 ## DUYỆT 02
-Tự kiểm 7 điểm (`ke-hoach.md`) **và** `sheet ra-soat-lich` (dán các vấn đề mức Cao/Trung bình còn lại vào phần trình duyệt, kèm lý do giữ). Trình duyệt: `sheet move CT-… "Chờ duyệt"` cho từng bài (gốc + phiên bản). Trình theo tuần (ngày · gốc · kênh · format · phiên bản ·
-CTA · lý do) + phân bổ + việc cần chuẩn bị. Hỏi: "Duyệt toàn bộ lịch, hay duyệt trước một nhóm bài?" **Dừng, chờ trả lời.**
+Tự kiểm 8 điểm (`ke-hoach.md`, gồm ba cân bằng phễu · tuyến · nguồn lực) **và** `sheet ra-soat-lich` (cảnh báo điểm nghẽn chưa được ưu tiên, lệch tuyến, tuyến lệch giai đoạn) (dán các vấn đề mức Cao/Trung bình còn lại vào phần trình duyệt, kèm lý do giữ). Trình duyệt: `sheet move CT-… "Chờ duyệt"` cho từng bài (gốc + phiên bản). Trình theo tuần (ngày · gốc · kênh · format · phiên bản ·
+CTA · lý do) + phân bổ theo **giai đoạn và tuyến** + việc cần chuẩn bị. Hỏi: "Duyệt toàn bộ lịch, hay duyệt trước một nhóm bài?" **Dừng, chờ trả lời.**
 - Toàn bộ → `sheet approve ST-2611 --gate 02 --decision duyet --xac-nhan "<lời người dùng>"` (duyệt mọi bài đang Chờ duyệt).
 - Một nhóm → thêm `--items CT-2611-001,CT-2611-004` (duyệt gốc là duyệt luôn phiên bản).
 - Sửa → `--decision sua --note "<phản hồi>"` (Cần chỉnh sửa) → `sheet update` → `sheet move CT-… "Chờ duyệt"` → trình lại.

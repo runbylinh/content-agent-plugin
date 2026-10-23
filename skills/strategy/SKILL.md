@@ -9,7 +9,8 @@ allowed-tools: Bash(${CLAUDE_PLUGIN_ROOT}/bin/sheet:*), Read, Write
 # Content Strategy → DUYỆT 01
 
 **Lệnh `sheet`** = `${CLAUDE_PLUGIN_ROOT}/bin/sheet`. Đọc trước: `${CLAUDE_PLUGIN_ROOT}/references/nguyen-tac.md`, `trang-thai.md`, `chien-luoc.md`
-(làm đúng 6 bước). Luôn nói tiếng Việt.
+(làm đúng các bước), **`pheu.md`** (hành trình khách hàng, điểm nghẽn, Funnel Map + Funnel Matrix, thư viện tuyến Content). Kiến thức nền khi cần:
+`references/kien-thuc/README.md` (hệ thống 3 đầu vào, Marketing Plan, mạng lưới kênh, nguồn Content). Luôn nói tiếng Việt.
 **Kết nối Google Sheets** (`sheet info` có `"backend": "google"`): theo `${CLAUDE_PLUGIN_ROOT}/references/ket-noi-google.md` — **pull** trước khi đọc (đầu phiên, khi người dùng vừa sửa/duyệt trên Sheets), **push** sau mỗi nhóm thay đổi, trước khi trình duyệt và trước khi kết thúc. Subagent không pull/push — bộ điều phối pull trước khi giao, push sau khi nhận.
 
 Tab `02 Strategy` là **biểu mẫu**: mỗi file kỳ có **một** Strategy (`ST-YYMM`, ví dụ ST-2611). Phần 1 là các ô định hướng, phần 2 là bảng Pillar × Kênh.
@@ -38,6 +39,10 @@ Kết quả phân tích video / kênh tham khảo (skill content-reference, rese
   hỏi người dùng. Đồng ý: Strategy đang Bản nháp/Cần chỉnh sửa → `sheet strategy set/plan`; đã duyệt → `sheet strategy revise --note "<lý do, RS-…>"`
   rồi sửa → **Duyệt 01**. Ghi căn cứ vào ô `Căn cứ Brief ID / Research ID`. Không sửa Strategy chỉ vì một video hay.
 
+## Trước Bước 1 — Việc Content cần làm, cơ hội, hành trình
+Theo `chien-luoc.md` Bước 1, 1b, 2: bảng **Việc Content cần làm** · 5–10 **cơ hội Content** (người dùng chọn) · **Funnel Map** mỗi nhóm khách + **điểm nghẽn**
+(`sheet pheu` khi đã có lịch/số liệu kỳ trước: `sheet --ky <YYMM> pheu`). Ghi "Điểm nghẽn: <giai đoạn>" vào ô `Vấn đề / Insight trọng tâm`.
+
 ## Bước 1–6 — Theo `chien-luoc.md`
 1. Phần 1: `sheet strategy set --json '{"Strategy ID":"ST-2611","Kỳ triển khai":"Tháng 11/2026","Từ ngày":"2026-11-01","Đến ngày":"2026-11-30",
    "Căn cứ Brief ID / Research ID":"RB-2610-01, RS-2611-005, RS-2611-012","Mục tiêu kinh doanh của kỳ":"…","Mục tiêu Content & KPI":"…","Nhóm khách ưu tiên":"…",
@@ -47,11 +52,13 @@ Kết quả phân tích video / kênh tham khảo (skill content-reference, rese
 2. Phần 2 (mỗi dòng 1 Pillar × 1 kênh): `sheet strategy plan --json '[{"Content Pillar":"…","Vấn đề Pillar giải quyết":"…","Giai đoạn phễu":"Cân nhắc",
    "Tỷ trọng":"0.3","Kênh":"TikTok","Vai trò kênh":"Chủ lực","Format chủ đạo":"Video ngắn","Số bài / tuần":"2","Angle / hướng nội dung":"…",
    "CTA chính":"…","Căn cứ Research ID":"RS-2611-005, RS-2611-012","KPI tham chiếu":"…"}, …]'` — lệnh **thay toàn bộ** bảng; muốn sửa một dòng thì gửi lại cả bảng.
-   Kênh / Giai đoạn / Vai trò / Format phải đúng giá trị dropdown của file.
+   Kênh / Giai đoạn / Vai trò / Format phải đúng giá trị dropdown của file ("Giữ chân / Tái mua" được nhận và tự ghi thành giá trị của file).
+   Bảng này cũng là **Content Funnel Matrix**: mỗi dòng có Giai đoạn phễu, Angle, CTA, KPI; tuyến ưu tiên ghi `"Ghi chú":"[Tuyến: Chứng minh / Review]"`.
 Không tự tạo Campaign, ưu đãi, KPI con số chưa được cung cấp. Không đưa danh sách bài/Hook vào Strategy (đó là Calendar).
 
 ## DUYỆT 01
-`sheet move ST-2611 "Chờ duyệt"` (lệnh kiểm các ô bắt buộc và bảng kế hoạch). Trình gọn: mục tiêu & KPI · nhóm khách · Insight trọng tâm · thông điệp ·
+`sheet move ST-2611 "Chờ duyệt"` (lệnh kiểm các ô bắt buộc và bảng kế hoạch). Trình gọn: việc Content cần làm · mục tiêu & KPI · nhóm khách ·
+**Funnel Map + điểm nghẽn** (giả thuyết hay đã có số liệu) · Insight trọng tâm · thông điệp · **Funnel Matrix** ·
 **bảng Pillar × Kênh** (số bài/tuần, vai trò) · phân bổ phễu · nên/tránh · giả định chưa xác nhận. Hỏi "Duyệt Strategy ST-2611 chứ?" **Dừng, chờ trả lời.**
 - Đồng ý → `sheet approve ST-2611 --gate 01 --decision duyet --xac-nhan "<lời người dùng>"`.
 - Sửa → `--decision sua --note "<phản hồi>"` → (Cần chỉnh sửa, sửa được) → chỉnh → `sheet move ST-2611 "Chờ duyệt"` → trình lại.
