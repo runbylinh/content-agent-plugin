@@ -1,5 +1,19 @@
 # Nhật ký thay đổi — Agent Content
 
+## 0.10.1 — 2026-10-23 · Sửa 3 lỗi chế độ kết nối Google Sheets (chạy thật case Ngõ Dịu Spa)
+- **Số ghi thành chữ:** mọi số ghi `numberValue` — kể cả số thập phân dạng chuỗi `"0.2"`, dấu phẩy `"0,15"`, phần trăm `"20%"`
+  (kèm định dạng %) → ô công thức như `Tổng tỷ trọng Pillar` tính đúng. Vẫn giữ chữ: số 0 đứng đầu (SĐT, mã), số dài hơn 15 chữ số
+  (ID video), `1.000` / `1,000` (dễ là dấu hàng nghìn). Ghi theo vùng (update_values) cũng gửi số.
+- **Push quá lớn:** `sheet push` chia hàng chờ thành các **đợt** ≤15 yêu cầu, ~8KB (chép nguyên văn được), in từng đợt
+  (`sheet push --dot N`); `sheet push --xong --dot N` chỉ xoá khỏi hàng chờ đúng các ô của đợt đó (ô đổi tiếp sau khi in vẫn chờ ghi);
+  số đợt giữ nguyên tới khi ghi hết. `--xong` khi chưa in lệnh ghi nào không còn xoá hàng chờ.
+- **Duyệt trên Sheets bị ghi đè:** trong lần chạy thật, plugin không ghi ô C27 giữa lúc người dùng chọn và lúc đọc lại (nhật ký phiên),
+  nhưng có đường ghi đè tiềm ẩn: hàng chờ cũ (push dở, chưa `--xong`; hoặc `pull --bo-qua-cho-ghi`) vẫn giữ "Chờ duyệt" và lần push sau
+  ghi đè lựa chọn của người dùng. Sửa: hàng chờ nhớ **giá trị gốc** từng ô; `sheet pull --file … --gop` so ô trên Sheets — người dùng đã đổi
+  thì **giữ giá trị trên Sheets**, bỏ thay đổi chờ ghi của ô đó (có cảnh báo), thay đổi khác vẫn giữ; đợt ghi có ô duyệt đang có giá trị kèm
+  `kiem_tra_truoc` → agent đọc ô trước khi gửi, khác thì không gửi. Luật duyệt giữ nguyên: agent không tự ghi "Đã duyệt".
+- `tests/google.sh` thêm kiểm thử cho cả 3 lỗi (86); giả lập `tests/google_sim.py` làm đúng `kiem_tra_truoc`. Tài liệu: `references/ket-noi-google.md`.
+
 ## 0.10.0 — 2026-10-23 · Sprint 04: Strategy & Planning nhiều tầng
 - **Research → Strategy (ST01–ST04):** `sheet co-hoi` (cơ hội Content: căn cứ, bằng chứng mạnh/yếu, nhiệm vụ Content, hướng, ưu tiên + lý do, gom nhóm trùng;
   cảnh báo thiếu mục tiêu Marketing — không tự dựng) · trường `Loại cơ hội`, `Nhiệm vụ Content`, `Hướng Content`, `Lý do ưu tiên` ở 01 Research (thẻ trong Ghi chú) ·

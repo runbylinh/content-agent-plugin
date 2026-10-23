@@ -1,7 +1,8 @@
 """Giả lập Google Sheets cho test chế độ kết nối: lưới ô theo từng tab, đọc như get_values, ghi như update_values / addSheet.
   python3 google_sim.py init <grid.json>                      tạo lưới giống file mẫu RBL (tiêu đề dòng 3, dòng 4 có mặc định, Strategy dạng biểu mẫu)
   python3 google_sim.py read <grid.json> <out.json> [tab…]    xuất như kết quả get_values (+ danh sách tab)
-  python3 google_sim.py apply <grid.json> <push.json>         chạy các lệnh trong `sheet push` lên lưới
+  python3 google_sim.py apply <grid.json> <push.json>         chạy các lệnh trong `sheet push` lên lưới (làm đúng `kiem_tra_truoc`:
+                                                              ô duyệt khác `phai_la` → không gửi, thoát mã 3)
   python3 google_sim.py cell <grid.json> <tab> <A1>           in giá trị một ô
 """
 import json, re, sys
@@ -66,7 +67,14 @@ def read(path, out, tabs):
 def apply(path, push):
     g = json.loads(Path(path).read_text(encoding="utf-8"))
     raw = Path(push).read_text(encoding="utf-8")
-    plan = json.loads(raw)["lenh"] if raw.strip().startswith("{") else []
+    doc = json.loads(raw) if raw.strip().startswith("{") else {}
+    plan = doc.get("lenh", [])
+    for chk in doc.get("kiem_tra_truoc", []):
+        m = re.match(r"'(.*)'!([A-Z]+\d+)$", chk["range"])
+        now = get(g, m.group(1).replace("''", "'"), m.group(2))
+        if now != chk["phai_la"]:
+            print(f"KHONG GUI: {chk['range']} đang là '{now}', khác '{chk['phai_la']}'")
+            sys.exit(3)
     for op in plan:
         if op["cong_cu"] == "update_spreadsheet":
             for rq in op["requests"]:
@@ -96,12 +104,15 @@ def apply(path, push):
     print(len(plan))
 
 
-def cell(path, tab, a1):
-    g = json.loads(Path(path).read_text(encoding="utf-8"))
+def get(g, tab, a1):
     m = re.match(r"([A-Z]+)(\d+)$", a1)
     c, r = L2i(m.group(1)), int(m.group(2)) - 1
     grid = g["tabs"].get(tab, [])
-    print(grid[r][c] if r < len(grid) and c < len(grid[r]) else "")
+    return grid[r][c] if r < len(grid) and c < len(grid[r]) else ""
+
+
+def cell(path, tab, a1):
+    print(get(json.loads(Path(path).read_text(encoding="utf-8")), tab, a1))
 
 
 if __name__ == "__main__":

@@ -29,8 +29,9 @@ Workspace & kết nối
   sheet ws-init <thư-mục> --brand "<tên>" [--ky 2611]   tạo workspace (lưu thử trên máy, đúng cấu trúc file mẫu)
   sheet connect --google --sheet-url <link file kỳ> [--ky 2611]
                                                        nối file Google Sheets qua kết nối Google Sheets của Claude (không cần Apps Script)
-  sheet pull-plan [Tab…] · sheet pull --file f.json · sheet push [--xong]
-                                                       chế độ kết nối: đọc file về máy → làm việc → in lệnh ghi cho Claude chạy → đánh dấu đã ghi
+  sheet pull-plan [Tab…] · sheet pull --file f.json [--gop] · sheet push [--dot N] · sheet push --xong --dot N
+                                                       chế độ kết nối: đọc file về máy → làm việc → in lệnh ghi theo từng đợt nhỏ cho Claude chạy
+                                                       → đánh dấu đợt đã ghi (--gop: đọc lại khi còn hàng chờ, ô người dùng vừa đổi trên Sheets được giữ)
   sheet connect --url <web-app-url> --token <mã> --sheet-url <link file kỳ> [--ky 2611]   (cách cũ: Apps Script)
                                                        nối Google Sheets — CHỈ ĐỌC & kiểm tra, không sửa file
   sheet ky                                             danh sách kỳ (mỗi kỳ một file Sheets)
@@ -519,7 +520,8 @@ def main(argv):
         f = opt(args, "--file")
         if not f:
             raise SheetError("sheet pull --file <file JSON kết quả đọc>")
-        done, warn = pull(e, json.loads(Path(f).expanduser().read_text(encoding="utf-8")), flag(args, "--bo-qua-cho-ghi"))
+        gop = flag(args, "--gop") | flag(args, "--bo-qua-cho-ghi")
+        done, warn = pull(e, json.loads(Path(f).expanduser().read_text(encoding="utf-8")), gop)
         print(f"Đã đọc {len(done)} tab: {', '.join(done)}")
         for w in warn:
             print("⚠ " + w)
@@ -527,16 +529,29 @@ def main(argv):
         from sheetlib.connector import ConnectorBackend
         if not isinstance(e.b, ConnectorBackend):
             raise SheetError("`sheet push` chỉ dùng ở chế độ kết nối Google Sheets.")
+        k = opt(args, "--dot")
+        k = int(k) if k else None
         if flag(args, "--xong"):
-            n = len(e.b.pending())
-            e.b._set_pending([])
-            print(f"Đã đánh dấu ghi xong ({n} nhóm thay đổi)." if n else "Không có gì chờ ghi.")
+            print(e.b.push_done(k))
         else:
-            plan = e.b.push_plan()
-            print(json.dumps({"spreadsheet_id": e.cfg["ky"][e.ky].get("spreadsheet_id"), "so_lenh": len(plan), "lenh": plan,
-                              "ghi_chu": "Chạy đúng các lệnh này bằng kết nối Google Sheets (update_spreadsheet gửi nguyên mảng requests; update_values đúng vùng). "
-                                         "Không ghi thêm ô nào khác. Xong hết chạy `sheet push --xong`."}, ensure_ascii=False, indent=1)
-                  if plan else "Không có gì chờ ghi.")
+            d = e.b.push_show(k)
+            if not d:
+                print("Không có gì chờ ghi.")
+            else:
+                k, n = d["dot"], d["so_dot"]
+                note = (f"Đợt {k}/{n}. Gửi NGUYÊN VĂN `lenh` bằng kết nối Google Sheets (update_spreadsheet: nguyên mảng requests; update_values: đúng vùng). "
+                        "Không ghi thêm ô nào khác. ")
+                if d["kiem_tra_truoc"]:
+                    note += ("TRƯỚC khi gửi: get_values từng ô trong `kiem_tra_truoc` (ô duyệt). Ô nào khác `phai_la` = người dùng vừa đổi trên Sheets → "
+                             "KHÔNG gửi đợt này; đọc lại (`sheet pull-plan` → get_values → `sheet pull --file … --gop`: giữ giá trị người dùng chọn) rồi `sheet push` lại. ")
+                note += (f"Gửi thành công → `sheet push --xong --dot {k}`" + (", rồi `sheet push` lấy đợt tiếp." if n > 1 else ".") +
+                         " Lỗi → không chạy --xong, thử lại đúng đợt này.")
+                out = {"spreadsheet_id": e.cfg["ky"][e.ky].get("spreadsheet_id"), "dot": k, "so_dot": n, "con_lai": d["con_lai"],
+                       "so_lenh": len(d["lenh"]), "lenh": d["lenh"]}
+                if d["kiem_tra_truoc"]:
+                    out["kiem_tra_truoc"] = d["kiem_tra_truoc"]
+                out["ghi_chu"] = note
+                print(json.dumps(out, ensure_ascii=False, indent=1))
     # ---------------------------------------------------------------- Planning (Sprint 02)
     elif cmd == "loc-idea":
         all_ky, as_json = flag(args, "--tat-ca-ky"), flag(args, "--json")
