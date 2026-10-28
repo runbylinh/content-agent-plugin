@@ -1,6 +1,6 @@
 # Nhật ký thay đổi — Agent Content
 
-## 0.10.1 — 2026-10-23 · Sửa 3 lỗi chế độ kết nối Google Sheets (chạy thật case Ngõ Dịu Spa)
+## 0.10.1 — 2026-10-23 · Sửa 3 lỗi chế độ kết nối Google Sheets (chạy thật với một case khách hàng)
 - **Số ghi thành chữ:** mọi số ghi `numberValue` — kể cả số thập phân dạng chuỗi `"0.2"`, dấu phẩy `"0,15"`, phần trăm `"20%"`
   (kèm định dạng %) → ô công thức như `Tổng tỷ trọng Pillar` tính đúng. Vẫn giữ chữ: số 0 đứng đầu (SĐT, mã), số dài hơn 15 chữ số
   (ID video), `1.000` / `1,000` (dễ là dấu hàng nghìn). Ghi theo vùng (update_values) cũng gửi số.
@@ -41,7 +41,7 @@
   bất thường · thiếu tuyến; in phân bổ tuyến.
 - **`sheet pheu`**: bài gốc × giai đoạn × tuyến + tổng số liệu đo (Content Level / Marketing Level) + tín hiệu điểm nghẽn (xem nhiều không ai đi tiếp, inbox có mà
   không đơn, Lead phù hợp thấp, chưa có bài giữ chân). `sheet hieu-qua --theo "Tuyến Content" | "Nguồn Content" | "Loại phân phối"`.
-- **Thư viện kiến thức nền** `references/kien-thuc/` (chắt lọc bộ tài liệu Fullstack Content RBL, bỏ dữ liệu case thật): hệ thống vận hành 3 đầu vào & vòng phản hồi,
+- **Thư viện kiến thức nền** `references/kien-thuc/` (chắt lọc bộ tài liệu đào tạo Fullstack Content, bỏ dữ liệu case thật): hệ thống vận hành 3 đầu vào & vòng phản hồi,
   đọc Marketing Plan & mô hình đội ngũ, mạng lưới kênh · cộng đồng · SEO Social · landing page sơ cấp/thứ cấp, nguồn Content (BGC/UGC/Mock UGC/EGC/FGC/UBC, có ranh giới
   trung thực), phân phối Owned/Paid/Earned · Organic → Paid · Ads cơ bản · Content Commerce, triển khai nội dung (Idea → Hook → Message → CTA, Brief ảnh, bố cục 2–6+ ảnh,
   kịch bản 5 bước, gộp phễu). README liệt kê phần tài liệu gốc chưa xuất được (bảng/sơ đồ trên Lark).
@@ -87,6 +87,6 @@
 - Kiểm thử: `tests/uc.sh` (54), `tests/run.sh` (117), `tests/video.sh` (19); `tests/kich-ban-nghiem-thu.md` cho phần hội thoại.
 
 ## 0.5.1 — strategy, calendar, produce nhận kết quả từ Content tham khảo
-## 0.5.0 — Content Reference, nghiên cứu kênh TikTok, `bin/video`, ID theo tháng, chuyển kỳ, bỏ dữ liệu Second Story
+## 0.5.0 — Content Reference, nghiên cứu kênh TikTok, `bin/video`, ID theo tháng, chuyển kỳ, bỏ dữ liệu case thật
 ## 0.4.0 — chạy trên file Sheets mẫu RBL 8 tab: tìm cột theo tên, ánh xạ, mỗi tháng một file, khoá duyệt ở Apps Script, sync duyệt trên Sheets
 ## 0.3.0 — bản đầu: 9 skill, 5 subagent, schema 16 tab

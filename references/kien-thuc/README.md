@@ -1,6 +1,6 @@
-# Thư viện kiến thức nền Content (Fullstack Content — RBL)
+# Thư viện kiến thức nền Content (Fullstack Content)
 
-Chắt lọc từ bộ tài liệu đào tạo của Run By Linh để Agent **suy luận đúng tư duy hệ thống**, không phải để chép vào bài.
+Chắt lọc từ bộ tài liệu đào tạo marketing để Agent **suy luận đúng tư duy hệ thống**, không phải để chép vào bài.
 Đây là **khung tham chiếu**, không phải dữ liệu doanh nghiệp: mọi con số, ví dụ ngành hay case trong thư viện chỉ để minh hoạ — **không dùng làm
 bằng chứng, không biến thành quy tắc cố định cho brand**. Căn cứ cho quyết định vẫn là business.md, brand.md, 01 Research, 06 Performance và lời người dùng.
 

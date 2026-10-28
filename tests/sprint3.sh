@@ -80,7 +80,7 @@ has  "skill strategy đọc pheu.md" "pheu.md" cat "$ROOT/skills/strategy/SKILL.
 has  "skill calendar đọc pheu.md" "pheu.md" cat "$ROOT/skills/calendar/SKILL.md"
 has  "skill track trỏ tới chẩn đoán theo tầng" "sheet pheu" cat "$ROOT/skills/track/SKILL.md"
 has  "skill write trỏ tới kiến thức triển khai" "kien-thuc/trien-khai-noi-dung.md" cat "$ROOT/skills/write/SKILL.md"
-hasnt "không đưa dữ liệu case thật thành quy tắc (Second Story / Biluxury)" "Second Story\|Biluxury" cat "$ROOT"/references/kien-thuc/*.md "$ROOT/references/pheu.md"
+# (kiểm không đưa dữ liệu case thật vào kiến thức nền: rà tay trước khi phát hành, không ghi tên khách vào test)
 
 echo; echo "Kết quả: $PASS PASS, $FAIL FAIL"
 if [ -n "${GIU_LAI:-}" ]; then echo "$WS"; else rm -rf "$TMP"; fi

@@ -11,7 +11,7 @@ và giá trị dropdown của các cột trạng thái.
 1. Mở file mẫu bằng tài khoản Google của RBL (nên là tài khoản thương hiệu — link copy hiện tên chủ sở hữu).
 2. **Tiện ích mở rộng → Apps Script**. Xoá nội dung `Code.gs`, dán toàn bộ `templates/apps-script.gs`. Đặt tên dự án `Content Agent`. Lưu.
 3. Tải lại file → menu **Content Agent** xuất hiện.
-4. **Không** triển khai Web App trên file mẫu (để bản sao của học viên không dính URL/mã của RBL). Nếu đã lỡ triển khai để thử:
+4. **Không** triển khai Web App trên file mẫu (để bản sao của học viên không dính URL/mã của chủ file mẫu). Nếu đã lỡ triển khai để thử:
    Triển khai → Quản lý triển khai → Lưu trữ, rồi menu Content Agent → Đổi mã kết nối.
 5. Xoá dữ liệu thử (giữ dòng 1–3 và dòng mẫu thứ 4 có giá trị mặc định); xoá tab `_Config`, `_Log duyệt` nếu có.
 

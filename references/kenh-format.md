@@ -1,6 +1,6 @@
 # Đặc tả kênh và format
 
-> Bản mặc định. Brand có quy định riêng (brand.md) thì theo brand. Linh/RBL có thể sửa file này để đổi chuẩn cho học viên.
+> Bản mặc định. Brand có quy định riêng (brand.md) thì theo brand. Chủ dự án có thể sửa file này để đổi chuẩn cho học viên.
 
 Bảng tóm tắt. Hướng dẫn viết chi tiết từng nền tảng/loại: `viet/` (bắt đầu từ `viet/chon-huong-viet.md`).
 
