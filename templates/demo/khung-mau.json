@@ -1,0 +1,36 @@
+{
+ "_ghi_chu": "Khung mẫu (không phải dữ liệu thật): mỗi nhóm kho một dòng ví dụ để học viên thấy cấu trúc tab 01 Research và cách các dòng liên kết bằng ID. Nội dung trong [ ] là chỗ thay bằng dữ liệu của mình. {RB} = Brief ID, {RS:n} = Research ID của dòng thứ n.",
+ "Brief": {
+  "Đợt / kỳ": "[Tháng / đợt research]",
+  "Khách hàng / Dự án": "[Tên thương hiệu]",
+  "Mục tiêu đợt research": "[Hiểu khách đang quan tâm gì về … / tìm hướng Content cho …]",
+  "Câu hỏi cần trả lời": "1. [Khách đang chủ động tìm gì?] 2. [Khách lo ngại gì trước khi mua?] 3. [Đối thủ đang làm Content theo cách nào?]",
+  "Nhóm khách & sản phẩm": "[Nhóm khách chính] · [Sản phẩm / dịch vụ trọng tâm]",
+  "Nhánh 1 – Kênh × Keyword (tiếng nói khách hàng)": "Google Search: [keyword theo cách khách nói]\nTikTok Search: [keyword]\nReview Shopee / Google Maps: [sản phẩm / địa điểm]",
+  "Nhánh 2 – Đối thủ, Creator × Keyword": "TikTok: [@kênh đối thủ 1], [@kênh đối thủ 2]\nMeta Ads Library: [tên thương hiệu đối thủ]",
+  "Số mẫu cần lấy": "[Ví dụ: 30 bình luận/nguồn, 20 video/kênh]",
+  "Khoảng thời gian nội dung": "[Ví dụ: 90 ngày gần nhất]",
+  "Ngoài phạm vi": "[Những gì không nghiên cứu đợt này]"
+ },
+ "Research": [
+  {"Brief ID": "{RB}", "Nhóm kho": "Insight khách hàng", "Nhánh nghiên cứu": "Nhu cầu tìm kiếm", "Nguồn / nền tảng": "[Google Search – gợi ý & People also ask]",
+   "Quan sát / trích dẫn gốc": "[Chép nguyên văn các câu tìm kiếm / câu hỏi thấy được]", "Link nguồn": "[link nguồn 1]", "Số mẫu đã xem": "[số truy vấn đã xem]",
+   "Mức kết luận": "Dữ liệu gốc", "Trạng thái Research": "Đã tổng hợp", "Ghi chú / giới hạn": "[Phạm vi truy vấn, phần không truy cập được]"},
+  {"Brief ID": "{RB}", "Nhóm kho": "Insight khách hàng", "Nhánh nghiên cứu": "Tiếng nói khách hàng", "Nguồn / nền tảng": "[Review Shopee 3–4 sao / bình luận TikTok]",
+   "Quan sát / trích dẫn gốc": "[Chép nguyên văn bình luận / review, không ghi tên người viết]", "Link nguồn": "[link nguồn 2]", "Số mẫu đã xem": "[số review đã đọc]",
+   "Mức kết luận": "Dữ liệu gốc", "Trạng thái Research": "Đã tổng hợp"},
+  {"Brief ID": "{RB}", "Nhóm kho": "Insight khách hàng", "Nhánh nghiên cứu": "Tiếng nói khách hàng", "Nhóm khách": "[Nhóm khách]",
+   "Vấn đề / nhu cầu": "[Vấn đề lặp lại nhiều lần trong hai nguồn trên]", "Insight / giả thuyết": "[Nhận định của AI: vì sao khách quan tâm / chưa mua — ghi rõ là giả thuyết]",
+   "Số lần lặp trong mẫu": "[x/y mẫu]", "Mức kết luận": "Tín hiệu lặp lại", "Reference ID liên quan": "{RS:1}, {RS:2}", "Độ tin cậy": "Trung bình",
+   "Trạng thái Research": "Đã tổng hợp"},
+  {"Brief ID": "{RB}", "Nhóm kho": "Content tham khảo", "Nhánh nghiên cứu": "Content đối thủ / Creator", "Nguồn / nền tảng": "[@kênh] · TikTok",
+   "Link nguồn": "[link video tham khảo]", "Chỉ số công khai": "[view / like / bình luận nếu thấy — không tự điền]",
+   "Topic / Hook / Angle / Format": "Chủ đề: [ ] · Hook: [mô tả cách mở đầu, không chép lời] · Angle: [ ] · Format: [Video ngắn]",
+   "Quan sát / trích dẫn gốc": "Mẫu content: [mô tả logic triển khai: mở đầu → dẫn dắt → kết]", "Mức kết luận": "Quan sát", "Insight ID liên quan": "{RS:3}",
+   "Độ tin cậy": "Trung bình", "Trạng thái Research": "Đã tổng hợp", "Ghi chú / giới hạn": "Vùng Content: [Đã bão hòa / Chưa được làm tốt / Đang bị bỏ trống]"},
+  {"Brief ID": "{RB}", "Nhóm kho": "Cơ hội & Idea", "Nhóm khách": "[Nhóm khách]", "Vấn đề / nhu cầu": "[Cơ hội Content: giải quyết vấn đề gì]",
+   "Cơ hội / Idea": "[Tên Idea cụ thể]", "Topic / Hook / Angle / Format": "Angle: [ ] · Hook: [ ] · Format: [ ] · Kênh: [ ] · Vai trò: [Biết / Cân nhắc / Chuyển đổi]",
+   "Insight ID liên quan": "{RS:3}", "Reference ID liên quan": "{RS:4}", "Độ tin cậy": "Trung bình", "Mức ưu tiên": "Cao", "Mức kết luận": "Giả thuyết",
+   "Trạng thái Research": "Idea đề xuất", "Ghi chú / giới hạn": "Chấm 4 yếu tố: nhu cầu [ ]/5 · phù hợp thương hiệu [ ]/5 · khoảng trống [ ]/5 · khả năng triển khai [ ]/5"}
+ ]
+}

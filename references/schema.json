@@ -1,0 +1,246 @@
+{
+ "schema_version": 4,
+ "_ghi_chu": "Cấu trúc chuẩn theo file Google Sheets mẫu RBL (8 tab, tiêu đề cột ở dòng 3). Plugin tìm cột theo TÊN, không theo vị trí. Người dùng đổi tên cột/tab → ánh xạ trong content-studio.json (lệnh `sheet map`), không sửa file này.",
+ "header_search_rows": 10,
+ "channel_codes": {
+  "Facebook": "FB", "TikTok": "TT", "Instagram": "IG", "Threads": "TH", "YouTube": "YT",
+  "Zalo OA": "ZL", "Website / Blog": "WEB", "Email": "EM", "Khác": "KH"
+ },
+ "tabs": {
+  "Brief": {
+   "title": "00 Research Brief",
+   "id_col": "Brief ID",
+   "id_prefix": "RB-{yymm}-",
+   "id_width": 2,
+   "status_col": "Trạng thái brief",
+   "initial": {"Trạng thái brief": "Bản nháp"},
+   "columns": ["Brief ID", "Đợt / kỳ", "Khách hàng / Dự án", "Mục tiêu đợt research", "Câu hỏi cần trả lời", "Nhóm khách & sản phẩm",
+    "Nhánh 1 – Kênh × Keyword (tiếng nói khách hàng)", "Nhánh 2 – Đối thủ, Creator × Keyword", "Số mẫu cần lấy",
+    "Khoảng thời gian nội dung", "Ngoài phạm vi", "Trạng thái brief", "Người chốt", "Ngày chốt", "Ghi chú"],
+   "required": ["Brief ID", "Mục tiêu đợt research", "Nhánh 1 – Kênh × Keyword (tiếng nói khách hàng)", "Nhánh 2 – Đối thủ, Creator × Keyword", "Trạng thái brief"],
+   "enums": {"Trạng thái brief": ["Bản nháp", "Chờ chốt", "Đã chốt", "Đã chạy", "Lưu trữ"]},
+   "transitions": {"Trạng thái brief": {
+    "Bản nháp": ["Chờ chốt", "Lưu trữ"], "Chờ chốt": ["Bản nháp"], "Đã chốt": ["Đã chạy", "Bản nháp"], "Đã chạy": ["Lưu trữ"], "Lưu trữ": []}}
+  },
+  "Research": {
+   "title": "01 Research",
+   "id_col": "Research ID",
+   "id_prefix": "RS-{yymm}-",
+   "id_width": 3,
+   "status_col": "Trạng thái Research",
+   "initial": {"Trạng thái Research": "Mới thu thập", "Độ tin cậy": "Chưa đánh giá"},
+   "columns": ["Research ID", "Brief ID", "Nhóm kho", "Nhánh nghiên cứu", "Nguồn / nền tảng", "Ngày thu thập", "Ngành / Sản phẩm", "Nhóm khách",
+    "Quan sát / trích dẫn gốc", "Link nguồn", "Số mẫu đã xem", "Số lần lặp trong mẫu", "Chỉ số công khai", "Vấn đề / nhu cầu",
+    "Insight / giả thuyết", "Mức kết luận", "Topic / Hook / Angle / Format", "Cơ hội / Idea", "Insight ID liên quan",
+    "Reference ID liên quan", "Độ tin cậy", "Mức ưu tiên", "Trạng thái Research", "Người kiểm tra", "Ngày xác nhận", "Ghi chú / giới hạn"],
+   "optional_columns": ["Loại cơ hội", "Nhiệm vụ Content", "Hướng Content", "Lý do ưu tiên"],
+   "required": ["Research ID", "Brief ID", "Nhóm kho", "Trạng thái Research"],
+   "enums": {
+    "Nhóm kho": ["Insight khách hàng", "Content tham khảo", "Cơ hội & Idea"],
+    "Nhánh nghiên cứu": ["Nhu cầu tìm kiếm", "Tiếng nói khách hàng", "Content đối thủ / Creator", "Quảng cáo & Offer", "Content nội bộ đã đăng"],
+    "Mức kết luận": ["Dữ liệu gốc", "Quan sát", "Tín hiệu lặp lại", "Giả thuyết", "Insight đã kiểm chứng"],
+    "Độ tin cậy": ["Cao", "Trung bình", "Thấp", "Chưa đánh giá"],
+    "Mức ưu tiên": ["Cao", "Trung bình", "Thấp", "Chưa chọn"],
+    "Trạng thái Research": ["Mới thu thập", "Cần kiểm chứng", "Đã tổng hợp", "Idea đề xuất", "Idea ưu tiên", "Chưa chọn", "Không phù hợp"]
+   },
+   "transitions": {"Trạng thái Research": {
+    "Mới thu thập": ["Cần kiểm chứng", "Đã tổng hợp", "Idea đề xuất", "Không phù hợp"],
+    "Cần kiểm chứng": ["Đã tổng hợp", "Idea đề xuất", "Không phù hợp"],
+    "Đã tổng hợp": ["Cần kiểm chứng", "Không phù hợp"],
+    "Idea đề xuất": ["Cần kiểm chứng", "Không phù hợp"],
+    "Idea ưu tiên": [], "Chưa chọn": ["Idea đề xuất"], "Không phù hợp": ["Mới thu thập"]}}
+  },
+  "Strategy": {
+   "title": "02 Strategy",
+   "kind": "form",
+   "label_col": 1,
+   "value_col": 3,
+   "id_col": "Strategy ID",
+   "status_col": "Trạng thái duyệt Strategy",
+   "fields": ["Strategy ID", "Phiên bản", "Kỳ triển khai", "Từ ngày", "Đến ngày", "Số tuần", "Căn cứ Brief ID / Research ID",
+    "Mục tiêu kinh doanh của kỳ", "Mục tiêu Content & KPI", "Nhóm khách ưu tiên", "Vấn đề / Insight trọng tâm", "Thông điệp chính của kỳ",
+    "Phân bổ phễu (Biết / Cân nhắc / Chuyển đổi)", "Kênh chủ lực & vai trò", "Kênh hỗ trợ & vai trò", "Format chủ đạo",
+    "Campaign / hoạt động trọng điểm", "Nguyên tắc nội dung (nên / tránh)", "Nguồn lực & giới hạn sản xuất", "Khi nào xem lại Strategy",
+    "Tổng số bài dự kiến", "Tổng tỷ trọng Pillar", "Trạng thái duyệt Strategy", "Người duyệt", "Ngày duyệt", "Ngày cập nhật"],
+   "required": ["Strategy ID", "Phiên bản", "Trạng thái duyệt Strategy", "Người duyệt", "Ngày duyệt"],
+   "formula_fields": ["Số tuần", "Tổng số bài dự kiến", "Tổng tỷ trọng Pillar"],
+   "table_marker": "Content Pillar",
+   "table_rows": 50,
+   "table_columns": ["Content Pillar", "Vấn đề Pillar giải quyết", "Giai đoạn phễu", "Tỷ trọng", "Kênh", "Vai trò kênh", "Format chủ đạo",
+    "Số bài / tuần", "Số bài cả kỳ", "Angle / hướng nội dung", "CTA chính", "Căn cứ Research ID", "KPI tham chiếu", "Đã lên lịch", "Còn thiếu", "Ghi chú"],
+   "table_formula_columns": ["Số bài cả kỳ", "Đã lên lịch", "Còn thiếu"],
+   "enums": {
+    "Trạng thái duyệt Strategy": ["Bản nháp", "Chờ duyệt", "Cần chỉnh sửa", "Đã duyệt", "Cần xem xét lại"],
+    "Giai đoạn phễu": ["Biết", "Cân nhắc", "Chuyển đổi", "Sau mua"],
+    "Kênh": ["Facebook", "TikTok", "Instagram", "Threads", "YouTube", "Zalo OA", "Website / Blog", "Email", "Khác"],
+    "Vai trò kênh": ["Chủ lực", "Hỗ trợ"],
+    "Format chủ đạo": ["Bài chữ", "Ảnh đơn", "Carousel", "Video ngắn", "Video dài", "Email", "Bài blog", "Khác"]
+   },
+   "transitions": {"Trạng thái duyệt Strategy": {
+    "Bản nháp": ["Chờ duyệt"], "Cần chỉnh sửa": ["Chờ duyệt"], "Chờ duyệt": ["Bản nháp"],
+    "Đã duyệt": ["Cần xem xét lại"], "Cần xem xét lại": []}}
+  },
+  "Calendar": {
+   "title": "03 Calendar",
+   "id_col": "Content ID",
+   "id_prefix": "CT-{yymm}-",
+   "id_width": 3,
+   "status_col": "Trạng thái Content",
+   "initial": {"Trạng thái duyệt Calendar": "Bản nháp", "Trạng thái Content": ""},
+   "columns": ["Content ID", "Parent Content ID", "Tuần / Kỳ", "Ngày đăng dự kiến", "Campaign / Hoạt động", "Mục tiêu Content", "Nhóm khách",
+    "Giai đoạn phễu", "Content Pillar", "Strategy ID", "Idea / Research ID", "Chủ đề (Topic)", "Angle", "Hook đề xuất", "Thông điệp",
+    "Format gốc", "Kênh chính", "Kênh tái định dạng", "CTA", "Tư liệu cần chuẩn bị", "KPI tham chiếu", "Người phụ trách",
+    "Trạng thái Content", "Trạng thái duyệt Calendar", "Người duyệt Calendar", "Ngày duyệt Calendar", "Ghi chú"],
+   "required": ["Content ID", "Parent Content ID", "Strategy ID", "Content Pillar", "Kênh chính", "Format gốc", "Trạng thái Content",
+    "Trạng thái duyệt Calendar", "Người duyệt Calendar", "Ngày duyệt Calendar"],
+   "enums": {
+    "Giai đoạn phễu": ["Biết", "Cân nhắc", "Chuyển đổi", "Sau mua"],
+    "Format gốc": ["Bài chữ", "Ảnh đơn", "Carousel", "Video ngắn", "Video dài", "Email", "Bài blog", "Khác"],
+    "Kênh chính": ["Facebook", "TikTok", "Instagram", "Threads", "YouTube", "Zalo OA", "Website / Blog", "Email", "Khác"],
+    "Trạng thái Content": ["Đã lên lịch", "Đang viết", "Chờ duyệt chữ", "Cần sửa chữ", "Đã duyệt chữ", "Chờ sản xuất", "Đang sản xuất", "QA",
+     "Chờ duyệt cuối", "Chờ đăng", "Đã đăng", "Đã đo", "Tạm hoãn"],
+    "Trạng thái duyệt Calendar": ["Bản nháp", "Chờ duyệt", "Cần chỉnh sửa", "Đã duyệt", "Cần xem xét lại"]
+   },
+   "transitions": {
+    "Trạng thái Content": {
+     "": [], "Đã lên lịch": ["Đang viết", "Tạm hoãn"], "Đang viết": ["Chờ duyệt chữ", "Tạm hoãn"],
+     "Chờ duyệt chữ": ["Đang viết"], "Cần sửa chữ": ["Đang viết", "Chờ duyệt chữ"],
+     "Đã duyệt chữ": ["Chờ sản xuất", "Tạm hoãn"], "Chờ sản xuất": ["Đang sản xuất", "Tạm hoãn"], "Đang sản xuất": ["QA", "Tạm hoãn"],
+     "QA": ["Chờ duyệt cuối", "Đang sản xuất"], "Chờ duyệt cuối": ["Đang sản xuất"], "Chờ đăng": ["Tạm hoãn"],
+     "Đã đăng": ["Đã đo"], "Đã đo": [], "Tạm hoãn": ["Đã lên lịch"]},
+    "Trạng thái duyệt Calendar": {
+     "Bản nháp": ["Chờ duyệt"], "Cần chỉnh sửa": ["Chờ duyệt"], "Chờ duyệt": ["Bản nháp"],
+     "Đã duyệt": ["Cần xem xét lại"], "Cần xem xét lại": ["Chờ duyệt"]}
+   },
+   "optional_columns": ["Chuỗi / Series", "Thứ tự trong chuỗi", "Ưu tiên", "Loại chuyển đổi", "Loại viết", "Tuyến Content", "Việc Content cần làm", "Loại phân phối", "Nguồn Content", "Giờ đăng dự kiến", "Múi giờ", "Căn cứ giờ đăng", "Phiên bản Strategy"],
+   "locked_after_approval": ["Strategy ID", "Content Pillar", "Idea / Research ID", "Chủ đề (Topic)", "Angle", "Thông điệp", "Format gốc", "Kênh chính", "CTA", "Parent Content ID"],
+   "locked_after_text_approval": ["Hook đề xuất"]
+  },
+  "Production": {
+   "title": "04 Production",
+   "id_col": "Task ID",
+   "id_prefix": "TASK-{yymm}-",
+   "id_width": 3,
+   "status_col": "Trạng thái sản xuất",
+   "initial": {"Trạng thái sản xuất": "Chờ nhận việc", "Số lượt sửa": "0"},
+   "columns": ["Task ID", "Content ID", "Parent Content ID", "Loại nhiệm vụ", "Agent phụ trách", "Kênh", "Format", "Hook / Caption / Kịch bản",
+    "Link bản viết / kịch bản", "Brief ảnh / video", "Link tư liệu / Brand Kit", "Kích thước / tỷ lệ", "Ngày giao", "Hạn hoàn thành",
+    "Trạng thái duyệt chữ", "Người duyệt chữ", "Ngày duyệt chữ", "Trạng thái sản xuất", "Số lượt sửa", "Phản hồi sửa", "Kết quả QA",
+    "Link file hoàn chỉnh", "Trạng thái duyệt cuối", "Người duyệt cuối", "Ngày duyệt cuối", "Ghi chú"],
+   "required": ["Task ID", "Content ID", "Loại nhiệm vụ", "Agent phụ trách", "Hook / Caption / Kịch bản", "Trạng thái duyệt chữ",
+    "Người duyệt chữ", "Ngày duyệt chữ", "Trạng thái sản xuất", "Số lượt sửa", "Link file hoàn chỉnh", "Trạng thái duyệt cuối",
+    "Người duyệt cuối", "Ngày duyệt cuối"],
+   "enums": {
+    "Loại nhiệm vụ": ["Writing", "Reformat", "Ảnh đơn", "Carousel", "Thumbnail", "Dựng video", "Resize ảnh", "Resize video"],
+    "Agent phụ trách": ["Agent 01 – Content", "Agent 02 – Ảnh", "Agent 03 – Video", "Con người"],
+    "Kênh": ["Facebook", "TikTok", "Instagram", "Threads", "YouTube", "Zalo OA", "Website / Blog", "Email", "Khác"],
+    "Trạng thái duyệt chữ": ["Chưa gửi", "Chờ duyệt", "Cần sửa", "Đã duyệt", "Không áp dụng"],
+    "Trạng thái sản xuất": ["Chờ nhận việc", "Thiếu tư liệu", "Đang thực hiện", "Đã xuất file thử", "Cần sửa", "Đạt QA", "Hoàn thành", "Tạm dừng"],
+    "Kết quả QA": ["Chưa kiểm", "Đạt", "Không đạt", "Cần bổ sung"],
+    "Trạng thái duyệt cuối": ["Chưa gửi", "Chờ duyệt", "Cần sửa", "Đã duyệt", "Không áp dụng"]
+   },
+   "writing_types": ["Writing", "Reformat"],
+   "text_cols": ["Hook / Caption / Kịch bản", "Link bản viết / kịch bản", "Brief ảnh / video"],
+   "transitions": {"Trạng thái sản xuất": {
+    "Chờ nhận việc": ["Đang thực hiện", "Thiếu tư liệu", "Tạm dừng"],
+    "Thiếu tư liệu": ["Chờ nhận việc", "Đang thực hiện", "Tạm dừng"],
+    "Đang thực hiện": ["Đã xuất file thử", "Thiếu tư liệu", "Tạm dừng"],
+    "Đã xuất file thử": ["Đạt QA", "Cần sửa"],
+    "Cần sửa": ["Đang thực hiện"],
+    "Đạt QA": ["Hoàn thành", "Cần sửa"],
+    "Hoàn thành": [],
+    "Tạm dừng": ["Chờ nhận việc", "Đang thực hiện"]}},
+   "optional_columns": ["Phiên bản"],
+   "max_auto_revisions": 2
+  },
+  "Distribution": {
+   "title": "05 Distribution",
+   "id_col": "Distribution ID",
+   "id_prefix": "DIS-{yymm}-",
+   "id_width": 3,
+   "status_col": "Trạng thái đăng",
+   "initial": {"Trạng thái đăng": "Chờ đăng"},
+   "columns": ["Distribution ID", "Content ID", "Parent Content ID", "Campaign / Hoạt động", "Kênh đăng", "Format", "Organic / Paid",
+    "Ngày đăng dự kiến", "Ngày đăng thực tế", "Người / công cụ đăng", "Trạng thái đăng", "Link nội dung đã duyệt", "Link bài đã đăng",
+    "Link CTA / Landing Page", "UTM / Link theo dõi", "Ghi chú / lỗi đăng"],
+   "required": ["Distribution ID", "Content ID", "Kênh đăng", "Trạng thái đăng", "Link bài đã đăng", "Ngày đăng thực tế"],
+   "enums": {
+    "Kênh đăng": ["Facebook", "TikTok", "Instagram", "Threads", "YouTube", "Zalo OA", "Website / Blog", "Email", "Khác"],
+    "Organic / Paid": ["Organic", "Paid", "Kết hợp"],
+    "Trạng thái đăng": ["Chờ đăng", "Đã lên lịch", "Đã đăng", "Lỗi đăng", "Tạm hoãn", "Hủy đăng"]
+   },
+   "transitions": {"Trạng thái đăng": {
+    "Chờ đăng": ["Đã lên lịch", "Lỗi đăng", "Tạm hoãn", "Hủy đăng"], "Đã lên lịch": ["Lỗi đăng", "Hủy đăng", "Chờ đăng"],
+    "Lỗi đăng": ["Chờ đăng", "Hủy đăng"], "Tạm hoãn": ["Chờ đăng", "Hủy đăng"], "Đã đăng": [], "Hủy đăng": []}}
+  },
+  "Performance": {
+   "title": "06 Performance",
+   "id_col": "Performance ID",
+   "id_prefix": "PER-{yymm}-",
+   "id_width": 3,
+   "status_col": null,
+   "initial": {"Độ tin cậy dữ liệu": "Cần kiểm chứng"},
+   "columns": ["Performance ID", "Content ID", "Kênh", "Link bài đăng", "Ngày đăng", "Ngày đo", "Mốc đo", "Organic / Paid", "Lượt hiển thị",
+    "Lượt tiếp cận", "Lượt xem", "Lượt thích", "Bình luận", "Chia sẻ", "Lượt lưu", "Click", "Inbox", "Lead", "Lead phù hợp", "Lead cọc",
+    "Đơn hàng", "Doanh thu (VND)", "Chi phí Ads (VND)", "Tương tác / lượt xem (%)", "Lead phù hợp / Lead (%)", "Content Pillar",
+    "Angle / Hook", "Nhận định kết quả", "Hành động đề xuất", "Độ tin cậy dữ liệu", "Nguồn số liệu", "Người cập nhật", "Ghi chú"],
+   "optional_columns": ["Distribution ID"],
+   "required": ["Performance ID", "Content ID", "Kênh", "Mốc đo", "Ngày đo"],
+   "formula_columns": ["Tương tác / lượt xem (%)", "Lead phù hợp / Lead (%)"],
+   "enums": {
+    "Kênh": ["Facebook", "TikTok", "Instagram", "Threads", "YouTube", "Zalo OA", "Website / Blog", "Email", "Khác"],
+    "Mốc đo": ["48 giờ", "7 ngày", "30 ngày", "Theo kỳ", "Khác"],
+    "Organic / Paid": ["Organic", "Paid", "Kết hợp"],
+    "Hành động đề xuất": ["Nhân rộng", "Sửa Content", "Nghiên cứu bổ sung", "Giữ nguyên", "Chờ số liệu", "Kiểm tra điểm chuyển đổi"],
+    "Độ tin cậy dữ liệu": ["Đầy đủ", "Một phần", "Cần kiểm chứng"]
+   }
+  },
+  "Config": {
+   "title": "_Config",
+   "hidden": true,
+   "id_col": "Khoá",
+   "columns": ["Khoá", "Giá trị", "Ghi chú"],
+   "required": ["Khoá", "Giá trị"]
+  },
+  "Log": {
+   "title": "_Log duyệt",
+   "hidden": true,
+   "id_col": "Log ID",
+   "id_prefix": "LOG-",
+   "id_width": 4,
+   "columns": ["Log ID", "Thời điểm", "Điểm duyệt", "Đối tượng ID", "Quyết định", "Trạng thái trước", "Trạng thái sau",
+    "Lời xác nhận của người dùng", "Người duyệt", "Ghi chú", "Bản lưu"],
+   "required": ["Log ID", "Thời điểm", "Điểm duyệt", "Đối tượng ID", "Quyết định", "Lời xác nhận của người dùng"]
+  }
+ },
+ "gates": {
+  "BRIEF": {"label": "Chốt Research Brief", "tab": "Brief", "col": "Trạng thái brief", "from": ["Bản nháp", "Chờ chốt"],
+   "duyet": "Đã chốt", "sua": "Bản nháp", "who": "Người chốt", "when": "Ngày chốt"},
+  "KHO": {"label": "Chọn Idea ưu tiên", "tab": "Research", "col": "Trạng thái Research", "from": ["Idea đề xuất", "Cần kiểm chứng", "Chưa chọn", "Mới thu thập"],
+   "duyet": "Idea ưu tiên", "sua": "Chưa chọn", "who": "Người kiểm tra", "when": "Ngày xác nhận"},
+  "01": {"label": "Duyệt 01 · Strategy", "tab": "Strategy", "col": "Trạng thái duyệt Strategy", "from": ["Chờ duyệt"],
+   "duyet": "Đã duyệt", "sua": "Cần chỉnh sửa", "who": "Người duyệt", "when": "Ngày duyệt"},
+  "02": {"label": "Duyệt 02 · Calendar", "tab": "Calendar", "col": "Trạng thái duyệt Calendar", "from": ["Chờ duyệt"],
+   "duyet": "Đã duyệt", "sua": "Cần chỉnh sửa", "who": "Người duyệt Calendar", "when": "Ngày duyệt Calendar"},
+  "03": {"label": "Duyệt 03 · Chữ & Brief", "tab": "Calendar", "col": "Trạng thái Content", "from": ["Chờ duyệt chữ"],
+   "duyet": "Đã duyệt chữ", "sua": "Cần sửa chữ"},
+  "04": {"label": "Duyệt 04 · Sản phẩm cuối", "tab": "Calendar", "col": "Trạng thái Content", "from": ["Chờ duyệt cuối"],
+   "from_text_only": ["Đã duyệt chữ"], "duyet": "Chờ đăng", "sua": "Đang sản xuất"},
+  "SX": {"label": "Quyết định phiếu quá 2 lượt sửa", "tab": "Production", "col": "Trạng thái sản xuất", "from": ["Tạm dừng"],
+   "duyet": "Hoàn thành", "sua": "Đang thực hiện"}
+ },
+ "guarded": {
+  "_ghi_chu": "Apps Script cũng chặn ghi các cột/giá trị này nếu không đi qua lệnh duyệt (approve).",
+  "columns": ["Người chốt", "Ngày chốt", "Người kiểm tra", "Ngày xác nhận", "Người duyệt", "Ngày duyệt", "Người duyệt Calendar",
+   "Ngày duyệt Calendar", "Người duyệt chữ", "Ngày duyệt chữ", "Người duyệt cuối", "Ngày duyệt cuối"],
+  "values": {
+   "Trạng thái brief": ["Đã chốt"],
+   "Trạng thái Research": ["Idea ưu tiên", "Chưa chọn"],
+   "Trạng thái duyệt Strategy": ["Đã duyệt"],
+   "Trạng thái duyệt Calendar": ["Đã duyệt"],
+   "Trạng thái Content": ["Đã duyệt chữ", "Chờ đăng"],
+   "Trạng thái duyệt chữ": ["Đã duyệt"],
+   "Trạng thái duyệt cuối": ["Đã duyệt"]
+  }
+ }
+}

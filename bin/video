@@ -1,0 +1,337 @@
+#!/usr/bin/env python3
+"""video — đọc file video tham khảo cho Agent Content (chức năng Content Reference).
+
+Không bịa: phần nào không đọc được (không có tiếng, không có công cụ chép lời, file hỏng…) được ghi rõ trong kết quả.
+Dùng FFmpeg/ffprobe và bộ chép lời của runtime plugin video-edit (~/.video-agent) nếu có; không thì tìm trong PATH.
+
+  video kiem-tra                                   công cụ nào dùng được trên máy này
+  video phan-tich <file> [<file2> …] [--out <thư mục>] [--toi-da-phut 10] [--ca-video] [--dai]
+                  [--so-khung 36] [--khong-phien-am] [--model auto] [--ngon-ngu vi] [--cho-tai-model]
+Kết quả mỗi file: <out>/<tên>/ket-qua.json, ban-ghi.md, loi-thoai.txt (mốc thời gian), khung/k_###.jpg (+ luoi_##.jpg: 9 khung/ảnh).
+  --dai   video dài (workshop, podcast, webinar, YouTube đã tải): đọc hết, khung hình thưa (≈1 khung/phút), bỏ dò chuyển cảnh — để chọn đoạn cắt.
+File chỉ có âm thanh (ghi âm ý tưởng, podcast .m4a/.mp3/.wav) → chỉ chép lời.
+Mã thoát: 0 ok (có thể kèm cảnh báo) · 1 không xử lý được file nào.
+"""
+import hashlib
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+
+HERE = Path(__file__).resolve().parent
+IS_WIN = platform.system() == "Windows"
+RUNTIME = Path(os.environ.get("VIDEO_AGENT_HOME", Path.home() / ".video-agent"))
+ENV = RUNTIME / "env"
+VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi", ".3gp"}
+AUDIO_EXT = {".mp3", ".m4a", ".wav", ".aac", ".ogg", ".aiff", ".aif", ".flac", ".opus", ".amr"}
+
+
+def env_bins():
+    return [ENV, ENV / "Library" / "bin", ENV / "Scripts"] if IS_WIN else [ENV / "bin"]
+
+
+def tool(name):
+    for d in env_bins():
+        for c in ((d / f"{name}.exe", d / name) if IS_WIN else (d / name,)):
+            if c.exists():
+                return str(c)
+    return shutil.which(name)
+
+
+def runtime_python():
+    for c in ([ENV / "python.exe"] if IS_WIN else [ENV / "bin" / "python3", ENV / "bin" / "python"]):
+        if c.exists():
+            return str(c)
+    return None
+
+
+def run(cmd, timeout=600):
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+
+
+def fmt(t):
+    t = max(0.0, float(t))
+    return f"{int(t // 60):02d}:{t % 60:04.1f}"
+
+
+def check_tools():
+    ff, fp, py = tool("ffmpeg"), tool("ffprobe"), runtime_python()
+    engine = None
+    if py:
+        probe = ("import platform,sys\n"
+                 "ok=[]\n"
+                 "try:\n import mlx_whisper; ok.append('mlx-whisper') if platform.machine()=='arm64' else None\nexcept Exception: pass\n"
+                 "try:\n import faster_whisper; ok.append('faster-whisper')\nexcept Exception: pass\n"
+                 "print(','.join(ok))")
+        r = run([py, "-c", probe], timeout=60)
+        engine = (r.stdout.strip().split(",")[0] or None) if r.returncode == 0 else None
+    return {"ffmpeg": ff, "ffprobe": fp, "python_runtime": py, "chep_loi": engine}
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return "sha256:" + h.hexdigest()[:16]
+
+
+def probe(fp, path):
+    r = run([fp, "-v", "error", "-show_format", "-show_streams", "-of", "json", str(path)], timeout=60)
+    if r.returncode != 0:
+        return None, (r.stderr.strip().splitlines() or ["không đọc được"])[-1]
+    return json.loads(r.stdout), None
+
+
+def ratio(w, h):
+    if not w or not h:
+        return ""
+    r = w / h
+    for name, val in (("9:16", 9 / 16), ("3:4", 3 / 4), ("4:5", 4 / 5), ("1:1", 1.0), ("16:9", 16 / 9), ("4:3", 4 / 3)):
+        if abs(r - val) < 0.03:
+            return name
+    return f"{w}:{h}"
+
+
+def scene_times(ff, path, span, thresh=0.3):
+    r = run([ff, "-hide_banner", "-t", str(span), "-i", str(path), "-vf", f"select='gt(scene,{thresh})',showinfo", "-an", "-f", "null", "-"],
+            timeout=900)
+    return [float(m) for m in re.findall(r"pts_time:([0-9.]+)", r.stderr)]
+
+
+def analyze(path, out_root, opts, tools):
+    path = Path(path).expanduser().resolve()
+    res = {"file": str(path), "ten": path.name, "canh_bao": [], "chua_doc_duoc": [], "status": "ok"}
+    if not path.exists() or path.stat().st_size == 0:
+        res.update(status="loi", loi="Không thấy file hoặc file rỗng.")
+        return res
+    if path.suffix.lower() not in VIDEO_EXT | AUDIO_EXT:
+        res["canh_bao"].append(f"Đuôi {path.suffix} không phải video quen thuộc — vẫn thử đọc.")
+    info, err = probe(tools["ffprobe"], path)
+    if not info:
+        res.update(status="loi", loi=f"File không hợp lệ hoặc hỏng ({err}). Gửi lại file MP4/MOV khác hoặc gửi transcript.")
+        return res
+    streams = info.get("streams", [])
+    v = next((s for s in streams if s.get("codec_type") == "video" and not s.get("disposition", {}).get("attached_pic")), None)
+    a = next((s for s in streams if s.get("codec_type") == "audio"), None)
+    dur = float(info.get("format", {}).get("duration") or (v or a or {}).get("duration") or 0)
+    w, h = (int(v.get("width", 0)), int(v.get("height", 0))) if v else (0, 0)
+    rot = 0
+    for sd in (v or {}).get("side_data_list", []) or []:
+        if "rotation" in sd:
+            rot = abs(int(sd["rotation"]))
+    if rot in (90, 270):
+        w, h = h, w
+    fps = ""
+    if v and v.get("avg_frame_rate", "0/0") != "0/0":
+        n, d = v["avg_frame_rate"].split("/")
+        fps = round(int(n) / int(d), 2) if int(d) else ""
+    res["thong_tin"] = {"thoi_luong_giay": round(dur, 2), "thoi_luong": fmt(dur), "rong": w, "cao": h, "ty_le": ratio(w, h), "fps": fps,
+                        "co_hinh": bool(v), "co_am_thanh": bool(a), "dung_luong_mb": round(path.stat().st_size / 1048576, 2),
+                        "ma_tep": sha(path)}
+    if dur <= 0:
+        res["canh_bao"].append("Không đọc được thời lượng — kết quả có thể thiếu.")
+    span = dur
+    if dur > opts["max_min"] * 60 and not opts["all"] and not opts["dai"]:
+        span = opts["max_min"] * 60
+        res["canh_bao"].append(f"Video dài {fmt(dur)} — chỉ phân tích {opts['max_min']} phút đầu (thêm --ca-video để đọc hết).")
+        res["chua_doc_duoc"].append(f"Đoạn từ {fmt(span)} đến {fmt(dur)}")
+    res["thong_tin"]["da_phan_tich_den"] = fmt(span)
+    out = Path(out_root) / re.sub(r"[^\w\-.]", "_", path.stem)
+    (out / "khung").mkdir(parents=True, exist_ok=True)
+
+    # ---- âm thanh & lời thoại
+    tr = {"status": "khong_co_am_thanh", "segments": []}
+    if a:
+        wav = out / "am-thanh.wav"
+        r = run([tools["ffmpeg"], "-y", "-hide_banner", "-t", str(span), "-i", str(path), "-vn", "-ac", "1", "-ar", "16000", str(wav)], timeout=900)
+        if r.returncode != 0:
+            tr = {"status": "loi", "loi": "Không tách được âm thanh.", "segments": []}
+        else:
+            vd = run([tools["ffmpeg"], "-hide_banner", "-i", str(wav), "-af", "volumedetect", "-f", "null", "-"], timeout=300).stderr
+            mx = re.search(r"max_volume:\s*(-?[0-9.]+|-inf) dB", vd)
+            mean = re.search(r"mean_volume:\s*(-?[0-9.]+|-inf) dB", vd)
+            maxv = float(mx.group(1)) if mx and mx.group(1) != "-inf" else -999.0
+            res["thong_tin"]["am_luong_max_db"] = maxv
+            res["thong_tin"]["am_luong_tb_db"] = float(mean.group(1)) if mean and mean.group(1) != "-inf" else None
+            if maxv <= -50:
+                tr = {"status": "khong_co_tieng", "segments": []}
+            elif opts["no_tr"]:
+                tr = {"status": "bo_qua", "segments": []}
+            elif not tools["python_runtime"] or not tools["chep_loi"]:
+                tr = {"status": "khong_co_cong_cu", "segments": []}
+            else:
+                jo = out / "loi-thoai.json"
+                cmd = [tools["python_runtime"], str(HERE / "videolib" / "phien_am.py"), str(wav), str(jo), "--ngon-ngu", opts["lang"], "--model", opts["model"]]
+                if opts["allow_dl"]:
+                    cmd.append("--cho-tai")
+                env = dict(os.environ)
+                env["PATH"] = os.pathsep.join(str(d) for d in env_bins()) + os.pathsep + env.get("PATH", "")
+                try:
+                    subprocess.run(cmd, capture_output=True, text=True, timeout=max(900, int(span * 3)), env=env)
+                    tr = json.loads(jo.read_text(encoding="utf-8")) if jo.exists() else {"status": "loi", "loi": "Bộ chép lời không trả kết quả.", "segments": []}
+                except subprocess.TimeoutExpired:
+                    tr = {"status": "loi", "loi": "Chép lời quá lâu, đã dừng.", "segments": []}
+                if tr.get("status") == "ok" and not tr.get("segments"):
+                    tr["status"] = "khong_nhan_ra_loi"
+    msg = {"khong_co_am_thanh": "Video không có kênh âm thanh — không có lời thoại để chép.",
+           "khong_co_tieng": "Âm thanh gần như im lặng — không có lời thoại để chép (có thể chỉ có chữ trên màn hình).",
+           "khong_co_cong_cu": "Máy chưa có công cụ chép lời (cần runtime của plugin video-edit). Lời thoại CHƯA được đọc — đề nghị người dùng gửi transcript.",
+           "chua_co_model": "Chưa tải model chép lời (~1,5–3GB). Hỏi người dùng trước, rồi chạy lại với --cho-tai-model; hoặc xin transcript.",
+           "khong_co_thu_vien": "Runtime chưa có thư viện chép lời. Lời thoại CHƯA được đọc — đề nghị người dùng gửi transcript.",
+           "khong_nhan_ra_loi": "Có âm thanh nhưng không nhận ra lời nói (có thể chỉ có nhạc).",
+           "bo_qua": "Bỏ qua chép lời theo yêu cầu.",
+           "loi": "Chép lời bị lỗi: "}
+    if tr["status"] != "ok":
+        note = msg.get(tr["status"], "") + (tr.get("loi", "") if tr["status"] == "loi" else "")
+        (res["canh_bao"] if tr["status"] in ("khong_co_am_thanh", "khong_co_tieng", "khong_nhan_ra_loi", "bo_qua") else res["chua_doc_duoc"]).append(note)
+    res["loi_thoai"] = tr
+
+    # ---- khung hình
+    frames = []
+    if v and span > 0 and opts["dai"]:
+        step = max(span / 40, 60.0)
+        chosen = [(round(i * step, 2), "đều (video dài)") for i in range(int(span / step) + 1) if i * step < span]
+        res["nhip_cat"] = None
+    if v and span > 0 and not opts["dai"]:
+        cuts = scene_times(tools["ffmpeg"], path, span)
+        res["nhip_cat"] = {"so_lan_chuyen_canh": len(cuts), "trung_binh_giay_moi_canh": round(span / (len(cuts) + 1), 2),
+                           "chuyen_canh_trong_5s_dau": sum(1 for t in cuts if t <= 5), "moc_chuyen_canh": [round(t, 2) for t in cuts]}
+        hook = [t for t in (0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0) if t < span]
+        step = max(span / 12, 2.0)
+        uniform = [round(i * step, 2) for i in range(1, int(span / step) + 1) if i * step < span - 0.2]
+        cand = [(t, "mở đầu") for t in hook] + [(min(t + 0.15, span - 0.05), "chuyển cảnh") for t in cuts] + [(t, "đều") for t in uniform]
+        cand.append((max(span - 0.5, 0), "kết"))
+        chosen = []
+        rank = {"mở đầu": 0, "chuyển cảnh": 1, "kết": 2, "đều": 3}
+        for t, why in sorted(cand, key=lambda x: (rank[x[1]], x[0])):
+            if any(abs(t - c[0]) < 0.7 for c in chosen):
+                continue
+            chosen.append((t, why))
+        chosen.sort()
+        if len(chosen) > opts["max_frames"]:
+            keep = [c for c in chosen if c[1] in ("mở đầu", "kết")]
+            rest = [c for c in chosen if c[1] not in ("mở đầu", "kết")]
+            k = opts["max_frames"] - len(keep)
+            rest = [rest[int(i * len(rest) / k)] for i in range(k)] if k > 0 else []
+            chosen = sorted(keep + rest)
+    if v and span > 0:
+        for i, (t, why) in enumerate(chosen, 1):
+            fpath = out / "khung" / f"k_{i:03d}.jpg"
+            r = run([tools["ffmpeg"], "-y", "-hide_banner", "-ss", f"{t:.2f}", "-i", str(path), "-frames:v", "1",
+                     "-vf", "scale=480:-2", "-q:v", "4", str(fpath)], timeout=120)
+            if r.returncode == 0 and fpath.exists():
+                frames.append({"file": str(fpath), "t": round(t, 2), "moc": fmt(t), "ly_do": why})
+        for g in range(0, len(frames), 9):
+            gp = out / f"luoi_{g // 9 + 1:02d}.jpg"
+            r = run([tools["ffmpeg"], "-y", "-hide_banner", "-start_number", str(g + 1), "-i", str(out / "khung" / "k_%03d.jpg"),
+                     "-vf", "scale=320:-2,tile=3x3:padding=4", "-frames:v", "1", str(gp)], timeout=120)
+            if gp.exists():
+                res.setdefault("luoi", []).append({"file": str(gp), "khung": [f["moc"] for f in frames[g:g + 9]]})
+        if not frames:
+            res["chua_doc_duoc"].append("Không trích được khung hình nào.")
+    elif not v:
+        (res["canh_bao"] if path.suffix.lower() in AUDIO_EXT else res["chua_doc_duoc"]).append(
+            "File chỉ có âm thanh — không có hình ảnh, chữ trên màn hình để phân tích.")
+    res["khung_hinh"] = frames
+
+    # ---- bản ghi để Claude đọc
+    L = [f"# Bản ghi video: {path.name}", "",
+         "| Thông tin | Giá trị |", "|---|---|"]
+    ti = res["thong_tin"]
+    for k, lab in (("thoi_luong", "Thời lượng"), ("da_phan_tich_den", "Đã phân tích đến"), ("ty_le", "Tỷ lệ"), ("rong", "Rộng (px)"), ("cao", "Cao (px)"),
+                   ("fps", "FPS"), ("co_am_thanh", "Có âm thanh"), ("am_luong_max_db", "Âm lượng đỉnh (dB)"), ("dung_luong_mb", "Dung lượng (MB)"), ("ma_tep", "Mã tệp")):
+        if k in ti:
+            L.append(f"| {lab} | {ti[k]} |")
+    if res.get("nhip_cat"):
+        n = res["nhip_cat"]
+        L += ["", f"**Nhịp cắt (đo bằng máy):** {n['so_lan_chuyen_canh']} lần chuyển cảnh · trung bình {n['trung_binh_giay_moi_canh']}s/cảnh · "
+                  f"{n['chuyen_canh_trong_5s_dau']} lần trong 5 giây đầu. Đây là đo thay đổi hình, không phải dữ liệu giữ chân người xem."]
+    L += ["", f"## Lời thoại ({tr.get('engine') or '—'} {tr.get('model') or ''}) — trạng thái: {tr['status']}"]
+    if tr.get("segments"):
+        L += [f"- [{fmt(s['start'])}–{fmt(s['end'])}] {s['text']}" for s in tr["segments"]]
+        L.append("_Lời thoại do máy chép — có thể sai chính tả/tên riêng; chỉ trích nguyên văn ngắn khi cần, không coi là sự thật đã kiểm chứng._")
+    else:
+        L.append("(không có lời thoại đã chép)")
+    L += ["", "## Khung hình (mở file để xem — chỉ mô tả những gì thật sự thấy)"]
+    L += [f"- {Path(f['file']).name} · {f['moc']} · {f['ly_do']}" for f in frames] or ["(không có)"]
+    if res.get("luoi"):
+        L += ["", "Lưới xem nhanh (9 khung/ảnh, đọc trái→phải, trên→dưới): " + "; ".join(f"{Path(g['file']).name} = {', '.join(g['khung'])}" for g in res["luoi"])]
+    if res["canh_bao"]:
+        L += ["", "## Lưu ý"] + [f"- {x}" for x in res["canh_bao"]]
+    if res["chua_doc_duoc"]:
+        L += ["", "## CHƯA đọc được — không được kết luận về phần này"] + [f"- {x}" for x in res["chua_doc_duoc"]]
+    (out / "ban-ghi.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    if tr.get("segments"):
+        (out / "loi-thoai.txt").write_text("".join(f"[{fmt(x['start'])}–{fmt(x['end'])}] {x['text']}\n" for x in tr["segments"]), encoding="utf-8")
+    res["ban_ghi"] = str(out / "ban-ghi.md")
+    (out / "ket-qua.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    return res
+
+
+def main(argv):
+    a = list(argv)
+    if not a or a[0] in ("help", "-h", "--help"):
+        print(__doc__)
+        return 0
+    cmd = a.pop(0)
+    tools = check_tools()
+    if cmd == "kiem-tra":
+        print(json.dumps(tools, ensure_ascii=False, indent=1))
+        if not tools["ffmpeg"] or not tools["ffprobe"]:
+            print("THIẾU FFmpeg: cài plugin video-edit rồi nói \"cài đặt video agent\" (tự cài FFmpeg + bộ chép lời, không cần mật khẩu), "
+                  "hoặc cài FFmpeg bản thường. Chưa có thì nhờ người dùng gửi transcript / mô tả.")
+        elif not tools["chep_loi"]:
+            print("Có FFmpeg (đọc thông tin, khung hình) nhưng CHƯA có bộ chép lời — lời thoại cần người dùng gửi transcript.")
+        else:
+            print("Sẵn sàng: đọc thông tin, chép lời có mốc thời gian, trích khung hình.")
+        return 0
+    if cmd != "phan-tich":
+        print(__doc__)
+        return 1
+
+    def opt(name, default=None, cast=str):
+        if name in a:
+            i = a.index(name)
+            v = a[i + 1]
+            del a[i:i + 2]
+            return cast(v)
+        return default
+
+    def flag(name):
+        if name in a:
+            a.remove(name)
+            return True
+        return False
+
+    opts = {"max_min": opt("--toi-da-phut", 10, float), "max_frames": opt("--so-khung", 36, int), "model": opt("--model", "auto"),
+            "lang": opt("--ngon-ngu", "vi"), "all": flag("--ca-video"), "dai": flag("--dai"), "no_tr": flag("--khong-phien-am"), "allow_dl": flag("--cho-tai-model")}
+    out = Path(opt("--out", "nhap/tham-khao")).expanduser()
+    if not a:
+        print("Cần đường dẫn file video.")
+        return 1
+    if not tools["ffmpeg"] or not tools["ffprobe"]:
+        print(json.dumps({"status": "khong_co_ffmpeg", "loi": "Máy chưa có FFmpeg — không đọc được video. Cài plugin video-edit (\"cài đặt video agent\") "
+                          "hoặc gửi transcript / mô tả nội dung."}, ensure_ascii=False))
+        return 1
+    results = []
+    for p in a:
+        print(f"… đang đọc {Path(p).name}", file=sys.stderr)
+        results.append(analyze(p, out, opts, tools))
+    summary = [{"ten": r["ten"], "status": r["status"], "ban_ghi": r.get("ban_ghi"), "loi": r.get("loi"), "thoi_luong": r.get("thong_tin", {}).get("thoi_luong"),
+                "ma_tep": r.get("thong_tin", {}).get("ma_tep"), "loi_thoai": r.get("loi_thoai", {}).get("status"), "so_khung": len(r.get("khung_hinh", [])),
+                "canh_bao": r.get("canh_bao"), "chua_doc_duoc": r.get("chua_doc_duoc")} for r in results]
+    print(json.dumps(summary, ensure_ascii=False, indent=1))
+    return 0 if any(r["status"] == "ok" for r in results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

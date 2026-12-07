@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""y-kien — làm sạch bình luận / review / câu hỏi Inbox, CSKH, Sales trước khi phân tích (Customer Voice, UC03 · UC08).
+
+  y-kien lam-sach <file…> [--nguon "TikTok @kenh — video 123"] [--cot "Nội dung"] [--out nhap/y-kien/<tên>]
+
+Nhận .txt (mỗi dòng một ý kiến), .csv/.tsv (tự tìm cột nội dung, hoặc --cot), .json (danh sách chuỗi hoặc object có trường nội dung).
+Làm: bỏ dòng rỗng / chỉ có emoji / spam lặp ký tự · che số điện thoại, email, @tên, link trang cá nhân, số tài khoản · gộp ý kiến trùng (đếm số lần) ·
+đếm cụm từ lặp để gợi ý nhóm. KHÔNG tự phân loại thay người phân tích, KHÔNG lưu tên người viết.
+Ra: y-kien.json, y-kien.md (đánh số YK-001…, kèm số lần lặp, nguồn).
+"""
+import csv
+import json
+import re
+import sys
+import unicodedata
+from collections import Counter
+from pathlib import Path
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+TEXT_COLS = ["nội dung", "noi dung", "bình luận", "binh luan", "comment", "comments", "text", "message", "tin nhắn", "tin nhan", "review", "đánh giá",
+             "danh gia", "câu hỏi", "cau hoi", "content", "body", "ghi chú", "ghi chu", "phản hồi", "phan hoi"]
+NAME_COLS = {"tên", "ten", "name", "author", "user", "username", "người viết", "khách hàng", "khach hang", "sđt", "sdt", "phone", "email"}
+STOP = set("và là của có cho không thì mà này nó được với các những một ở đi rồi nha nhé ạ ơi shop bạn mình em anh chị ad ko k thế vậy ra vào lên".split())
+PII = [
+    (re.compile(r"(?:\+?84|0)(?:[\s.\-]?\d){8,10}"), "[SĐT]"),
+    (re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), "[EMAIL]"),
+    (re.compile(r"https?://(?:www\.)?(?:facebook|fb|tiktok|instagram|zalo)\.\S+", re.I), "[LINK CÁ NHÂN]"),
+    (re.compile(r"(?<![\w])@[\w.]{2,}"), "@[tên]"),
+    (re.compile(r"\b\d{9,16}\b"), "[SỐ]"),
+    # Tên người sau cách xưng hô: "chị Lan", "anh Minh Tuấn" → "chị [tên]"
+    (re.compile(r"\b(chị|anh|em|cô|chú|bác|bạn|cậu|dì|mợ|ông|bà|Chị|Anh|Em|Cô|Chú|Bác|Bạn|Cậu|Dì|Mợ|Ông|Bà)\s+(?:[A-ZĐÀ-Ỹ][\wà-ỹ]*)(?:\s+[A-ZĐÀ-Ỹ][\wà-ỹ]*)*"), r"\1 [tên]"),
+]
+
+
+def fold(s):
+    s = unicodedata.normalize("NFD", s.lower())
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn").replace("đ", "d")
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", s)).strip()
+
+
+def mask(s):
+    for rx, rep in PII:
+        s = rx.sub(rep, s)
+    return s
+
+
+def junk(s):
+    letters = sum(1 for c in s if c.isalpha())
+    if letters < 2:
+        return "chỉ có emoji/ký hiệu"
+    if re.fullmatch(r"(.)\1{4,}", re.sub(r"\s", "", s)):
+        return "lặp ký tự"
+    return ""
+
+
+def read_file(p, col):
+    p = Path(p)
+    ext = p.suffix.lower()
+    raw = p.read_text(encoding="utf-8-sig", errors="replace")
+    out, note = [], ""
+    if ext in (".csv", ".tsv"):
+        rows = list(csv.DictReader(raw.splitlines(), delimiter="\t" if ext == ".tsv" else ","))
+        if not rows:
+            return [], "file rỗng"
+        heads = list(rows[0].keys())
+        pick = col if col in heads else next((h for h in heads if h and h.strip().lower() in TEXT_COLS), None)
+        if not pick:
+            pick = max(heads, key=lambda h: sum(len(r.get(h) or "") for r in rows))
+            note = f"tự chọn cột '{pick}' (dài nhất) — dùng --cot nếu sai"
+        dropped = [h for h in heads if h and h.strip().lower() in NAME_COLS]
+        if dropped:
+            note += ("; " if note else "") + f"bỏ cột thông tin cá nhân: {', '.join(dropped)}"
+        out = [r.get(pick) or "" for r in rows]
+    elif ext == ".json":
+        data = json.loads(raw)
+        data = data if isinstance(data, list) else data.get("items") or data.get("comments") or []
+        for d in data:
+            if isinstance(d, str):
+                out.append(d)
+            elif isinstance(d, dict):
+                k = col if col in d else next((k for k in d if k.lower() in TEXT_COLS), None)
+                out.append(str(d.get(k, "")) if k else "")
+    else:
+        out = raw.splitlines()
+    return out, note
+
+
+def main(a):
+    if not a or a[0] != "lam-sach" or len(a) < 2:
+        print(__doc__)
+        return 1
+    a = a[1:]
+
+    def opt(n, d=None):
+        if n in a:
+            i = a.index(n)
+            v = a[i + 1]
+            del a[i:i + 2]
+            return v
+        return d
+    nguon, col, out = opt("--nguon", ""), opt("--cot"), opt("--out")
+    files = a
+    items, removed, notes, total = {}, Counter(), [], 0
+    for f in files:
+        if not Path(f).exists():
+            notes.append(f"Không thấy file {f}")
+            continue
+        lines, note = read_file(f, col)
+        if note:
+            notes.append(f"{Path(f).name}: {note}")
+        for line in lines:
+            total += 1
+            t = re.sub(r"\s+", " ", (line or "").strip())
+            if not t:
+                removed["rỗng"] += 1
+                continue
+            why = junk(t)
+            if why:
+                removed[why] += 1
+                continue
+            t = mask(t)
+            k = fold(t)
+            if k in items:
+                items[k]["so_lan"] += 1
+            else:
+                items[k] = {"text": t, "so_lan": 1, "nguon": nguon or Path(f).name}
+    lst = sorted(items.values(), key=lambda x: -x["so_lan"])
+    for i, it in enumerate(lst, 1):
+        it["id"] = f"YK-{i:03d}"
+    grams = Counter()
+    for it in lst:
+        w = [x for x in fold(it["text"]).split() if x not in {fold(s) for s in STOP} and len(x) > 1]
+        for n in (2, 3):
+            for j in range(len(w) - n + 1):
+                grams[" ".join(w[j:j + n])] += it["so_lan"]
+    top = [{"cum": g, "so_lan": c} for g, c in grams.most_common(40) if c >= 2]
+    res = {"tong_dong_doc": total, "y_kien_khac_nhau": len(lst), "da_gop_trung": total - sum(removed.values()) - len(lst),
+           "da_bo": dict(removed), "ghi_chu": notes, "cum_tu_lap": top, "y_kien": lst}
+    od = Path(out or f"nhap/y-kien/{Path(files[0]).stem}")
+    od.mkdir(parents=True, exist_ok=True)
+    (od / "y-kien.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    md = [f"# Ý kiến đã làm sạch — {nguon or ', '.join(Path(f).name for f in files)}", "",
+          f"Đọc {total} dòng · {len(lst)} ý kiến khác nhau · gộp trùng {res['da_gop_trung']} · bỏ {sum(removed.values())} ({dict(removed)})",
+          "Đã che SĐT, email, @tên, link cá nhân, dãy số dài, tên sau cách xưng hô (chị/anh/em…). Không lưu tên người viết. Tên viết kiểu khác có thể còn sót — kiểm lại trước khi ghi lên Sheets.", ""]
+    md += [f"- Ghi chú: {n}" for n in notes]
+    md += ["", "## Cụm từ lặp (gợi ý để nhóm — chưa phải kết luận)"] + [f"- \"{g['cum']}\" × {g['so_lan']}" for g in top[:25]]
+    md += ["", "## Ý kiến (nhiều lần nhất trước)"] + [f"- {i['id']} (×{i['so_lan']}) {i['text']}" for i in lst]
+    (od / "y-kien.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in res.items() if k != "y_kien"} | {"file": str(od / "y-kien.md")}, ensure_ascii=False, indent=1))
+    return 0 if lst else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
